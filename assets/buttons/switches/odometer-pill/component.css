@@ -1,8 +1,0 @@
-.odo{--bg:#111;--fg:#fff;--bd:#111;border:2px solid var(--bd);background:var(--bg);color:var(--fg);border-radius:999px;padding:.55em 1.1em;font:700 28px/1 ui-monospace,monospace;letter-spacing:.18em;cursor:pointer;display:inline-flex;transition:background .35s,color .35s,border-color .35s;user-select:none;-webkit-tap-highlight-color:transparent}
-.odo:focus-visible{outline:3px solid #888;outline-offset:3px}
-.odo .slot{display:inline-block;width:.72em;height:1em;overflow:hidden;text-align:center}
-.odo .drum{display:flex;flex-direction:column;will-change:transform,filter}
-.odo .drum span{height:1em;line-height:1}
-.odo[data-state=TBD]{--bg:#9a9a9a;--fg:#111;--bd:#9a9a9a}
-.odo[data-state=TBA]{--bg:#fff;--fg:#777;--bd:#bbb}
-@media(prefers-reduced-motion:reduce){.odo{transition:none}}
