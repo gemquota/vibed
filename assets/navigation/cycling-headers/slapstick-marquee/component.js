@@ -43,13 +43,14 @@
    hook, furnace, visibility, slapstick mechanics, advanced) are data-* attributes
    on the root; the demo builds grouped
    collapsible controls with tap-tooltips from the same definitions.
-   Presets sit first, above four modules: one ULTRA parameter
+   Presets sit first, above four modules: one ULTRA parameter on a
+   0..400 scale calibrated so Barely Alive is basically 100
    (0 = nothing — every expressive parameter at its minimum, no
-   actions; 100 = insanely broken — every expressive maximum, every
-   action; in between it drives the supers + checklist along a
-   physically-coupled curve, blending to the literal minima/maxima
-   in the last 10 points while clock/solver/timing/speed/font stay
-   playable; default 62,
+   actions; 100 = barely alive; 400 = insanely broken — every
+   expressive maximum, every action; in between it drives the
+   supers + checklist along a physically-coupled curve, blending
+   to the literal minima/maxima at the two ends while
+   clock/solver/timing/speed/font stay playable; default 260,
    reasonable but slightly excessive), an action checklist (every
    distinct thing the letters/hook/pusher can do), whimsy + nine
    other super parameters that between them control all 295
@@ -385,18 +386,26 @@ for(const d of DEFS)PARAMS[d[1]]=d[6];
 /* --- ultra + action checklist + super parameters + override ----------
    Presets first, then four modules above the 295 sub-parameters:
    0. ULTRA: one parameter that does everything, from nothing to the
-      insanely broken maxed everything. 0 = every expressive
-      sub-parameter at its minimum and every action off; 100 = every
+      insanely broken maxed everything, on a 0..400 scale calibrated
+      so Barely Alive is basically 100 and the other ultra presets
+      spread up to 400 (Warming Up 175, Slightly Excessive 260,
+      Full Send 346, Insanely Broken 400). 0 = every expressive
+      sub-parameter at its minimum and every action off; 400 = every
       expressive maximum and every action on. Between, it sets all
       ten supers from a designed curve (tempo/violence/weight/squish
       rise together so faster hits land on heavier, softer bodies;
       chaos lags so the middle stays physically consistent) and
-      enables checklist actions by threshold; below 10 it blends
-      toward the literal minima, above 90 toward the literal maxima
-      — expressive parameters only, never clock/solver/timing/speed/
-      font (blending those was the ultra regression: glacial at the
-      bottom, sequences never finishing at the top). Default 62:
-      reasonable, slightly excessive, physically consistent.
+      enables checklist actions by threshold; at the two ends
+      (below ~56, above ~363) it blends toward the literal minima /
+      maxima — expressive parameters only, never clock/solver/
+      timing/speed/font (blending those was the ultra regression:
+      glacial at the bottom, sequences never finishing at the top).
+      Default 260: reasonable, slightly excessive, physically
+      consistent. The display scale maps to the curve's 0..100
+      intensity via ultraEffective() (100 -> 18, the old Barely
+      Alive intensity; 400 -> 100), so every preset keeps the
+      intensity it had on the old 0..100 scale — only the numbers
+      changed, plus finer steps above Barely Alive.
       Editing a super, action, override, manual sub-parameter or a
       non-ultra preset releases ultra (custom); editing ultra resets
       manual tweaks + override first, then applies.
@@ -528,8 +537,18 @@ function act(k){return ACT[k]!==false;}
 const MANUAL={}; /* manual sub-parameter tweaks, above supers+actions */
 const AUTO_FLOORS=new Set(); /* MANUAL keys written by action enabling */
 let OVERRIDE=null; /* null = off; 0..100 = every param at that min->max % */
-const ULTRA_DEFAULT=62; /* reasonable, slightly excessive, consistent */
+const ULTRA_MAX=400; /* Barely Alive is basically 100; others to 400 */
+const ULTRA_DEFAULT=260; /* reasonable, slightly excessive, consistent */
 let ULTRA=ULTRA_DEFAULT; /* null = released (custom, below-ultra edit) */
+/* Display ultra (0..400) -> curve intensity (0..100). Anchored at
+   Barely Alive: display 100 = intensity 18 (its old-scale value),
+   display 400 = intensity 100 (insanely broken), display 0 = 0.
+   Piecewise linear between the anchors, so each ultra preset keeps
+   exactly its previous intensity under its new number. */
+function ultraEffective(u){
+  u=clamp(u,0,ULTRA_MAX);
+  return u<=100?u*18/100:18+(u-100)*82/300;
+}
 let lastIncoming=null; /* auto push-in timing of the latest sequence */
 let showHitboxes=false;
 function hashStrength(k){let h=0;for(let n=0;n<k.length;n++)h=(h*31+k.charCodeAt(n))>>>0;
@@ -689,9 +708,10 @@ function recomputeParams(){
     for(const k of Object.keys(a[5]))PARAMS[k]=a[5][k];
   }
   for(const k of Object.keys(MANUAL))PARAMS[k]=MANUAL[k];
-  if(ULTRA!==null&&(ULTRA<10||ULTRA>90)){
+  const ultraEff=ULTRA===null?null:ultraEffective(ULTRA);
+  if(ultraEff!==null&&(ultraEff<10||ultraEff>90)){
     /* Ultra ends: blend to the literal minima (nothing) / maxima
-       (insanely broken), exact at 0 and 100 — but ONLY for expressive
+       (insanely broken), exact at display 0 and 400 — but ONLY for expressive
        parameters. The clock/solver/timing parameters (Timing +
        Advanced groups, speed/speedup/whimsySlowdown, font size and
        letter spacing) never blend to their extremes: blending those
@@ -700,7 +720,7 @@ function recomputeParams(){
        time until sequences never finished and titles overflowed.
        Those parameters still move with the supers; they just stay
        inside the playable envelope at every ultra value. */
-    const to=ULTRA<10?0:100,f=ULTRA<10?(10-ULTRA)/10:(ULTRA-90)/10;
+    const to=ultraEff<10?0:100,f=ultraEff<10?(10-ultraEff)/10:(ultraEff-90)/10;
     const neverBlend=d=>d[0]==='Timing'||d[0]==='Advanced'
       ||d[7]==='ms' /* every duration/delay/hold, wherever it lives */
       ||['speed','speedup','whimsySlowdown','whimsyBeatGain',
@@ -786,7 +806,8 @@ function setOverride(v){
   recomputeParams();
 }
 /* --- ultra: one parameter, nothing -> insanely broken maxed ---------
-   Curve anchors at ultra 0/25/50/62/80/100. The 62 column is the
+   Curve anchors at intensity 0/25/50/62/80/100 (display ultra
+   0/126/217/261/327/400 via ultraEffective). The 62 column is the
    shipped default: whimsy 55 (false start, double-take, domino on;
    pop-out/struggle/escape still off), tempo 58 + violence 63 hits
    carried by weight 57 + squish 60 (heavier, softer bodies absorb
@@ -796,11 +817,12 @@ function setOverride(v){
 const ULTRA_ANCHORS=[0,25,50,62,80,100];
 /* Anchors retuned after the ultra regression (every value broken:
    low ultra glacial, high ultra never finishing). The 62 default
-   column is unchanged; the ends now stay inside the playable
-   envelope — tempo/hook/scale never crater, chaos/violence never
-   max out the solver's workload — while whimsy still runs the full
-   0..100 theatre range. Expressive parameters still blend to their
-   literal minima/maxima in the last 10 points (see recomputeParams). */
+   column is unchanged (display 260 lands on it); the ends stay
+   inside the playable envelope — tempo/hook/scale never crater,
+   chaos/violence never max out the solver's workload — while
+   whimsy still runs the full 0..100 theatre range. Expressive
+   parameters still blend to their literal minima/maxima at the
+   display ends, below ~56 and above ~363 (see recomputeParams). */
 const ULTRA_CURVES={
   whimsy:    [0,18,42,55,82,100],
   tempo:     [42,47,52,58,70,86],
@@ -824,10 +846,14 @@ function ultraSuperValue(k,u){
   return ys[ys.length-1];
 }
 function ultraActionThreshold(a){
-  /* whimsy-managed actions arrive slightly before their whimsy
-     notch; default (core) actions stagger in 4..19 so the show is
-     whole again almost immediately above nothing; the rest by 45.
-     Everything is on by 85, before the broken blend zone. */
+  /* Thresholds are in curve intensity (ultraEffective), compared
+     against the display ultra's intensity in setUltra.
+     Whimsy-managed actions arrive slightly before their whimsy
+     notch; default (core) actions stagger in at intensity 4..19
+     (display ~22..104) so the show is whole again by Barely Alive;
+     the rest by intensity 45 (display ~199). Everything is on by
+     intensity 85 (display 346, Full Send), before the broken
+     blend zone above display ~363. */
   if(a[4]!==null)return Math.round(a[4]*.85);
   if(a[3]){let h=0;for(let n=0;n<a[0].length;n++)h=(h*31+a[0].charCodeAt(n))>>>0;
     return 4+(h%16);}
@@ -839,7 +865,7 @@ function ultraActionThreshold(a){
 let pendingUltra=null,pendingPreset=null;
 function setUltra(v){
   if(typeof busy!=='undefined'&&busy){
-    pendingUltra=clamp(Math.round(v),0,100);pendingPreset=null;ff=true;
+    pendingUltra=clamp(Math.round(v),0,ULTRA_MAX);pendingPreset=null;ff=true;
     if(syncControlsUI)syncControlsUI();
     return;
   }
@@ -847,11 +873,12 @@ function setUltra(v){
   /* editing ultra resets manual tweaks + override first, then sets
      all ten supers and the whole checklist from the curve */
   clearManualAndOverride();
-  ULTRA=clamp(Math.round(v),0,100);
-  for(const s of SUPER_DEFS)SUPER_STATE[s[0]]=ultraSuperValue(s[0],ULTRA);
+  ULTRA=clamp(Math.round(v),0,ULTRA_MAX);
+  const eff=ultraEffective(ULTRA);
+  for(const s of SUPER_DEFS)SUPER_STATE[s[0]]=ultraSuperValue(s[0],eff);
   syncManagedActions();
   for(const a of ACTIONS){
-    ACT[a[0]]=ULTRA>=ultraActionThreshold(a);
+    ACT[a[0]]=eff>=ultraActionThreshold(a);
     if(ACT[a[0]])writeActionFloors(a);
   }
   recomputeParams();
@@ -1020,12 +1047,12 @@ function estimateIncomingDelay(yellN){
    and the checklist directly. Either way every one of the 295
    sub-parameters is defined — stage height and font included. */
 const PRESETS={
- 'Slightly Excessive (default)':{ultra:62},
+ 'Slightly Excessive (default)':{ultra:260},
  'Absolute Nothing':{ultra:0},
- 'Barely Alive':{ultra:18},
- 'Warming Up':{ultra:38},
- 'Full Send':{ultra:85},
- 'Insanely Broken':{ultra:100},
+ 'Barely Alive':{ultra:100},
+ 'Warming Up':{ultra:175},
+ 'Full Send':{ultra:346},
+ 'Insanely Broken':{ultra:400},
  'Factory Defaults':{supers:{whimsy:0,tempo:50,violence:50,weight:50,squish:50,chaos:50,scale:50,hook:50,dread:50,production:50},actions:null},
  'Sensible':{supers:{whimsy:12,tempo:42,violence:30,weight:60,squish:40,chaos:20,scale:40,hook:34,dread:30,production:40},
    actions:{'leader-ego':0,'yell-echoes':0,'yell-backfire':0,'look-back':0,'domino-gossip':0,'understudy':0,'bad-stacking':0,'playing-dead':0,'entanglement':0,'peekaboo':0,'hook-fishing':0,'hook-snagging':0,'hook-second-thoughts':0,'hook-leave-behind':0,'pusher-stamp':0,'pusher-double-tap':0,'furnace-appetite':0,'furnace-burp':0,'witness-protection':0,'solidarity':0,'furnace-rejects':0,'jump-dodge':0,'mock-return':0}},
@@ -2591,7 +2618,7 @@ function buildParams(){
   host.appendChild(presetRow);
   /* 0 — ultra module: one parameter, nothing -> maxed everything */
   const ultMod=mkModule('Ultra — everything, nothing to insanely broken',true);
-  mkNote(ultMod.det,'One parameter does everything. 0 = nothing: every expressive sub-parameter at its minimum, every action off. 100 = insanely broken: every expressive sub-parameter at its maximum, every action on. In between it drives all ten super parameters and the action checklist along a physically-coupled curve (faster, harder hits land on heavier, softer bodies; chaos lags), blending to the literal minima below 10 and maxima above 90. Clock, solver, timing, speed and font parameters never blend to their extremes, so every ultra value stays playable — sequences complete and titles fit at 0 and 100 alike. Default 62 — reasonable, slightly excessive, physically consistent. Editing anything below ultra (super, action, override, sub-parameter, non-⚡ preset) releases it to custom; editing ultra resets manual tweaks and the override first. Editing ultra or a preset mid-sequence queues it for when the sequence ends (and fast-forwards). ⚡ presets above are ultra values.');
+  mkNote(ultMod.det,'One parameter does everything, on a 0–400 scale where Barely Alive is basically 100. 0 = nothing: every expressive sub-parameter at its minimum, every action off. 100 = barely alive. 400 = insanely broken: every expressive sub-parameter at its maximum, every action on. In between it drives all ten super parameters and the action checklist along a physically-coupled curve (faster, harder hits land on heavier, softer bodies; chaos lags), blending to the literal minima below ~56 and maxima above ~363. Clock, solver, timing, speed and font parameters never blend to their extremes, so every ultra value stays playable — sequences complete and titles fit at 0 and 400 alike. Default 260 — reasonable, slightly excessive, physically consistent. Editing anything below ultra (super, action, override, sub-parameter, non-⚡ preset) releases it to custom; editing ultra resets manual tweaks and the override first. Editing ultra or a preset mid-sequence queues it for when the sequence ends (and fast-forwards). ⚡ presets above are ultra values.');
   const ultWrap=document.createElement('div');ultWrap.className='param wide ultra';
   const ultHead=document.createElement('div');ultHead.className='phead';
   const ultName=document.createElement('span');ultName.className='ov-name';
@@ -2600,10 +2627,10 @@ function buildParams(){
   const ultOut=document.createElement('output');ultHead.appendChild(ultOut);
   ultWrap.appendChild(ultHead);
   const ultInp=document.createElement('input');ultInp.type='range';
-  ultInp.min=0;ultInp.max=100;ultInp.step=1;ultInp.value=ULTRA===null?ULTRA_DEFAULT:ULTRA;
+  ultInp.min=0;ultInp.max=ULTRA_MAX;ultInp.step=1;ultInp.value=ULTRA===null?ULTRA_DEFAULT:ULTRA;
   ultInp.setAttribute('aria-label','Ultra parameter: everything from nothing to insanely broken maxed everything');
   const ultDl=document.createElement('datalist');ultDl.id='ultra-notches';
-  for(const v of[0,15,38,62,82,100]){
+  for(const v of[0,100,175,260,346,400]){
     const o=document.createElement('option');o.value=v;ultDl.appendChild(o);
   }
   ultWrap.appendChild(ultDl);ultInp.setAttribute('list','ultra-notches');
@@ -2611,8 +2638,9 @@ function buildParams(){
   ultWrap.appendChild(ultInp);
   const ultBtns=document.createElement('div');ultBtns.className='presets';
   for(const [label,val] of[['Nothing (0)',0],
-      ['Slightly Excessive default (62)',ULTRA_DEFAULT],
-      ['Insanely Broken (100)',100]]){
+      ['Barely Alive (100)',100],
+      ['Slightly Excessive default (260)',ULTRA_DEFAULT],
+      ['Insanely Broken (400)',ULTRA_MAX]]){
     const b=document.createElement('button');b.type='button';b.textContent=label;
     b.setAttribute('aria-label','Set ultra to '+val+' — '+label);
     b.addEventListener('click',()=>setUltra(val));
@@ -2741,12 +2769,14 @@ function buildParams(){
       :pendingPreset?pendingPreset+' preset queued — applies when the sequence ends'
       :ULTRA===null?'custom — released by a below-ultra edit'
       :ULTRA===0?'0 — absolute nothing (every expressive minimum, no actions)'
-      :ULTRA<10?ULTRA+' — near-nothing, blending to every expressive minimum'
-      :ULTRA<40?ULTRA+' — warming up'
+      :ULTRA<56?ULTRA+' — near-nothing, blending to every expressive minimum'
+      :ULTRA<100?ULTRA+' — below barely alive'
+      :ULTRA===100?'100 — barely alive'
+      :ULTRA<ULTRA_DEFAULT?ULTRA+' — warming up'
       :ULTRA===ULTRA_DEFAULT?ULTRA+' — default: reasonable, slightly excessive'
-      :ULTRA<=90?ULTRA+' — excessive, still physically consistent'
-      :ULTRA<100?ULTRA+' — broken zone, blending to every expressive maximum'
-      :'100 — insanely broken, everything expressive maxed, every action on';
+      :ULTRA<=363?ULTRA+' — excessive, still physically consistent'
+      :ULTRA<ULTRA_MAX?ULTRA+' — broken zone, blending to every expressive maximum'
+      :'400 — insanely broken, everything expressive maxed, every action on';
     if(pendingUltra!==null)ultInp.value=pendingUltra;
     else if(ULTRA!==null)ultInp.value=ULTRA;
     ultWrap.classList.toggle('ultra-on',ULTRA!==null||pendingUltra!==null);
@@ -2960,15 +2990,15 @@ function buildParams(){
   host.addEventListener('toggle',report,true);
   report();
 }
-/* Default load is ultra 62 (reasonable, slightly excessive,
-   physically consistent); data-ultra="N" picks another ultra.
+/* Default load is ultra 260 (reasonable, slightly excessive,
+   physically consistent); data-ultra="N" (0..400) picks another.
    Embedder data-* values that differ from factory defaults become
    manual tweaks and release ultra (custom); data-whimsy without
    data-ultra seeds the whimsy super the same way. */
 let ultraSeed=ULTRA_DEFAULT,ultraCustom=false;
 if(root.dataset.ultra!==undefined){
   const n=parseFloat(root.dataset.ultra);
-  if(!isNaN(n))ultraSeed=clamp(Math.round(n),0,100);
+  if(!isNaN(n))ultraSeed=clamp(Math.round(n),0,ULTRA_MAX);
 }
 for(const d of DEFS){
   const raw=root.dataset[d[1]];if(raw===undefined)continue;
@@ -2988,7 +3018,7 @@ readParams();recomputeParams();renderStatic();buildParams();
 controlsReady=true;if(syncControlsUI)syncControlsUI();
 /* verification / embedding hook: inspect and drive the modules */
 window.__vibed={PARAMS,DEFS,ACTIONS,SUPER_DEFS,SUPER_STATE,ACT,MANUAL,PRESETS,
-  ULTRA_DEFAULT,ULTRA_CURVES,ultraSuperValue,ultraActionThreshold,
+  ULTRA_DEFAULT,ULTRA_MAX,ULTRA_CURVES,ultraEffective,ultraSuperValue,ultraActionThreshold,
   get ULTRA(){return ULTRA;},
   get OVERRIDE(){return OVERRIDE;},get lastIncoming(){return lastIncoming;},
   setSuper,setAction,setOverride,setUltra,applyPreset,recomputeParams,
