@@ -1,4 +1,4 @@
-.cyc{display:flex;align-items:stretch;gap:.35rem;width:min(980px,calc(100vw - 12px))}
+.cyc{display:flex;align-items:stretch;gap:.35rem;width:100vw;max-width:100vw}
 .cyc .arrow{flex:0 0 2.2rem;border:2px solid #111;background:#111;color:#fff;border-radius:14px;font-size:1.4rem;cursor:pointer}
 .cyc .arrow:active{transform:scale(.94)}
 .cyc .arrow[aria-disabled="true"]{opacity:.45}
@@ -7,17 +7,17 @@
 .cyc .ground{position:absolute;left:0;right:0;top:calc(100% - 55px);height:2px;background:#111;border-radius:2px;opacity:.16;z-index:1}
 .cyc .layer{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:62px}
 .cyc .ch{display:inline-block;will-change:transform;transform-origin:50% 92%;position:relative}
-.cyc .hook{position:absolute;width:240px;height:140px;opacity:0;pointer-events:none;z-index:5;transform-origin:96px 72px;filter:drop-shadow(0 3px 3px #0003)}
+.cyc .hook{position:absolute;width:min(88vw,620px);height:140px;opacity:0;pointer-events:none;z-index:5;transform-origin:96px 72px;filter:drop-shadow(0 3px 3px #0003)}
 .cyc .dark{position:absolute;inset:0;opacity:0;pointer-events:none;z-index:2}
 .cyc .glow{position:absolute;width:45%;height:46px;border-radius:4px;opacity:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 88% 58%,#fff6c8 0%,#ffc04d 26%,#ff6a00 52%,#8a2400 72%,transparent 86%)}
-.params{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem .7rem;width:min(980px,calc(100vw - 12px));margin-top:.55rem;font-size:.72rem;color:#555}
+.params{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem .7rem;width:100vw;max-width:100vw;margin-top:.55rem;padding:0 .4rem;box-sizing:border-box;font-size:.72rem;color:#555}
 @media(min-width:640px){.params{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .params label{display:flex;align-items:center;gap:.35rem;min-width:0}
 .params input{flex:1;min-width:0;width:auto}
 .params output{min-width:2.2em;text-align:right;font-variant-numeric:tabular-nums}
 .cyc .stage.furnace .ch{text-shadow:var(--rim,2px) 0 4px rgba(255,122,0,.45)}
 .cyc .glowtop{z-index:6;background:radial-gradient(ellipse at center,#ffd27a 0%,#ff7a00 55%,transparent 78%)}
-.cyc .yell{position:absolute;z-index:20;font-size:20px;line-height:1;color:#c81e1e;font-weight:900;letter-spacing:0;opacity:0;pointer-events:none;text-shadow:0 1px 0 #fff,0 0 4px #fff}
+.cyc .yell{position:absolute;z-index:20;font-size:20px;line-height:1;color:hsl(0 45% 52%);font-weight:900;letter-spacing:0;opacity:0;pointer-events:none;background:none;border:none;border-radius:0;box-shadow:none}
 .cyc .dust{position:absolute;width:7px;height:7px;border-radius:50%;background:#b9b9b9;z-index:4;pointer-events:none}
 .dots{text-align:center;letter-spacing:.5em;margin-top:.45rem;font-size:.8rem;color:#888}
 @media (prefers-reduced-motion:reduce){.cyc .ch{transition:none}}
@@ -31,3 +31,7 @@
 .params .toggles{flex-wrap:wrap}
 .params .toggles input{flex:none;width:16px;height:16px;accent-color:#111;margin:0}
 .params .toggles label{white-space:nowrap}
+
+.cyc .hook svg{width:100%;height:100%}
+.cyc .tee{width:60vw}
+.cyc .tee::after{content:'';position:absolute;top:50%;left:1em;right:-60vw;height:5px;background:#111;border-radius:3px}
