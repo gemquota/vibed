@@ -81,10 +81,14 @@
 .cyc .hitbox-canvas{position:absolute;inset:0;z-index:30;pointer-events:none;display:none}
 .act input:focus-visible,.override button:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
 /* ultra module */
+.presets-first{margin:0 0 .45rem;padding:.5rem .6rem;border:1px solid #ddd;border-radius:10px;background:#fff}
+.presets button[aria-pressed="true"]{background:#111;color:#fff;border-color:#111}
 .ultra{padding:.2rem .6rem .6rem}
 .ultra input[type=range]{width:100%;margin:0;min-height:2rem;accent-color:#b45309}
 .ultra.ultra-on{background:#fff7e6;border-radius:10px}
 .ultra .ov-name{font-weight:800}
+.ultra .phead{flex-direction:column;align-items:flex-start;gap:.1rem}
+.ultra output{white-space:normal}
 .ultra button:focus-visible,.ultra input:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
 </style>
 <div><div class="cyc" data-ultra="62" data-speed="0.85" data-yell-gap="800" data-hook-speed="430" data-slip-chance="0.14" data-stop-margin="84" data-incoming-delay="1200"><button class="arrow prev" aria-label="Previous page" aria-keyshortcuts="ArrowLeft">◀</button><div class="stage" role="heading" aria-level="2" aria-live="polite"></div><button class="arrow next" aria-label="Next page" aria-keyshortcuts="ArrowRight">▶</button></div><div class="dots" aria-hidden="true"></div><div class="params"></div></div>
@@ -134,11 +138,13 @@
    hook, furnace, visibility, slapstick mechanics, advanced) are data-* attributes
    on the root; the demo builds grouped
    collapsible controls with tap-tooltips from the same definitions.
-   Above them sit four modules: one ULTRA parameter (0 = nothing —
-   every parameter at its minimum, no actions; 100 = insanely broken
-   — every parameter at its maximum, every action; in between it
-   drives the supers + checklist along a physically-coupled curve,
-   blending to the literal minima/maxima at the ends; default 62,
+   Presets sit first, above four modules: one ULTRA parameter
+   (0 = nothing — every expressive parameter at its minimum, no
+   actions; 100 = insanely broken — every expressive maximum, every
+   action; in between it drives the supers + checklist along a
+   physically-coupled curve, blending to the literal minima/maxima
+   in the last 10 points while clock/solver/timing/speed/font stay
+   playable; default 62,
    reasonable but slightly excessive), an action checklist (every
    distinct thing the letters/hook/pusher can do), whimsy + nine
    other super parameters that between them control all 295
@@ -472,17 +478,19 @@ const DEFS=[
 const PARAMS={};
 for(const d of DEFS)PARAMS[d[1]]=d[6];
 /* --- ultra + action checklist + super parameters + override ----------
-   Four modules sit above the 295 sub-parameters:
+   Presets first, then four modules above the 295 sub-parameters:
    0. ULTRA: one parameter that does everything, from nothing to the
-      insanely broken maxed everything. 0 = every sub-parameter at
-      its minimum and every action off; 100 = every sub-parameter at
-      its maximum and every action on. Between, it sets all ten
-      supers from a designed curve (tempo/violence/weight/squish
+      insanely broken maxed everything. 0 = every expressive
+      sub-parameter at its minimum and every action off; 100 = every
+      expressive maximum and every action on. Between, it sets all
+      ten supers from a designed curve (tempo/violence/weight/squish
       rise together so faster hits land on heavier, softer bodies;
       chaos lags so the middle stays physically consistent) and
-      enables checklist actions by threshold; below 15 it blends
-      toward the literal minima, above 82 toward the literal maxima,
-      so the ends are exactly nothing / exactly maxed. Default 62:
+      enables checklist actions by threshold; below 10 it blends
+      toward the literal minima, above 90 toward the literal maxima
+      — expressive parameters only, never clock/solver/timing/speed/
+      font (blending those was the ultra regression: glacial at the
+      bottom, sequences never finishing at the top). Default 62:
       reasonable, slightly excessive, physically consistent.
       Editing a super, action, override, manual sub-parameter or a
       non-ultra preset releases ultra (custom); editing ultra resets
@@ -739,7 +747,12 @@ function superValueFor(d){
   if(d[0]==='Advanced')strength*=.45;
   if(['jamSpeed','jamDistanceGain','pileupGain','pileupThreshold',
       'hopOverGain','hopOverBoost','followerGain','timeoutGain',
-      'hookSpring','captureAccelCap','maxVelocity'].includes(k))strength*=.5;
+      'hookSpring','captureAccelCap','maxVelocity',
+      /* duration drivers: full-strength whimsy made every sequence
+         minutes long (6 yells, slowdown cancelling speed, beats
+         tripled) — the ultra regression's other half */
+      'yellCount','whimsySlowdown','whimsyBeatGain','titleHoldTime',
+      'incomingDuration','mockReturnChance'].includes(k))strength*=.5;
   const p=clamp(norm0+dir*strength*superT(prim[0])+secondaryFor(d,prim[0]),0,1);
   return snapVal(d,d[3]+p*(d[4]-d[3]));
 }
@@ -771,14 +784,32 @@ function recomputeParams(){
     for(const k of Object.keys(a[5]))PARAMS[k]=a[5][k];
   }
   for(const k of Object.keys(MANUAL))PARAMS[k]=MANUAL[k];
-  if(ULTRA!==null&&(ULTRA<15||ULTRA>82)){
-    /* ultra ends: blend to the literal minima (nothing) / maxima
-       (insanely broken maxed everything); exact at 0 and 100 */
-    const to=ULTRA<15?0:100,f=ULTRA<15?(15-ULTRA)/15:(ULTRA-82)/18;
+  if(ULTRA!==null&&(ULTRA<10||ULTRA>90)){
+    /* Ultra ends: blend to the literal minima (nothing) / maxima
+       (insanely broken), exact at 0 and 100 — but ONLY for expressive
+       parameters. The clock/solver/timing parameters (Timing +
+       Advanced groups, speed/speedup/whimsySlowdown, font size and
+       letter spacing) never blend to their extremes: blending those
+       was the ultra regression — low ultra went glacial (speed and
+       every hold pinned at their worst), high ultra dilated physics
+       time until sequences never finished and titles overflowed.
+       Those parameters still move with the supers; they just stay
+       inside the playable envelope at every ultra value. */
+    const to=ULTRA<10?0:100,f=ULTRA<10?(10-ULTRA)/10:(ULTRA-90)/10;
+    const neverBlend=d=>d[0]==='Timing'||d[0]==='Advanced'
+      ||d[7]==='ms' /* every duration/delay/hold, wherever it lives */
+      ||['speed','speedup','whimsySlowdown','whimsyBeatGain',
+        'fontSize','letterSpacing','yellCount'].includes(d[1]);
     for(const d of DEFS){
+      if(neverBlend(d))continue;
       const target=overrideValueFor(d,to);
-      if(d[3]===null){if(f>=.5)PARAMS[d[1]]=target;continue;}
-      const cur=(d[1]==='fontSize'&&PARAMS[d[1]]===0)?20:PARAMS[d[1]];
+      if(d[3]===null){
+        /* colours flip at the midpoint rather than cross-fading:
+           stage and ink cross-fading pass through identical grey */
+        if(f>=.5)PARAMS[d[1]]=target;
+        continue;
+      }
+      const cur=PARAMS[d[1]];
       PARAMS[d[1]]=snapVal(d,cur+(target-cur)*f);
     }
   }
@@ -792,12 +823,12 @@ function recomputeParams(){
       if(w)w.classList.add('deferred');
     }
   }
+  const layoutKeys=['titles','fontSize','letterSpacing','stageHeight',
+    'dotStyle','platformHeight','platformWidth','massVariance'];
+  const layoutChanged=layoutKeys.some(k=>String(prev[k])!==String(PARAMS[k]));
+  if(layoutChanged&&typeof fitFontPx!=='undefined')fitFontPx=null;
   readParams();
-  if(controlsReady&&!busy){
-    const layoutKeys=['titles','fontSize','letterSpacing','stageHeight',
-      'dotStyle','platformHeight','platformWidth','massVariance'];
-    if(layoutKeys.some(k=>String(prev[k])!==String(PARAMS[k])))renderStatic();
-  }
+  if(controlsReady&&!busy&&layoutChanged)renderStatic();
   if(syncControlsUI)syncControlsUI();
 }
 function clearManualAndOverride(){
@@ -858,17 +889,24 @@ function setOverride(v){
    physics stays consistent), scale 55, hook menace 66 (fast hook,
    strong capture, low slip), dread 52, production 60. */
 const ULTRA_ANCHORS=[0,25,50,62,80,100];
+/* Anchors retuned after the ultra regression (every value broken:
+   low ultra glacial, high ultra never finishing). The 62 default
+   column is unchanged; the ends now stay inside the playable
+   envelope — tempo/hook/scale never crater, chaos/violence never
+   max out the solver's workload — while whimsy still runs the full
+   0..100 theatre range. Expressive parameters still blend to their
+   literal minima/maxima in the last 10 points (see recomputeParams). */
 const ULTRA_CURVES={
   whimsy:    [0,18,42,55,82,100],
-  tempo:     [18,38,52,58,76,100],
-  violence:  [8,32,54,63,86,100],
-  weight:    [22,40,52,57,74,100],
-  squish:    [15,36,52,60,84,100],
-  chaos:     [2,22,40,47,78,100],
-  scale:     [18,38,50,55,72,100],
-  hook:      [10,34,56,66,90,100],
-  dread:     [0,24,44,52,80,100],
-  production:[5,32,52,60,82,100],
+  tempo:     [42,47,52,58,70,86],
+  violence:  [22,38,54,63,80,94],
+  weight:    [36,45,52,57,68,84],
+  squish:    [30,43,52,60,78,92],
+  chaos:     [10,27,40,47,68,88],
+  scale:     [40,45,50,55,66,80],
+  hook:      [38,47,56,66,82,94],
+  dread:     [14,31,44,52,70,88],
+  production:[26,41,52,60,76,90],
 };
 function ultraSuperValue(k,u){
   const ys=ULTRA_CURVES[k];
@@ -878,18 +916,29 @@ function ultraSuperValue(k,u){
       return Math.round(ys[n-1]+(ys[n]-ys[n-1])*(u-x0)/(x1-x0));
     }
   }
-  return 100;
+  return ys[ys.length-1];
 }
 function ultraActionThreshold(a){
   /* whimsy-managed actions arrive slightly before their whimsy
-     notch; default actions stagger in 8..31; the rest by 55.
+     notch; default (core) actions stagger in 4..19 so the show is
+     whole again almost immediately above nothing; the rest by 45.
      Everything is on by 85, before the broken blend zone. */
   if(a[4]!==null)return Math.round(a[4]*.85);
   if(a[3]){let h=0;for(let n=0;n<a[0].length;n++)h=(h*31+a[0].charCodeAt(n))>>>0;
-    return 8+(h%24);}
-  return 55;
+    return 4+(h%16);}
+  return 45;
 }
+/* Ultra/preset edits mid-sequence queue and apply when the sequence
+   ends (and fast-forward it): live-mutating every parameter under a
+   running choreography was another way every ultra value broke. */
+let pendingUltra=null,pendingPreset=null;
 function setUltra(v){
+  if(typeof busy!=='undefined'&&busy){
+    pendingUltra=clamp(Math.round(v),0,100);pendingPreset=null;ff=true;
+    if(syncControlsUI)syncControlsUI();
+    return;
+  }
+  pendingUltra=null;
   /* editing ultra resets manual tweaks + override first, then sets
      all ten supers and the whole checklist from the curve */
   clearManualAndOverride();
@@ -1095,6 +1144,12 @@ const PRESETS={
 };
 function applyPreset(name){
   const preset=PRESETS[name];if(!preset)return;
+  if(typeof busy!=='undefined'&&busy&&preset.ultra===undefined){
+    pendingPreset=name;pendingUltra=null;ff=true;
+    if(syncControlsUI)syncControlsUI();
+    return;
+  }
+  pendingPreset=null;
   if(preset.ultra!==undefined){setUltra(preset.ultra);return;}
   ULTRA=null; /* super-profile preset releases ultra */
   clearManualAndOverride();
@@ -1162,7 +1217,12 @@ function readParams(){
     GROUND=PARAMS.platformHeight;
     ROW=clamp(PARAMS.rowOffset+(PARAMS.stageHeight-172)*PARAMS.rowSlope,56,104);
     stage.style.height=PARAMS.stageHeight+'px';
-    stage.style.fontSize=PARAMS.fontSize>0?Math.max(14,PARAMS.fontSize)+'px':'';
+    /* the auto-fit shrink renderStatic computed wins over the raw
+       fontSize parameter: re-applying the parameter here used to wipe
+       the shrink on any edit that changed no layout key, overflowing
+       long titles at high ultra */
+    stage.style.fontSize=fitFontPx?fitFontPx+'px'
+      :PARAMS.fontSize>0?Math.max(14,PARAMS.fontSize)+'px':'';
     stage.style.letterSpacing=PARAMS.letterSpacing+'em';
   }
   /* whimsy adds beats; a touch of slowdown on top */
@@ -1197,6 +1257,7 @@ async function until(cond,timeout){
 const phase=(t0,w0,dur)=>performance.now()-w0>dur/Math.max(.05,speedFactor)*3+2500
   ?1:clamp((simMs-t0)/Math.max(1,dur),0,1);
 let letters=[],oldGroup=[],collideGroups=[],leaderHit=false,lastT=0,leaderRef=null,leaderBraced=false,leaderUMax=1e9,busySince=0,dragStarted=false,heatHazeOn=false;
+let fitFontPx=null; /* auto-fit font size renderStatic settled on */
 let hookBody=null,currentPlankHalf=0; /* hookBody: swept stroke-capsule collider */
 let GROUND=7; /* platform height param: barely any height by default */
 let ROW=62; /* letter-row distance from stage bottom; scales with stage height */
@@ -1249,9 +1310,11 @@ function renderStatic(refit){
     const estW=wordW*Math.max(1,longest/Math.max(1,PAGES[i].length));
     if(estW>stageW()-16){
       const cur=parseFloat(getComputedStyle(stage).fontSize)||20;
-      stage.style.fontSize=Math.max(11,Math.floor(cur*(stageW()-16)/estW))+'px';
+      fitFontPx=Math.max(11,Math.floor(cur*(stageW()-16)/estW));
+      stage.style.fontSize=fitFontPx+'px';
       renderStatic(true);return;
     }
+    fitFontPx=parseFloat(getComputedStyle(stage).fontSize)||fitFontPx;
   }
   const groundEl=stage.querySelector('.ground');
   if(groundEl)groundEl.style.top=(platformY()+GROUND)+'px';
@@ -1273,6 +1336,7 @@ function uPos(L,dir){return dir*(L.baseCx+L.x);} /* coordinate toward exit */
 function cy(L){return platformY()+L.y+L.yOff+L.hopY-L.h/2;} /* body centre y */
 function dust(L,n){
   n=Math.round(n*PARAMS.dustGain);if(n<=0)return;
+  if(stage.querySelectorAll('.dust').length>36)return; /* DOM cap: high-ultra impacts spawn dust faster than it fades */
   for(let k=0;k<n;k++){
     const d=document.createElement('div');d.className='dust';
     d.style.left=(wx(L)+R(-12,12)*PARAMS.dustSpreadGain)+'px';
@@ -2526,6 +2590,9 @@ async function go(dir){
   if(deferred.size){ /* queued layout changes land now, marks clear */
     clearDeferred();renderStatic();
   }else renderDots();
+  /* queued ultra/preset edits land now that the stage is at rest */
+  if(pendingUltra!==null){const v=pendingUltra;pendingUltra=null;setUltra(v);}
+  else if(pendingPreset){const n=pendingPreset;pendingPreset=null;applyPreset(n);}
 }
 /* --- grouped parameter controls with tap-tooltips -----------------------
    Built from DEFS so controls, data-* attributes and tooltips can never
@@ -2596,9 +2663,30 @@ function buildParams(){
     const p=document.createElement('p');p.className='module-note';
     p.textContent=text;det.appendChild(p);return p;
   };
+  /* presets FIRST, above every module: they are the main way in,
+     and burying them under four expanded modules (past the frame
+     height cap) made them unreachable */
+  const presetRow=document.createElement('div');presetRow.className='presets presets-first';
+  const presetLabel=document.createElement('span');presetLabel.textContent='Presets';
+  presetRow.appendChild(presetLabel);
+  const presetBtns={};
+  for(const name of Object.keys(PRESETS)){
+    const b=document.createElement('button');
+    const isUltra=PRESETS[name].ultra!==undefined;
+    b.type='button';b.textContent=name+(isUltra?' ⚡'+PRESETS[name].ultra:'');
+    b.title=isUltra?'Ultra preset: sets the ultra parameter to '+PRESETS[name].ultra
+      :'Super-parameter preset: sets all ten supers + checklist, releases ultra';
+    b.setAttribute('aria-label','Apply preset '+name
+      +(isUltra?' (ultra '+PRESETS[name].ultra+')':' (super parameters)'));
+    b.setAttribute('aria-pressed','false');
+    b.addEventListener('click',()=>applyPreset(name));
+    presetBtns[name]=b;
+    presetRow.appendChild(b);
+  }
+  host.appendChild(presetRow);
   /* 0 — ultra module: one parameter, nothing -> maxed everything */
   const ultMod=mkModule('Ultra — everything, nothing to insanely broken',true);
-  mkNote(ultMod.det,'One parameter does everything. 0 = nothing: every sub-parameter at its minimum, every action off. 100 = insanely broken: every sub-parameter at its maximum, every action on. In between it drives all ten super parameters and the action checklist along a physically-coupled curve (faster, harder hits land on heavier, softer bodies; chaos lags), blending to the literal minima below 15 and maxima above 82. Default 62 — reasonable, slightly excessive, physically consistent. Editing anything below ultra (super, action, override, sub-parameter, non-⚡ preset) releases it to custom; editing ultra resets manual tweaks and the override first. ⚡ presets below are ultra values.');
+  mkNote(ultMod.det,'One parameter does everything. 0 = nothing: every expressive sub-parameter at its minimum, every action off. 100 = insanely broken: every expressive sub-parameter at its maximum, every action on. In between it drives all ten super parameters and the action checklist along a physically-coupled curve (faster, harder hits land on heavier, softer bodies; chaos lags), blending to the literal minima below 10 and maxima above 90. Clock, solver, timing, speed and font parameters never blend to their extremes, so every ultra value stays playable — sequences complete and titles fit at 0 and 100 alike. Default 62 — reasonable, slightly excessive, physically consistent. Editing anything below ultra (super, action, override, sub-parameter, non-⚡ preset) releases it to custom; editing ultra resets manual tweaks and the override first. Editing ultra or a preset mid-sequence queues it for when the sequence ends (and fast-forwards). ⚡ presets above are ultra values.');
   const ultWrap=document.createElement('div');ultWrap.className='param wide ultra';
   const ultHead=document.createElement('div');ultHead.className='phead';
   const ultName=document.createElement('span');ultName.className='ov-name';
@@ -2741,17 +2829,28 @@ function buildParams(){
   /* keep every module + sub-parameter control in sync with PARAMS */
   syncControlsUI=()=>{
     ultMod.sum.textContent='Ultra — everything, nothing to insanely broken · '
-      +(ULTRA===null?'custom (released)':ULTRA);
-    ultOut.textContent=ULTRA===null?'custom — released by a below-ultra edit'
-      :ULTRA===0?'0 — absolute nothing (every minimum, no actions)'
-      :ULTRA<15?ULTRA+' — near-nothing, blending to every minimum'
+      +(pendingUltra!==null?pendingUltra+' queued'
+        :ULTRA===null?'custom (released)':ULTRA);
+    ultOut.textContent=pendingUltra!==null
+        ?pendingUltra+' — queued, applies when the sequence ends'
+      :pendingPreset?pendingPreset+' preset queued — applies when the sequence ends'
+      :ULTRA===null?'custom — released by a below-ultra edit'
+      :ULTRA===0?'0 — absolute nothing (every expressive minimum, no actions)'
+      :ULTRA<10?ULTRA+' — near-nothing, blending to every expressive minimum'
       :ULTRA<40?ULTRA+' — warming up'
       :ULTRA===ULTRA_DEFAULT?ULTRA+' — default: reasonable, slightly excessive'
-      :ULTRA<=82?ULTRA+' — excessive, still physically consistent'
-      :ULTRA<100?ULTRA+' — broken zone, blending to every maximum'
-      :'100 — insanely broken, everything maxed, every action on';
-    if(ULTRA!==null)ultInp.value=ULTRA;
-    ultWrap.classList.toggle('ultra-on',ULTRA!==null);
+      :ULTRA<=90?ULTRA+' — excessive, still physically consistent'
+      :ULTRA<100?ULTRA+' — broken zone, blending to every expressive maximum'
+      :'100 — insanely broken, everything expressive maxed, every action on';
+    if(pendingUltra!==null)ultInp.value=pendingUltra;
+    else if(ULTRA!==null)ultInp.value=ULTRA;
+    ultWrap.classList.toggle('ultra-on',ULTRA!==null||pendingUltra!==null);
+    for(const name of Object.keys(presetBtns)){
+      const p=PRESETS[name];
+      const active=pendingPreset===name
+        ||(p.ultra!==undefined&&(pendingUltra!==null?pendingUltra===p.ultra:ULTRA===p.ultra));
+      presetBtns[name].setAttribute('aria-pressed',String(!!active));
+    }
     const onCount=ACTIONS.filter(a=>ACT[a[0]]).length;
     actMod.sum.textContent='Actions — letter checklist · '+onCount+'/'+ACTIONS.length+' on';
     for(const a of ACTIONS)if(actChecks[a[0]])actChecks[a[0]].checked=!!ACT[a[0]];
@@ -2785,24 +2884,9 @@ function buildParams(){
   search.type='search';search.placeholder='Search sub-parameters by name…';
   search.setAttribute('aria-label','Search sub-parameters by name');
   tools.appendChild(search);
-  const presetRow=document.createElement('div');presetRow.className='presets';
-  const presetLabel=document.createElement('span');presetLabel.textContent='Presets';
-  presetRow.appendChild(presetLabel);
-  for(const name of Object.keys(PRESETS)){
-    const b=document.createElement('button');
-    const isUltra=PRESETS[name].ultra!==undefined;
-    b.type='button';b.textContent=name+(isUltra?' ⚡'+PRESETS[name].ultra:'');
-    b.title=isUltra?'Ultra preset: sets the ultra parameter to '+PRESETS[name].ultra
-      :'Super-parameter preset: sets all ten supers + checklist, releases ultra';
-    b.setAttribute('aria-label','Apply preset '+name
-      +(isUltra?' (ultra '+PRESETS[name].ultra+')':' (super parameters)'));
-    b.addEventListener('click',()=>applyPreset(name));
-    presetRow.appendChild(b);
-  }
   const searchCount=document.createElement('span');
   searchCount.className='psearch-count';searchCount.setAttribute('aria-live','polite');
-  presetRow.appendChild(searchCount);
-  tools.appendChild(presetRow);
+  tools.appendChild(searchCount);
   host.appendChild(tools);
   let savedOpen=null;
   search.addEventListener('input',()=>{
@@ -3009,7 +3093,7 @@ window.__vibed={PARAMS,DEFS,ACTIONS,SUPER_DEFS,SUPER_STATE,ACT,MANUAL,PRESETS,
 requestAnimationFrame(t=>{lastT=t;physics(t);});
 let resizeT=0;
 addEventListener('resize',()=>{clearTimeout(resizeT);
-  resizeT=setTimeout(()=>{if(!busy)renderStatic();},180);});
+  resizeT=setTimeout(()=>{if(!busy){fitFontPx=null;readParams();renderStatic();}},180);});
 prevBtn.onclick=()=>go(-1);
 nextBtn.onclick=()=>go(1);
 /* ArrowLeft/ArrowRight cycle from anywhere except text entry, where
