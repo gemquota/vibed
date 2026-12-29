@@ -118,6 +118,8 @@ const DEFS=[
  ['Choreography','followerGain','follower gain',.55,2.2,.05,1,'x','How hard followers accelerate into the pileup.'],
  ['Choreography','stopMargin','pileup stop',40,100,5,84,'px','How far from the exit edge the leader stops, so the pileup stays on-screen and the hook is needed. Capped on narrow stages so the leader can still step off the platform.'],
  ['Choreography','incomingDelay','incoming delay',0,4000,100,1200,'ms','Wait before the next title starts being pushed in. 0 = during the yelling, as before.'],
+ ['Choreography','incomingSquish','incoming squish',.4,1,.01,.72,'×','How squished incoming letters are while pushed. Lower = more compressed, springs back on arrival.'],
+ ['Choreography','incomingBounce','incoming bounce',0,.05,.002,.011,'','Stick-slip skid while pushed in. 0 = smooth glide, higher = juddering bounce.'],
  ['Choreography','tPusherSpeed','T pusher speed',.45,2.5,.05,1,'x','How fast the T pusher shoves the next title in.'],
  ['Physics','gravity','gravity',700,2600,50,1600,'px/s2','Gravity for jumps, drops and pileup hops. Jump heights stay put; gravity changes how snappy the fall is.'],
  ['Physics','restitution','bounciness',0,.6,.01,.22,'','Restitution of letter-letter collisions.'],
@@ -698,14 +700,14 @@ async function go(dir){
     }
     while(true){
       const p=clamp((performance.now()-t0)*speedFactor/dur,0,1);
-      const stick=p+Math.sin(p*Math.PI*5)*.011*(1-p); /* stick-slip skid */
+      const stick=p+Math.sin(p*Math.PI*5)*PARAMS.incomingBounce*(1-p); /* stick-slip skid */
       const e=stick*stick*(3-2*stick);
       incoming.forEach((L,k)=>{
         const pk=clamp(e*1.07-k*.008,0,1);
         const from=startX-dir*L.baseCx*.55;      /* bunched together */
         const to=-L.baseCx*.18;                  /* still squished */
         L.x=from+(to-from)*pk;
-        L.sx=L.targetSx=.72+.28*pk;
+        L.sx=L.targetSx=PARAMS.incomingSquish+(1-PARAMS.incomingSquish)*pk;
         L.targetRot=-dir*L.lean*(1-pk*pk*pk);    /* heels dug in; stop leaning as it is pushed up */
         L.targetSy=.97;
         if(p<1&&Math.random()<.06)L.tremble=Math.max(L.tremble,R(.5,1.2)*PARAMS.tremble);
