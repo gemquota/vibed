@@ -1,0 +1,30 @@
+{
+  "id": "radar-sweep",
+  "name": "Radar Sweep",
+  "section": "Buttons",
+  "subsection": "Switches",
+  "kind": "3-state switch",
+  "desc": "A radar sweep passes over the pill on change; letters are revealed by the sweep line, blip ring pulses on lock.",
+  "tags": [
+    "3-state",
+    "radar",
+    "sweep"
+  ],
+  "states": [
+    "NOW",
+    "TBD",
+    "TBA"
+  ],
+  "path": "assets/buttons/switches/radar-sweep",
+  "files": [
+    "demo.html",
+    "component.css",
+    "component.js",
+    "meta.json",
+    "prompt.md",
+    "README.md"
+  ],
+  "repo": "gemquota/vibed",
+  "url": "https://github.com/gemquota/vibed/tree/main/assets/buttons/switches/radar-sweep",
+  "raw": "https://raw.githubusercontent.com/gemquota/vibed/main/assets/buttons/switches/radar-sweep"
+}

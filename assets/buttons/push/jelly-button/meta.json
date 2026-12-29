@@ -1,0 +1,26 @@
+{
+  "id": "jelly-button",
+  "name": "Jelly Button",
+  "section": "Buttons",
+  "subsection": "Push",
+  "kind": "push button",
+  "desc": "Push button with jelly wobble on press and release; squash, stretch, damped oscillation.",
+  "tags": [
+    "push",
+    "jelly",
+    "wobble"
+  ],
+  "states": [],
+  "path": "assets/buttons/push/jelly-button",
+  "files": [
+    "demo.html",
+    "component.css",
+    "component.js",
+    "meta.json",
+    "prompt.md",
+    "README.md"
+  ],
+  "repo": "gemquota/vibed",
+  "url": "https://github.com/gemquota/vibed/tree/main/assets/buttons/push/jelly-button",
+  "raw": "https://raw.githubusercontent.com/gemquota/vibed/main/assets/buttons/push/jelly-button"
+}

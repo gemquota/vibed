@@ -1,0 +1,253 @@
+{
+  "name": "vibed",
+  "description": "Library of vibe-coded UI assets for reuse in future projects.",
+  "repo": "https://github.com/gemquota/vibed",
+  "version": 1,
+  "updated": "2026-12-29",
+  "taxonomy": {
+    "Buttons": [
+      "Switches",
+      "Push"
+    ],
+    "Cards": [],
+    "Navigation": [],
+    "Inputs": [],
+    "Feedback": []
+  },
+  "assets": [
+    {
+      "id": "odometer-pill",
+      "name": "Odometer Pill",
+      "section": "Buttons",
+      "subsection": "Switches",
+      "kind": "3-state switch",
+      "desc": "Ultra-minimalist pill, exactly 3 characters. Each letter is an independent drum rolling through the alphabet to its target, staggered, with anticipation squash, speed blur and a clicky overshoot settle. NOW white-on-black, TBD black-on-grey, TBA grey-on-white.",
+      "tags": [
+        "3-state",
+        "minimal",
+        "odometer",
+        "NOW/TBD/TBA"
+      ],
+      "states": [
+        "NOW",
+        "TBD",
+        "TBA"
+      ],
+      "path": "assets/buttons/switches/odometer-pill",
+      "files": [
+        "demo.html",
+        "component.css",
+        "component.js",
+        "meta.json",
+        "prompt.md",
+        "README.md"
+      ],
+      "repo": "gemquota/vibed",
+      "url": "https://github.com/gemquota/vibed/tree/main/assets/buttons/switches/odometer-pill",
+      "raw": "https://raw.githubusercontent.com/gemquota/vibed/main/assets/buttons/switches/odometer-pill"
+    },
+    {
+      "id": "flip-tile",
+      "name": "Flip Tile",
+      "section": "Buttons",
+      "subsection": "Switches",
+      "kind": "3-state switch",
+      "desc": "The whole pill flips like a tile on a split-flap board; letters swap at the edge-on moment, landing with a spring settle and shadow squash.",
+      "tags": [
+        "3-state",
+        "3d",
+        "flip"
+      ],
+      "states": [
+        "NOW",
+        "TBD",
+        "TBA"
+      ],
+      "path": "assets/buttons/switches/flip-tile",
+      "files": [
+        "demo.html",
+        "component.css",
+        "component.js",
+        "meta.json",
+        "prompt.md",
+        "README.md"
+      ],
+      "repo": "gemquota/vibed",
+      "url": "https://github.com/gemquota/vibed/tree/main/assets/buttons/switches/flip-tile",
+      "raw": "https://raw.githubusercontent.com/gemquota/vibed/main/assets/buttons/switches/flip-tile"
+    },
+    {
+      "id": "barrel-roll",
+      "name": "Barrel Roll",
+      "section": "Buttons",
+      "subsection": "Switches",
+      "kind": "3-state switch",
+      "desc": "Three-state word mounted on a rolling barrel; each change rolls the barrel a full turn with letter faces passing over the top.",
+      "tags": [
+        "3-state",
+        "roll",
+        "3d"
+      ],
+      "states": [
+        "NOW",
+        "TBD",
+        "TBA"
+      ],
+      "path": "assets/buttons/switches/barrel-roll",
+      "files": [
+        "demo.html",
+        "component.css",
+        "component.js",
+        "meta.json",
+        "prompt.md",
+        "README.md"
+      ],
+      "repo": "gemquota/vibed",
+      "url": "https://github.com/gemquota/vibed/tree/main/assets/buttons/switches/barrel-roll",
+      "raw": "https://raw.githubusercontent.com/gemquota/vibed/main/assets/buttons/switches/barrel-roll"
+    },
+    {
+      "id": "slapstick-marquee",
+      "name": "Slapstick Marquee",
+      "section": "Buttons",
+      "subsection": "Switches",
+      "kind": "3-state switch",
+      "desc": "Tongue-in-cheek old-school marquee: first letter runs off, the others react late, bump into each other Three-Stooges style, a hook pulls them offstage and a sideways T pushes the next three into place before retracting.",
+      "tags": [
+        "3-state",
+        "slapstick",
+        "marquee",
+        "physics"
+      ],
+      "states": [
+        "NOW",
+        "TBD",
+        "TBA"
+      ],
+      "path": "assets/buttons/switches/slapstick-marquee",
+      "files": [
+        "demo.html",
+        "component.css",
+        "component.js",
+        "meta.json",
+        "prompt.md",
+        "README.md"
+      ],
+      "repo": "gemquota/vibed",
+      "url": "https://github.com/gemquota/vibed/tree/main/assets/buttons/switches/slapstick-marquee",
+      "raw": "https://raw.githubusercontent.com/gemquota/vibed/main/assets/buttons/switches/slapstick-marquee"
+    },
+    {
+      "id": "liquid-pill",
+      "name": "Liquid Pill",
+      "section": "Buttons",
+      "subsection": "Switches",
+      "kind": "3-state switch",
+      "desc": "Pill melts and re-forms: gooey scale morph, letters blur-melt into the next state, surface tension snap on landing.",
+      "tags": [
+        "3-state",
+        "liquid",
+        "morph"
+      ],
+      "states": [
+        "NOW",
+        "TBD",
+        "TBA"
+      ],
+      "path": "assets/buttons/switches/liquid-pill",
+      "files": [
+        "demo.html",
+        "component.css",
+        "component.js",
+        "meta.json",
+        "prompt.md",
+        "README.md"
+      ],
+      "repo": "gemquota/vibed",
+      "url": "https://github.com/gemquota/vibed/tree/main/assets/buttons/switches/liquid-pill",
+      "raw": "https://raw.githubusercontent.com/gemquota/vibed/main/assets/buttons/switches/liquid-pill"
+    },
+    {
+      "id": "radar-sweep",
+      "name": "Radar Sweep",
+      "section": "Buttons",
+      "subsection": "Switches",
+      "kind": "3-state switch",
+      "desc": "A radar sweep passes over the pill on change; letters are revealed by the sweep line, blip ring pulses on lock.",
+      "tags": [
+        "3-state",
+        "radar",
+        "sweep"
+      ],
+      "states": [
+        "NOW",
+        "TBD",
+        "TBA"
+      ],
+      "path": "assets/buttons/switches/radar-sweep",
+      "files": [
+        "demo.html",
+        "component.css",
+        "component.js",
+        "meta.json",
+        "prompt.md",
+        "README.md"
+      ],
+      "repo": "gemquota/vibed",
+      "url": "https://github.com/gemquota/vibed/tree/main/assets/buttons/switches/radar-sweep",
+      "raw": "https://raw.githubusercontent.com/gemquota/vibed/main/assets/buttons/switches/radar-sweep"
+    },
+    {
+      "id": "jelly-button",
+      "name": "Jelly Button",
+      "section": "Buttons",
+      "subsection": "Push",
+      "kind": "push button",
+      "desc": "Push button with jelly wobble on press and release; squash, stretch, damped oscillation.",
+      "tags": [
+        "push",
+        "jelly",
+        "wobble"
+      ],
+      "states": [],
+      "path": "assets/buttons/push/jelly-button",
+      "files": [
+        "demo.html",
+        "component.css",
+        "component.js",
+        "meta.json",
+        "prompt.md",
+        "README.md"
+      ],
+      "repo": "gemquota/vibed",
+      "url": "https://github.com/gemquota/vibed/tree/main/assets/buttons/push/jelly-button",
+      "raw": "https://raw.githubusercontent.com/gemquota/vibed/main/assets/buttons/push/jelly-button"
+    },
+    {
+      "id": "magnetic-button",
+      "name": "Magnetic Button",
+      "section": "Buttons",
+      "subsection": "Push",
+      "kind": "push button",
+      "desc": "Button leans toward the pointer within a radius and snaps back with spring overshoot on leave.",
+      "tags": [
+        "push",
+        "magnetic",
+        "pointer"
+      ],
+      "states": [],
+      "path": "assets/buttons/push/magnetic-button",
+      "files": [
+        "demo.html",
+        "component.css",
+        "component.js",
+        "meta.json",
+        "prompt.md",
+        "README.md"
+      ],
+      "repo": "gemquota/vibed",
+      "url": "https://github.com/gemquota/vibed/tree/main/assets/buttons/push/magnetic-button",
+      "raw": "https://raw.githubusercontent.com/gemquota/vibed/main/assets/buttons/push/magnetic-button"
+    }
+  ]
+}

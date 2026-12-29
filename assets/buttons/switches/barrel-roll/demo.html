@@ -1,0 +1,12 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Barrel Roll — vibed</title>
+<style>body{font-family:system-ui;display:grid;place-items:center;min-height:90vh;margin:0;background:#f4f4f4}
+.barrel{border:2px solid #111;background:linear-gradient(#444,#111 45%,#000 55%,#333);color:#fff;border-radius:999px;padding:.55em 1.1em;font:700 28px/1 ui-monospace,monospace;letter-spacing:.18em;cursor:pointer}
+.barrel[data-state=TBD]{background:linear-gradient(#ccc,#9a9a9a 45%,#888 55%,#bbb);color:#111;border-color:#9a9a9a}
+.barrel[data-state=TBA]{background:linear-gradient(#fff,#eee 45%,#ddd 55%,#fff);color:#777;border-color:#bbb}</style>
+<button class="barrel" data-state="NOW">NOW</button>
+<script>
+const S=['NOW','TBD','TBA'];let i=0,turns=0;const el=document.currentScript.previousElementSibling;
+el.onclick=()=>{turns++;el.animate([{transform:`rotateX(${(turns-1)*360}deg)`},{transform:`rotateX(${turns*360+18}deg) scale(1.03)`,offset:.8},{transform:`rotateX(${turns*360}deg)`}],{duration:650,easing:'cubic-bezier(.2,1.3,.3,1)',fill:'forwards'});
+ setTimeout(()=>{i=(i+1)%3;el.textContent=S[i];el.dataset.state=S[i]},300)};
+</script>

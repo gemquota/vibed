@@ -1,0 +1,26 @@
+{
+  "id": "magnetic-button",
+  "name": "Magnetic Button",
+  "section": "Buttons",
+  "subsection": "Push",
+  "kind": "push button",
+  "desc": "Button leans toward the pointer within a radius and snaps back with spring overshoot on leave.",
+  "tags": [
+    "push",
+    "magnetic",
+    "pointer"
+  ],
+  "states": [],
+  "path": "assets/buttons/push/magnetic-button",
+  "files": [
+    "demo.html",
+    "component.css",
+    "component.js",
+    "meta.json",
+    "prompt.md",
+    "README.md"
+  ],
+  "repo": "gemquota/vibed",
+  "url": "https://github.com/gemquota/vibed/tree/main/assets/buttons/push/magnetic-button",
+  "raw": "https://raw.githubusercontent.com/gemquota/vibed/main/assets/buttons/push/magnetic-button"
+}

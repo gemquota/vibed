@@ -1,0 +1,30 @@
+{
+  "id": "barrel-roll",
+  "name": "Barrel Roll",
+  "section": "Buttons",
+  "subsection": "Switches",
+  "kind": "3-state switch",
+  "desc": "Three-state word mounted on a rolling barrel; each change rolls the barrel a full turn with letter faces passing over the top.",
+  "tags": [
+    "3-state",
+    "roll",
+    "3d"
+  ],
+  "states": [
+    "NOW",
+    "TBD",
+    "TBA"
+  ],
+  "path": "assets/buttons/switches/barrel-roll",
+  "files": [
+    "demo.html",
+    "component.css",
+    "component.js",
+    "meta.json",
+    "prompt.md",
+    "README.md"
+  ],
+  "repo": "gemquota/vibed",
+  "url": "https://github.com/gemquota/vibed/tree/main/assets/buttons/switches/barrel-roll",
+  "raw": "https://raw.githubusercontent.com/gemquota/vibed/main/assets/buttons/switches/barrel-roll"
+}

@@ -1,0 +1,30 @@
+{
+  "id": "flip-tile",
+  "name": "Flip Tile",
+  "section": "Buttons",
+  "subsection": "Switches",
+  "kind": "3-state switch",
+  "desc": "The whole pill flips like a tile on a split-flap board; letters swap at the edge-on moment, landing with a spring settle and shadow squash.",
+  "tags": [
+    "3-state",
+    "3d",
+    "flip"
+  ],
+  "states": [
+    "NOW",
+    "TBD",
+    "TBA"
+  ],
+  "path": "assets/buttons/switches/flip-tile",
+  "files": [
+    "demo.html",
+    "component.css",
+    "component.js",
+    "meta.json",
+    "prompt.md",
+    "README.md"
+  ],
+  "repo": "gemquota/vibed",
+  "url": "https://github.com/gemquota/vibed/tree/main/assets/buttons/switches/flip-tile",
+  "raw": "https://raw.githubusercontent.com/gemquota/vibed/main/assets/buttons/switches/flip-tile"
+}

@@ -1,0 +1,30 @@
+{
+  "id": "liquid-pill",
+  "name": "Liquid Pill",
+  "section": "Buttons",
+  "subsection": "Switches",
+  "kind": "3-state switch",
+  "desc": "Pill melts and re-forms: gooey scale morph, letters blur-melt into the next state, surface tension snap on landing.",
+  "tags": [
+    "3-state",
+    "liquid",
+    "morph"
+  ],
+  "states": [
+    "NOW",
+    "TBD",
+    "TBA"
+  ],
+  "path": "assets/buttons/switches/liquid-pill",
+  "files": [
+    "demo.html",
+    "component.css",
+    "component.js",
+    "meta.json",
+    "prompt.md",
+    "README.md"
+  ],
+  "repo": "gemquota/vibed",
+  "url": "https://github.com/gemquota/vibed/tree/main/assets/buttons/switches/liquid-pill",
+  "raw": "https://raw.githubusercontent.com/gemquota/vibed/main/assets/buttons/switches/liquid-pill"
+}

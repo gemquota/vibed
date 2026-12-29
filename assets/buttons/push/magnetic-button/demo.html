@@ -1,0 +1,12 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Magnetic Button — vibed</title>
+<style>body{font-family:system-ui;display:grid;place-items:center;min-height:90vh;margin:0;background:#f4f4f4}
+.mag{border:2px solid #111;background:#fff;color:#111;border-radius:999px;padding:.6em 1.2em;font:700 22px/1 system-ui;cursor:pointer;transition:transform .45s cubic-bezier(.2,1.8,.3,1)}</style>
+<button class="mag">Hover me</button>
+<script>
+const el=document.currentScript.previousElementSibling;
+el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();
+ const x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+ el.style.transition='transform .12s';el.style.transform=`translate(${x*.35}px,${y*.45}px)`});
+el.addEventListener('pointerleave',()=>{el.style.transition='transform .55s cubic-bezier(.2,1.9,.3,1)';el.style.transform='translate(0,0)'});
+</script>
