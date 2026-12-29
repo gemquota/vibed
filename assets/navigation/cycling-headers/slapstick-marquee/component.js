@@ -103,6 +103,8 @@ function renderStatic(){
     +'<path d="M238 34 H96 a38 38 0 1 0 38 38" fill="none" stroke="#111" stroke-width="9" stroke-linecap="round"/></svg></div>'
     +'<div class="glow glowtop"></div><div class="tee"></div><div class="yell"></div>';
   letters=makeLayer(PAGES[i],3);oldGroup=letters;collideGroups=[];hookBody=null;fitPlank(letters);
+  const groundEl=stage.querySelector('.ground');
+  if(groundEl)groundEl.style.top=(platformY()+GROUND)+'px';
   stage.dataset.state=PAGES[i];stage.setAttribute('aria-label',PAGES[i]);
   dots.textContent=PAGES.map((_,k)=>k===i?'●':'○').join(' ');
 }
@@ -183,8 +185,8 @@ function step(L,dt,dir){
   }
   /* springs: rotation, squash, slump offset, mirror flip */
   L.vrot+=((L.targetRot-L.rot)*150-L.vrot*15)*dt;L.rot+=L.vrot*dt;
-  L.vsy+=((L.targetSy-L.sy)*230-L.vsy*17)*dt;L.sy+=L.vsy*dt;
-  L.vsx+=((L.targetSx-L.sx)*230-L.vsx*17)*dt;L.sx+=L.vsx*dt;
+  L.vsy+=((L.targetSy-L.sy)*230-L.vsy*17)*dt;L.sy=clamp(L.sy+L.vsy*dt,.6,1.3);
+  L.vsx+=((L.targetSx-L.sx)*230-L.vsx*17)*dt;L.sx=clamp(L.sx+L.vsx*dt,.55,1.35);
   L.yOff+=(L.targetYOff-L.yOff)*Math.min(1,dt*7);
   L.mirror+=(L.mirrorTarget-L.mirror)*Math.min(1,dt*9);
   if(Math.abs(L.mirrorTarget-L.mirror)<.02)L.mirror=L.mirrorTarget;
@@ -205,8 +207,10 @@ function invMass(L,dir){
 function impactFx(L,impact){
   const now=performance.now();
   L.tremble=Math.max(L.tremble,clamp(impact/55,1.2,4.2)*PARAMS.tremble);
+  if(now-L.lastHit<=170)return; /* squash/dust at most ~6x/sec per letter */
+  L.lastHit=now;
   L.vsy-=clamp(impact/95,.7,3);L.vsx+=clamp(impact/150,.4,1.8);
-  if(now-L.lastHit>170){L.lastHit=now;dust(L,impact>150?3:2);}
+  dust(L,impact>150?3:2);
 }
 function noteHit(a,b,impact,dir){
   if(impact<=30)return;
@@ -304,11 +308,18 @@ function setHook(group,ox,oy,rot,dir,capture){
     vy:dt>.003?clamp((oy-prev.oy)/dt,-3200,3200):0,
     omega:dt>.003?clamp((rot-prev.rot)*Math.PI/180/dt,-14,14):0};
 }
-function captureHook(group,scale){ /* remember where each letter sits in the scoop */
+function captureHook(group,scale,spread){ /* remember where each letter sits in the scoop */
   if(!hookBody)return;
   const r=hookBody.rot*Math.PI/180,c=Math.cos(r),sn=Math.sin(r);
+  /* spread: squish targets are evenly spaced by current order, so letters
+     that landed folded over each other in the pileup get distinct slots
+     in the scoop instead of springing to the same point */
+  const rank=new Map();
+  if(spread)[...group].sort((a,b)=>wx(a)-wx(b)).forEach((L,k)=>rank.set(L,k));
+  const spacing=group.reduce((a,L)=>a+L.w,0)/group.length*.82;
   for(const L of group){
-    const dx=wx(L)-hookBody.ox,dy=cy(L)-hookBody.oy;
+    const tx=spread?hookBody.ox+(rank.get(L)-(group.length-1)/2)*spacing:wx(L);
+    const dx=tx-hookBody.ox,dy=cy(L)-hookBody.oy;
     L.hookLocal={x:hookBody.dir*(dx*c+dy*sn)*scale,y:(-dx*sn+dy*c)*scale};
   }
 }
@@ -374,8 +385,8 @@ function physics(t){
   const n=Math.max(1,Math.ceil(dt/.0083));dt/=n; /* 120Hz substeps: no tunnelling */
   for(let s=0;s<n;s++){
     for(const L of letters)step(L,dt,physDir);
-    for(const g of collideGroups)collideLetters(g,physDir);
     hookCollide(dt);
+    for(const g of collideGroups)collideLetters(g,physDir);
   }
   requestAnimationFrame(physics);
 }
@@ -385,7 +396,7 @@ async function go(dir){
   }
   i=(i+dir+PAGES.length)%PAGES.length;
   if(reduced){renderStatic();return;}
-  ff=false;dragStarted=false;readParams();busy=true;busySince=performance.now();speedFactor=PARAMS.speed;physDir=dir;leaderHit=false;leaderBraced=false;hookBody=null;
+  ff=false;dragStarted=false;readParams();busy=true;busySince=performance.now();physDir=dir;leaderHit=false;leaderBraced=false;hookBody=null;
   /* no lockout: arrows stay live, a second click speeds up */
   const W=stageW(),s=clamp(W/520,.75,1.3);
   const old=letters;oldGroup=old;collideGroups=[old]; /* bodies collide from the first step */
@@ -458,6 +469,7 @@ async function go(dir){
   const tee=stage.querySelector('.tee');
   const pushIn=(async()=>{
     const dur=R(4000,4400)*(0.7+0.4*PARAMS.whimsy),t0=performance.now();
+    if(tee.getAnimations)tee.getAnimations().forEach(a=>a.cancel());
     tee.textContent=dir>0?'⊣':'⊢';tee.style.opacity='1';
     const startX=-dir*W*.68;
     for(const L of incoming){
@@ -586,7 +598,7 @@ async function go(dir){
   };
   await hookIn();
   /* squish the group together inside the hook (spring + body collisions) */
-  captureHook(old,.8);
+  captureHook(old,.8,true);
   old.forEach(L=>{L.targetSx*=.82;L.targetRot+=R(-9,9);L.tremble=Math.max(L.tremble,R(1,2.4));});
   const squishT0=performance.now();
   while(true){
@@ -597,8 +609,8 @@ async function go(dir){
   }
   await sleep(130);
   /* drag offscreen, tumbling, hook travelling with the group */
-  captureHook(old,1);
-  const dragT0=performance.now(),dragDur=620;
+  captureHook(old,1,true);
+  const dragT0=performance.now(),dragDur=900;
   while(true){
     const p=clamp((performance.now()-dragT0)*speedFactor/dragDur,0,1);
     const shift=dir*(W*.92)*(p*p*(0.4+0.6*p));
@@ -609,7 +621,7 @@ async function go(dir){
       if(Math.random()<.1)L.tremble=Math.max(L.tremble,R(.8,2));
     });
     hook.style.transform='translate('+shift+'px,0) rotate('+rot+'deg) scaleX('+dir+')';
-    setHook(old,hookCx+shift,hookCy,rot,dir,95);
+    setHook(old,hookCx+shift,hookCy,rot,dir,150);
     if(p>=1)break;
     await sleep(16);
   }
@@ -698,7 +710,7 @@ async function go(dir){
   dots.textContent=PAGES.map((_,k)=>k===i?'●':'○').join(' ');
   busy=false;ff=false;readParams();
 }
-renderStatic();readParams();
+readParams();renderStatic();
 document.querySelectorAll('[data-param]').forEach(inp=>{
   inp.addEventListener('input',()=>{
     root.dataset[inp.dataset.param]=inp.type==='checkbox'?(inp.checked?'1':'0'):inp.value;

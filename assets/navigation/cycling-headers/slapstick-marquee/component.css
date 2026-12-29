@@ -28,3 +28,6 @@
 .cyc .stage.no-hook .hook{opacity:0!important}
 .params .toggles{display:flex;gap:.9rem;align-items:center}
 .params .toggles label{display:flex;gap:.3rem;align-items:center}
+.params .toggles{flex-wrap:wrap}
+.params .toggles input{flex:none;width:16px;height:16px;accent-color:#111;margin:0}
+.params .toggles label{white-space:nowrap}
