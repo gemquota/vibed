@@ -8,9 +8,13 @@
 .cyc .layer{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:62px}
 .cyc .ch{display:inline-block;will-change:transform;transform-origin:50% 92%;position:relative}
 .cyc .hook{position:absolute;width:240px;height:140px;opacity:0;pointer-events:none;z-index:5;transform-origin:96px 72px;filter:drop-shadow(0 3px 3px #0003)}
-.cyc .glow{position:absolute;top:0;bottom:0;width:58%;opacity:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at center,#fff3b0 0%,#ffb347 32%,#ff5a00 58%,transparent 76%)}
+.cyc .dark{position:absolute;inset:0;opacity:0;pointer-events:none;z-index:2}
+.cyc .glow{position:absolute;top:-10%;bottom:-10%;width:72%;opacity:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 88% 58%,#fff6c8 0%,#ffc04d 26%,#ff6a00 52%,#8a2400 72%,transparent 86%)}
+.cyc .params{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;margin-top:.5rem;font-size:.78rem;color:#555}
+.cyc .params label{display:flex;align-items:center;gap:.35rem}
+.cyc .params input{width:90px}
 .cyc .glowtop{z-index:6;background:radial-gradient(ellipse at center,#ffd27a 0%,#ff7a00 55%,transparent 78%)}
-.cyc .yell{position:absolute;z-index:6;font-size:20px;font-weight:900;letter-spacing:0;opacity:0;pointer-events:none}
+.cyc .yell{position:absolute;z-index:6;font-size:30px;color:#c81e1e;text-shadow:0 2px 0 #fff;font-weight:900;letter-spacing:0;opacity:0;pointer-events:none}
 .cyc .dust{position:absolute;width:7px;height:7px;border-radius:50%;background:#b9b9b9;z-index:4;pointer-events:none}
 .cyc .dots{text-align:center;letter-spacing:.5em;margin-top:.45rem;font-size:.8rem;color:#888}
 @media (prefers-reduced-motion:reduce){.cyc .ch{transition:none}}

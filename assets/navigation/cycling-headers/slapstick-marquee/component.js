@@ -1,35 +1,48 @@
 /* Slapstick Marquee — cycling header / page switcher.
    Procedural physics choreography (Three Stooges), all randomised:
-   1. First letter steps over the others to the platform edge, jumps down.
+   1. The exit-side end letter (rightmost going next) steps to the platform
+      edge and jumps down. Pacing is deliberately slow (~2x, ~14s);
+      customise via data-speed / data-tremble / data-glow on the root
+      (demo sliders wire these), click mid-sequence to fast-forward.
    2. Slow bumble forward: bouncing gait, alternating tilt.
-   3. Stops, mirrors around on the spot, leans back then forward yelling;
-      the others jump in time and tremble (physics + random variation).
-   4. Followers repeat the walk — jump down in word order, slightly faster
-      immediately, gaining speed as they near the leader, who turns back
-      around and continues slightly slower. Traffic-pileup collisions:
-      second into leader, third into second, and so on.
+   3. Stops, mirrors around on the spot, leans back then forward yelling
+      three times (! pops, no brackets); the others jump in time and
+      tremble, and at each yell a random ~33% of them start walking,
+      from random places in the word.
+   4. Followers walk slightly faster immediately, gaining speed as they
+      near the leader, who turns back around after the third yell and
+      continues slightly slower. Traffic-pileup collisions.
    5. A vaudeville hook wraps the jumble near the exit side, squishes it
       together and drags it offscreen. Simultaneously the next title is
       slowly pushed in, squished together, upright but leaning back with
       heels dug in, arriving just before the hook comes out.
    6. The hook yanks back across the new title; letters react with
       variable jumps and trembles as it collides with them.
-   7. An incinerator glow flares offstage where the old letters went:
+   7. A furnace opens offscreen in the dark where the old letters went —
+      stage darkens, glow spills from beyond the edge, flickering:
       letters that did not tremble may jump from the light and tremble;
       letters that did tremble slump, then everyone stands up straight.
    Clicking an arrow mid-sequence fast-forwards it. Reduced motion: swap. */
 const PAGES=['OVERVIEW','COMPONENTS','PLAYGROUND','SETTINGS'];
-let i=0,busy=false,speedFactor=1;
+let i=0,busy=false;
+const PARAMS={speed:.75,tremble:1,glow:1}; /* customisation parameters */
+let speedFactor=PARAMS.speed;
 const root=document.currentScript.previousElementSibling;
 const stage=root.querySelector('.stage'),dots=root.nextElementSibling;
 const prevBtn=root.querySelector('.prev'),nextBtn=root.querySelector('.next');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const R=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function readParams(){
+  PARAMS.speed=clamp(parseFloat(root.dataset.speed)||.75,.15,2.5);
+  PARAMS.tremble=clamp(parseFloat(root.dataset.tremble)||1,0,2.5);
+  PARAMS.glow=clamp(parseFloat(root.dataset.glow)||1,0,2);
+  if(!busy)speedFactor=PARAMS.speed;
+}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms/speedFactor));
 async function until(cond,timeout){const t0=performance.now();
   while(!cond()&&performance.now()-t0<timeout/speedFactor)await sleep(16);}
-let letters=[],oldGroup=[],collisionsOn=false,leaderHit=false,lastT=0;
+let letters=[],oldGroup=[],collisionsOn=false,leaderHit=false,lastT=0,leaderRef=null;
 const GROUND=36; /* px below platform surface */
 function stageW(){return stage.clientWidth;}
 function platformY(){return stage.clientHeight-62;}
@@ -50,7 +63,7 @@ function makeLayer(word,z){
   });
 }
 function renderStatic(){
-  stage.innerHTML='<div class="glow"></div><div class="plank"></div><div class="ground"></div>'
+  stage.innerHTML='<div class="dark"></div><div class="glow"></div><div class="plank"></div><div class="ground"></div>'
     +'<div class="hook"><svg viewBox="0 0 240 140" width="240" height="140" aria-hidden="true">'
     +'<path d="M238 34 H96 a38 38 0 1 0 38 38" fill="none" stroke="#111" stroke-width="9" stroke-linecap="round"/></svg></div>'
     +'<div class="glow glowtop"></div><div class="yell"></div>';
@@ -106,7 +119,7 @@ function step(L,dt,dir){
   L.yOff+=(L.targetYOff-L.yOff)*Math.min(1,dt*7);
   L.mirror+=(L.mirrorTarget-L.mirror)*Math.min(1,dt*9);
   if(Math.abs(L.mirrorTarget-L.mirror)<.02)L.mirror=L.mirrorTarget;
-  L.tremble*=Math.exp(-3.2*dt);
+  L.tremble*=Math.exp(-3.2*dt/PARAMS.tremble);
   draw(L);
 }
 function collide(dir){
@@ -131,7 +144,7 @@ function collide(dir){
       behind.tremble=Math.max(behind.tremble,R(1.4,3));
       if(impact>95&&Math.random()<.5)jump(behind,impact*R(.9,1.5));
       dust(behind,2);
-      if(ahead===oldGroup[0]&&!leaderHit){
+      if(ahead===leaderRef&&!leaderHit){
         leaderHit=true;ahead.walking=false;ahead.desired=0;
         ahead.mirrorTarget=-1;ahead.targetRot=dir*R(6,10);
         ahead.tremble=Math.max(ahead.tremble,R(2,3.6));
@@ -151,10 +164,10 @@ function physics(t){
   requestAnimationFrame(physics);
 }
 async function go(dir){
-  if(busy){speedFactor=3;return;}
+  if(busy){speedFactor=PARAMS.speed*7;return;}
   i=(i+dir+PAGES.length)%PAGES.length;
   if(reduced){renderStatic();return;}
-  busy=true;speedFactor=1;physDir=dir;leaderHit=false;collisionsOn=false;
+  readParams();busy=true;speedFactor=PARAMS.speed;physDir=dir;leaderHit=false;collisionsOn=false;
   prevBtn.setAttribute('aria-disabled','true');nextBtn.setAttribute('aria-disabled','true');
   const W=stageW(),s=clamp(W/520,.75,1.3);
   const old=letters;oldGroup=old;
@@ -168,7 +181,7 @@ async function go(dir){
   for(const g of [glow,glowTop]){
     g.style[dir>0?'right':'left']='-14%';g.style[dir>0?'left':'right']='auto';g.style.opacity=0;
   }
-  const leader=old[0],rest=old.slice(1);
+  const leader=old[dir>0?old.length-1:0],rest=old.filter(L=>L!==leader);leaderRef=leader;
   const uEdge=W/2-92*s;                 /* platform edge, exit side */
   const uMax=W/2-24*s;                  /* furthest the leader may bumble */
   const bumble=R(56,66)*s;              /* leader's slow walking speed */
@@ -222,8 +235,8 @@ async function go(dir){
         const from=startX-dir*L.baseCx*.55;      /* bunched together */
         const to=-L.baseCx*.18;                  /* still squished */
         L.x=from+(to-from)*pk;
-        L.sx=L.targetSx=.72+.09*pk;
-        L.targetRot=-dir*L.lean*(.35+.65*pk);    /* heels dug in */
+        L.sx=L.targetSx=.72+.28*pk;
+        L.targetRot=-dir*L.lean*(1-pk);          /* heels dug in, then stop leaning on arrival */
         L.targetSy=.97;
         if(p<1&&Math.random()<.06)L.tremble=Math.max(L.tremble,R(.5,1.2));
       });
@@ -231,55 +244,55 @@ async function go(dir){
       await sleep(16);
     }
   })();
-  for(let y=0;y<2;y++){
+  /* three yells; at each, a random ~33% of the rest start walking */
+  const shuffled=[...rest].sort(()=>Math.random()-.5);
+  const waves=[[],[],[]];
+  shuffled.forEach((L,k)=>waves[Math.min(2,Math.floor(k*3/Math.max(1,shuffled.length)))].push(L));
+  const startFollower=L=>{
+    L.el.style.zIndex=4;L.floorY=GROUND;L.vx=dir*R(40,70)*s;
+    jump(L,R(240,315)*Math.max(s,.82));
+    L.baseSpeed=bumble*R(1.18,1.38);L.cap=R(270,310)*s;
+    L.desired=L.baseSpeed;L.accel=230*s;L.walking=true;
+  };
+  collisionsOn=true;
+  for(let y=0;y<3;y++){
     leader.targetRot=dir*R(10,15);leader.targetSy=1.07;   /* lean back */
-    await sleep(R(140,180));
+    await sleep(R(220,300));
     leader.targetRot=-dir*R(14,19);leader.targetSx=1.12;  /* lean in, yell */
-    yell.textContent=dir>0?'(((':')))';
-    yell.style.left=(wx(leader)-dir*44-14)+'px';
-    yell.style.top=(platformY()+GROUND-42)+'px';
-    yell.animate([{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1.25)',offset:.35},
-      {opacity:0,transform:'scale(1.5)'}],{duration:430/speedFactor,easing:'ease-out'});
+    yell.textContent='!'.repeat(y+1);
+    yell.style.left=(wx(leader)-dir*46-10)+'px';
+    yell.style.top=(platformY()+GROUND-58)+'px';
+    yell.animate([{opacity:0,transform:'scale(.5) rotate('+(-dir*14)+'deg)'},
+      {opacity:1,transform:'scale(1.35) rotate('+(-dir*6)+'deg)',offset:.35},
+      {opacity:0,transform:'scale(1.7) translateY(-14px)'}],
+      {duration:560/speedFactor,easing:'ease-out'});
     rest.forEach((L,k)=>setTimeout(()=>{
-      jump(L,R(235,385)*Math.max(s,.82));L.tremble=R(2.4,5);
+      if(!L.walking&&!L.collided){jump(L,R(235,385)*Math.max(s,.82));}
+      L.tremble=Math.max(L.tremble,R(2.4,5)*PARAMS.tremble);
       L.vrot+=R(-90,90);
     },(k*R(14,46))/speedFactor));
-    await sleep(R(210,260));
+    await sleep(R(300,380));
+    waves[y].forEach((L,k)=>setTimeout(()=>startFollower(L),(k*R(60,170))/speedFactor));
     leader.targetRot=0;leader.targetSx=1;leader.targetSy=1;
-    await sleep(R(80,120));
+    await sleep(R(260,360));
   }
-  await until(()=>rest.every(L=>!L.air),900);
 
   /* 4 — leader turns back around, continues slightly slower; followers
          repeat the walk in word order, slightly faster immediately and
          gaining speed as they close on the leader, until the pileup. */
   leader.mirrorTarget=1;
-  leader.walking=true;leader.desired=bumble*R(.76,.86);leader.accel=120*s;
-  collisionsOn=true;
-  rest.forEach((L,k)=>{
-    L.el.style.zIndex=4;
-    (async()=>{
-      const prevFollower=k===0?leader:rest[k-1];
-      await sleep(R(0,60));
-      await until(()=>uPos(prevFollower,dir)>uPos(L,dir)+5,2800);
-      L.targetSy=.8;await sleep(80);L.targetSy=1;
-      L.floorY=GROUND;L.vx=dir*R(55,85)*s;
-      jump(L,R(240,315)*Math.max(s,.82));
-      L.baseSpeed=bumble*R(1.42,1.62);           /* slightly faster at once */
-      L.cap=(300-k*7)*s;                          /* queue order preserved */
-      L.desired=L.baseSpeed;L.accel=265*s;L.walking=true;
-    })();
-  });
+  if(!leaderHit){leader.walking=true;leader.desired=bumble*R(.76,.86);leader.accel=120*s;}
+  rest.forEach(L=>{if(L.walking)L.baseSpeed=bumble*R(1.42,1.62);}); /* now gain in earnest */
   const pileT0=performance.now();
   await until(()=>{
     if(uPos(leader,dir)>=uMax&&leader.walking){leader.walking=false;leader.desired=0;}
     for(const L of rest){
       if(!L.walking)continue;
       const dist=uPos(leader,dir)-uPos(L,dir);
-      L.desired=Math.min(L.cap,L.baseSpeed+Math.max(0,300*s-dist)*.95);
+      L.desired=Math.min(L.cap,L.baseSpeed+Math.max(0,320*s-dist)*1.35);
     }
     return rest.every(L=>L.collided);
-  },4600);
+  },2400);
   await sleep(260); /* let the jumble settle, trembling */
   await Promise.race([pushIn,sleep(2600)]); /* incoming arrives before hook */
   for(const L of old){L.walking=false;L.desired=0;}
@@ -369,14 +382,19 @@ async function go(dir){
   /* 7 — incinerator glow offstage; non-tremblers may jump from the light
          and tremble, tremblers slump, then all stand up straight */
   const wasTrembled=incoming.map(L=>L.trembled);
-  const glowT0=performance.now(),glowDur=780;let glowReacted=false;
+  const dark=stage.querySelector('.dark');
+  dark.style.background=dir>0
+    ?'linear-gradient(90deg,rgba(5,2,0,.88) 0%,rgba(5,2,0,.72) 55%,rgba(20,6,0,.25) 82%,transparent 100%)'
+    :'linear-gradient(270deg,rgba(5,2,0,.88) 0%,rgba(5,2,0,.72) 55%,rgba(20,6,0,.25) 82%,transparent 100%)';
+  const glowT0=performance.now(),glowDur=1500;let glowReacted=false;
   while(true){
     const p=clamp((performance.now()-glowT0)*speedFactor/glowDur,0,1);
-    const env=p<.32?p/.32:p<.68?1:1-(p-.68)/.32;
-    const flick=.72+Math.random()*.4;
-    glow.style.opacity=String(clamp(env*flick,0,.96));
-    glow.style.transform='scaleX('+(1+Math.random()*.09)+')';
-    glowTop.style.opacity=String(clamp(env*flick*.24,0,.3));
+    const env=p<.3?p/.3:p<.72?1:1-(p-.72)/.28;
+    const flick=.68+Math.random()*.5; /* furnace flicker */
+    dark.style.opacity=String(clamp(env*.92*PARAMS.glow,0,.95));
+    glow.style.opacity=String(clamp(env*flick*PARAMS.glow,0,.98));
+    glow.style.transform='scaleX('+(1.15+Math.random()*.14)+')';
+    glowTop.style.opacity=String(clamp(env*flick*.3*PARAMS.glow,0,.35));
     if(!glowReacted&&p>=.36){
       glowReacted=true;
       incoming.forEach((L,k)=>{
@@ -390,7 +408,7 @@ async function go(dir){
     if(p>=1)break;
     await sleep(30);
   }
-  glow.style.opacity=0;glowTop.style.opacity=0;
+  glow.style.opacity=0;glowTop.style.opacity=0;dark.style.opacity=0;
   await until(()=>incoming.every(L=>!L.air),900);
   await sleep(260); /* slump / tremble holds a beat */
   const settleFrom=incoming.map(L=>L.x),settleT0=performance.now();
@@ -410,9 +428,13 @@ async function go(dir){
   stage.dataset.state=PAGES[i];stage.setAttribute('aria-label',PAGES[i]);
   dots.textContent=PAGES.map((_,k)=>k===i?'●':'○').join(' ');
   prevBtn.removeAttribute('aria-disabled');nextBtn.removeAttribute('aria-disabled');
-  busy=false;speedFactor=1;
+  busy=false;speedFactor=PARAMS.speed;
 }
-renderStatic();
+renderStatic();readParams();
+document.querySelectorAll('[data-param]').forEach(inp=>{
+  inp.addEventListener('input',()=>{root.dataset[inp.dataset.param]=inp.value;readParams();
+    const out=inp.parentElement.querySelector('output');if(out)out.textContent=inp.value;});
+});
 requestAnimationFrame(t=>{lastT=t;physics(t);});
 prevBtn.onclick=()=>go(-1);
 nextBtn.onclick=()=>go(1);
