@@ -12,7 +12,7 @@ body{font-family:system-ui;margin:0;background:#f4f4f4}
 .cyc .tee-shaft{height:5px;border-radius:3px}
 .cyc .dark{position:absolute;inset:0;opacity:0;pointer-events:none;z-index:2}
 .cyc .glow{position:absolute;width:45%;height:46px;border-radius:4px;opacity:0;pointer-events:none;z-index:2}
-.cyc .stage.furnace .ch{text-shadow:var(--rim,2px) 0 4px var(--rim-color,rgba(255,122,0,.45))}
+.cyc .stage.furnace .ch{text-shadow:var(--rim,2px) 0 var(--rim-blur,4px) var(--rim-color,rgba(255,122,0,.45))}
 .cyc .glowtop{z-index:6}
 .cyc .yell{position:absolute;z-index:20;font-size:20px;line-height:1;color:hsl(0 45% 52%);font-weight:900;letter-spacing:0;opacity:0;pointer-events:none;background:none;border:none;border-radius:0;box-shadow:none;text-shadow:none}
 .cyc .dust{position:absolute;width:7px;height:7px;border-radius:50%;background:#b9b9b9;z-index:4;pointer-events:none}
