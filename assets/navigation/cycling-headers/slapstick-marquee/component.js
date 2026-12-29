@@ -531,14 +531,10 @@ async function go(dir){
     yell.style.top=(platformY()+GROUND-leader.h-27)+'px';
     leader.tremble=Math.max(leader.tremble,R(1.4,2.2)*PARAMS.tremble*(0.6+0.5*PARAMS.whimsy)); /* shake in time with the ! */
     yell.style.opacity='1';
-    yell.animate([{opacity:1,transform:'translate(0,0) scale(1.25)'},
-      {opacity:1,transform:'translate(1.5px,-1px) scale(1)',offset:.2},
-      {opacity:0,transform:'translate(-1px,1px) scale(1)',offset:.32},
-      {opacity:1,transform:'translate(1px,0) scale(1.12)',offset:.44},
-      {opacity:1,transform:'translate(-1.5px,-1px) scale(1)',offset:.7},
-      {opacity:1,transform:'translate(0,0) scale(1)',offset:.86},
-      {opacity:0,transform:'translate(0,0) scale(.9)'}],
-      {duration:760/speedFactor,easing:'linear',fill:'forwards'}); /* flicks on, shakes, flicks off */
+    yell.animate([{opacity:1,transform:'translate(0,0) scale(1.2)'},
+      {opacity:1,transform:'translate(1px,-1px) scale(1)',offset:.55},
+      {opacity:0,transform:'translate(0,0) scale(.95)'}],
+      {duration:560/speedFactor,easing:'linear',fill:'forwards'}); /* one flash per yell */
     rest.forEach((L,k)=>setTimeout(()=>{
       if(!L.walking&&!L.collided){jump(L,R(150,235)*Math.max(s,.82));}
       L.tremble=Math.max(L.tremble,R(2.4,5)*PARAMS.tremble);
@@ -552,6 +548,10 @@ async function go(dir){
 
   /* 4 — leader turns back around, continues slightly slower; followers
          gain speed as they close on him, until the traffic pileup. */
+  /* double-take: leader glances back at the pileup-to-be before turning */
+  leader.targetRot=dir*R(8,12);await sleep(240);
+  leader.targetRot=-dir*R(6,10);leader.tremble=Math.max(leader.tremble,1.6*PARAMS.tremble);
+  await sleep(260);leader.targetRot=0;
   leaderBraced=false;
   leader.mirrorTarget=1;
   if(!leaderHit){leader.walking=true;leader.desired=bumble*R(.76,.86);leader.accel=120*s;}
@@ -566,8 +566,16 @@ async function go(dir){
     }
     return leaderHit&&rest.every(L=>L.pileHit); /* every follower has actually body-hit the pileup */
   },6800);
-  await sleep(260); /* let the jumble settle, trembling */
-  await Promise.race([pushIn,sleep(2600)]); /* incoming arrives before hook */
+  await sleep(300); /* let the jumble settle, trembling */
+  const pop=rest[Math.floor(Math.random()*rest.length)];
+  if(pop){jump(pop,R(170,240));pop.vrot+=R(-220,220);} /* one pops out of the pile, lands back in */
+  await sleep(420);
+  await Promise.race([pushIn,sleep(3400)]); /* incoming arrives before hook */
+  /* heel-dig shuffle: incoming letters settle one by one, still leaning */
+  incoming.forEach((L,k)=>setTimeout(()=>{
+    L.tremble=Math.max(L.tremble,R(1.2,2.4)*PARAMS.tremble);L.vrot+=R(-70,70);
+  },k*90/speedFactor));
+  await sleep(420);
   for(const L of old){L.walking=false;L.desired=0;}
 
   dragStarted=true;collideGroups=[old];
@@ -581,7 +589,7 @@ async function go(dir){
   const hookCx=W/2+centroidX,hookCy=platformY()+GROUND-18;
   hook.style.left=(hookCx-96)+'px';hook.style.top=(hookCy-72)+'px';hook.style.opacity=1;
   const hookIn=async()=>{
-    const t0=performance.now(),dur=680;
+    const t0=performance.now(),dur=980;
     while(true){
       const p=clamp((performance.now()-t0)*speedFactor/dur,0,1);
       const xEase=1-Math.pow(1-clamp(p/.58,0,1),3);
@@ -602,15 +610,17 @@ async function go(dir){
   old.forEach(L=>{L.targetSx*=.82;L.targetRot+=R(-9,9);L.tremble=Math.max(L.tremble,R(1,2.4));});
   const squishT0=performance.now();
   while(true){
-    const p=clamp((performance.now()-squishT0)*speedFactor/300,0,1);
+    const p=clamp((performance.now()-squishT0)*speedFactor/560,0,1);
     setHook(old,hookCx,hookCy,-dir*8,dir,120);
     if(p>=1)break;
     await sleep(16);
   }
-  await sleep(130);
-  /* drag offscreen, tumbling, hook travelling with the group */
+  /* struggle beat: letters try to escape the scoop, fail */
+  old.forEach(L=>{L.tremble=Math.max(L.tremble,R(2,4)*PARAMS.tremble);
+    if(Math.random()<.6)jump(L,R(120,200));L.vrot+=R(-160,160);});
+  await sleep(480);
   captureHook(old,1,true);
-  const dragT0=performance.now(),dragDur=900;
+  const dragT0=performance.now(),dragDur=1800; /* slow drag off, tumbling, no wipe */
   while(true){
     const p=clamp((performance.now()-dragT0)*speedFactor/dragDur,0,1);
     const shift=dir*(W*.92)*(p*p*(0.4+0.6*p));
@@ -635,7 +645,7 @@ async function go(dir){
   hook.style.top=(yankY-72)+'px';
   const reacted=new Set();
   incoming.forEach(L=>{L.collided=false;L.hookLocal=null;});
-  const yankT0=performance.now(),yankDur=780;
+  const yankT0=performance.now(),yankDur=1100;
   while(true){
     const p=clamp((performance.now()-yankT0)*speedFactor/yankDur,0,1);
     const e=p*p*(3-2*p);
