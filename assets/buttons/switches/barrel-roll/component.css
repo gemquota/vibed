@@ -1,3 +1,0 @@
-.barrel{border:2px solid #111;background:linear-gradient(#444,#111 45%,#000 55%,#333);color:#fff;border-radius:999px;padding:.55em 1.1em;font:700 28px/1 ui-monospace,monospace;letter-spacing:.18em;cursor:pointer}
-.barrel[data-state=TBD]{background:linear-gradient(#ccc,#9a9a9a 45%,#888 55%,#bbb);color:#111;border-color:#9a9a9a}
-.barrel[data-state=TBA]{background:linear-gradient(#fff,#eee 45%,#ddd 55%,#fff);color:#777;border-color:#bbb}
