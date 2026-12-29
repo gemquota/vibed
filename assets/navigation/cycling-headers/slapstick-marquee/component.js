@@ -54,7 +54,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms/speedFactor));
 async function until(cond,timeout){const t0=performance.now();
   while(!cond()&&performance.now()-t0<timeout/speedFactor)await sleep(16);}
 let letters=[],oldGroup=[],collisionsOn=false,leaderHit=false,lastT=0,leaderRef=null,leaderBraced=false,leaderUMax=1e9,busySince=0,dragStarted=false;
-const GROUND=15; /* px below underline: bottom of the line area, not next row */
+const GROUND=7; /* barely any height: just to the bottom of the line area */
 function stageW(){return stage.clientWidth;}
 function platformY(){return stage.clientHeight-62;}
 function makeLayer(word,z){
@@ -146,9 +146,7 @@ function collide(dir){
   const sorted=[...oldGroup].sort((a,b)=>uPos(b,dir)-uPos(a,dir));
   for(let k=1;k<sorted.length;k++){
     const ahead=sorted[k-1],behind=sorted[k];
-    if(ahead.air||behind.air)continue;
-    if(!ahead.floorY||!behind.floorY)continue; /* still on the platform */
-    if(Math.abs(ahead.y-behind.y)>14)continue;
+    if(Math.abs((ahead.y+ahead.floorY)-(behind.y+behind.floorY))>30)continue; /* actual overlap only */
     const gap=uPos(ahead,dir)-uPos(behind,dir);
     const minGap=(ahead.w+behind.w)/2*.92;
     if(gap>=minGap)continue;
@@ -174,6 +172,23 @@ function collide(dir){
         }
       }
     }
+  }
+}
+/* actual hook<->letter collisions: hook is a moving body with a radius;
+   overlapping letters get pushed out, impulse, spin, squash and tremble */
+function hookCollide(group,hookU,hookVelU,dir){
+  const RADIUS=34;
+  for(const L of group){
+    const du=uPos(L,dir)-hookU, minD=RADIUS+L.w/2;
+    if(Math.abs(du)>=minD)continue;
+    const pen=minD-Math.abs(du), pushDir=du>=0?1:-1;
+    L.x+=dir*pushDir*pen*.65;
+    L.vx+=dir*(hookVelU*.55+pushDir*pen*3.2);
+    L.vrot+=R(-190,190);L.vsy-=R(1.2,2.6);L.vsx+=R(.8,1.8);
+    L.tremble=Math.max(L.tremble,R(1.8,3.8)*PARAMS.tremble);
+    L.collided=true;
+    if(Math.abs(hookVelU)>260&&Math.random()<.45)jump(L,R(120,210));
+    dust(L,2);
   }
 }
 let physDir=1;
@@ -239,7 +254,7 @@ async function go(dir){
   leader.targetRot=dir*R(13,18);leader.targetYOff=5;leader.tremble=Math.max(leader.tremble,R(.8,1.6));
   await sleep(R(300,430));leader.targetRot=0;leader.targetYOff=0;
   leader.targetSy=.78;await sleep(130);leader.targetSy=1;
-  leader.floorY=GROUND;leader.vx=dir*R(42,58)*s;jump(leader,R(255,320)*Math.max(s,.82));
+  leader.floorY=GROUND;leader.vx=dir*R(38,52)*s;jump(leader,R(65,95)*Math.max(s,.82)); /* tiny hop, barely any height */
   await until(()=>!leader.air,1100);
   await sleep(R(90,160));
 
@@ -305,7 +320,7 @@ async function go(dir){
     }
     if(dragStarted)return;
     L.floorY=GROUND;L.vx=dir*R(46,76)*s;
-    jump(L,R(215,275)*Math.max(s,.82)); /* small drop to bottom of line area */
+    jump(L,R(60,92)*Math.max(s,.82)); /* barely any height: step off, drop 7px */
     L.desired=R(205,265)*s;L.walking=true; /* run to the exit end of the line */
   };
   collisionsOn=true;leaderBraced=true; /* early waves may pile into him mid-yell */
@@ -315,17 +330,18 @@ async function go(dir){
     leader.targetRot=-dir*R(14,19);leader.targetSx=1.12;  /* lean in, yell */
     yell.textContent='!';
     yell.style.left=(wx(leader)-dir*34-4)+'px';
-    yell.style.top=(platformY()+GROUND-40)+'px';
+    yell.style.top=(platformY()+GROUND-54)+'px';
     leader.tremble=Math.max(leader.tremble,R(1.1,1.9)*PARAMS.tremble); /* slight shake in time with the ! */
-    yell.animate([{opacity:0,transform:'translate(0,0)'},
-      {opacity:1,transform:'translate(1px,-1px)',offset:.18},
-      {opacity:1,transform:'translate(-1px,1px)',offset:.42},
-      {opacity:0,transform:'translate(0,0)',offset:.55},
-      {opacity:1,transform:'translate(1px,0)',offset:.68},
+    yell.style.opacity='1';
+    yell.animate([{opacity:1,transform:'translate(0,0)'},
+      {opacity:1,transform:'translate(1.5px,-1px)',offset:.22},
+      {opacity:0,transform:'translate(-1px,1px)',offset:.34},
+      {opacity:1,transform:'translate(1px,0)',offset:.46},
+      {opacity:1,transform:'translate(-1.5px,-1px)',offset:.72},
       {opacity:0,transform:'translate(0,0)'}],
-      {duration:520/speedFactor,easing:'steps(1,end)'}); /* flicks on, shakes, flicks off */
+      {duration:720/speedFactor,easing:'linear',fill:'forwards'}); /* flicks on, shakes, flicks off */
     rest.forEach((L,k)=>setTimeout(()=>{
-      if(!L.walking&&!L.collided){jump(L,R(235,385)*Math.max(s,.82));}
+      if(!L.walking&&!L.collided){jump(L,R(150,235)*Math.max(s,.82));}
       L.tremble=Math.max(L.tremble,R(2.4,5)*PARAMS.tremble);
       L.vrot+=R(-90,90);
     },(k*R(14,46))/speedFactor));
@@ -362,13 +378,16 @@ async function go(dir){
   const hookCx=W/2+centroidX,hookCy=platformY()+GROUND-18;
   hook.style.left=(hookCx-96)+'px';hook.style.top=(hookCy-72)+'px';hook.style.opacity=1;
   const hookIn=async()=>{
-    const t0=performance.now(),dur=420;
+    const t0=performance.now(),dur=520;let prevU=null,prevT=performance.now();
     while(true){
       const p=clamp((performance.now()-t0)*speedFactor/dur,0,1);
       const back=1+2.2*Math.pow(p-1,3)+1.2*Math.pow(p-1,2); /* overshoot */
       const off=dir*W*.62*(1-back);
       const rot=dir*(26-34*back);
       hook.style.transform='translate('+off+'px,'+(-34*(1-p))+'px) rotate('+rot+'deg) scaleX('+dir+')';
+      const hookU=centroidU+W*.62*(1-back),now=performance.now();
+      const vel=prevU===null?0:(hookU-prevU)/Math.max(1,now-prevT)*1000;
+      hookCollide(old,hookU,vel,dir);prevU=hookU;prevT=now;
       if(p>=1)break;
       await sleep(16);
     }
@@ -402,6 +421,7 @@ async function go(dir){
       if(Math.random()<.1)L.tremble=Math.max(L.tremble,R(.8,2));
     });
     hook.style.transform='translate('+shift+'px,0) rotate('+(-dir*8-dir*22*p)+'deg) scaleX('+dir+')';
+    hookCollide(old,centroidU+dir*shift,dir*W*.85*1.4*p,dir);
     if(p>=1)break;
     await sleep(16);
   }
@@ -411,7 +431,7 @@ async function go(dir){
   /* 6 — hook yanks back across the new title, colliding as it passes */
   const yankY=platformY()-18;
   hook.style.top=(yankY-72)+'px';
-  const reacted=new Set();
+  const reacted=new Set();incoming.forEach(L=>L.collided=false);
   const yankT0=performance.now(),yankDur=520;
   while(true){
     const p=clamp((performance.now()-yankT0)*speedFactor/yankDur,0,1);
@@ -421,14 +441,10 @@ async function go(dir){
     hook.style.left=(W/2+hookX-96)+'px';
     hook.style.transform='rotate('+(-dir*(10+64*e))+'deg) scaleX('+dir+')';
     hook.style.opacity=p>.92?String(1-(p-.92)/.08):'1';
-    for(const L of [...incoming].sort((a,b)=>uPos(b,dir)-uPos(a,dir))){
-      if(reacted.has(L))continue;
-      if(uPos(L,dir)>=hookU-6){
-        reacted.add(L);L.trembled=true;L.targetRot=0; /* pushed up: stop leaning */
-        if(Math.random()<.82){jump(L,R(175,325)*Math.max(s,.82));L.tremble=R(2,4.6);}
-        else L.tremble=R(.9,2);
-        L.vrot+=R(-120,120);
-      }
+    hookCollide(incoming,hookU,-(W+260)*2*p*1000/yankDur,dir); /* real contact */
+    for(const L of incoming){
+      if(reacted.has(L)||!L.collided)continue;
+      reacted.add(L);L.trembled=true;L.targetRot=0; /* pushed up: stop leaning */
     }
     if(p>=1)break;
     await sleep(16);

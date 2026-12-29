@@ -17,7 +17,7 @@
 .params output{min-width:2.2em;text-align:right;font-variant-numeric:tabular-nums}
 .cyc .stage.furnace .ch{text-shadow:var(--rim,2px) 0 4px rgba(255,122,0,.45)}
 .cyc .glowtop{z-index:6;background:radial-gradient(ellipse at center,#ffd27a 0%,#ff7a00 55%,transparent 78%)}
-.cyc .yell{position:absolute;z-index:6;font-size:15px;color:#c81e1e;text-shadow:0 2px 0 #fff;font-weight:900;letter-spacing:0;opacity:0;pointer-events:none}
+.cyc .yell{position:absolute;z-index:20;font-size:19px;line-height:1;color:#c81e1e;background:#fff;border:2px solid #c81e1e;border-radius:999px;padding:1px 6px;font-weight:900;letter-spacing:0;opacity:0;pointer-events:none}
 .cyc .dust{position:absolute;width:7px;height:7px;border-radius:50%;background:#b9b9b9;z-index:4;pointer-events:none}
 .dots{text-align:center;letter-spacing:.5em;margin-top:.45rem;font-size:.8rem;color:#888}
 @media (prefers-reduced-motion:reduce){.cyc .ch{transition:none}}
