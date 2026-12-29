@@ -24,7 +24,7 @@
       letters that did tremble slump, then everyone stands up straight.
    Clicking an arrow mid-sequence fast-forwards it. Reduced motion: swap. */
 const PAGES=['OVERVIEW','COMPONENTS','PLAYGROUND','SETTINGS'];
-let i=0,busy=false;
+let i=0,busy=false,ff=false;
 const PARAMS={speed:.75,tremble:1,glow:1}; /* customisation parameters */
 let speedFactor=PARAMS.speed;
 const root=document.currentScript.previousElementSibling;
@@ -34,15 +34,16 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const R=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function readParams(){
-  PARAMS.speed=clamp(parseFloat(root.dataset.speed)||.75,.15,2.5);
-  PARAMS.tremble=clamp(parseFloat(root.dataset.tremble)||1,0,2.5);
-  PARAMS.glow=clamp(parseFloat(root.dataset.glow)||1,0,2);
-  if(!busy)speedFactor=PARAMS.speed;
+  const num=(v,f)=>{const n=parseFloat(v);return isNaN(n)?f:n;};
+  PARAMS.speed=clamp(num(root.dataset.speed,.75),.15,2.5);
+  PARAMS.tremble=clamp(num(root.dataset.tremble,1),0,2.5);
+  PARAMS.glow=clamp(num(root.dataset.glow,1),0,2);
+  if(!ff)speedFactor=PARAMS.speed; /* speed slider is live, even mid-sequence */
 }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms/speedFactor));
 async function until(cond,timeout){const t0=performance.now();
   while(!cond()&&performance.now()-t0<timeout/speedFactor)await sleep(16);}
-let letters=[],oldGroup=[],collisionsOn=false,leaderHit=false,lastT=0,leaderRef=null;
+let letters=[],oldGroup=[],collisionsOn=false,leaderHit=false,lastT=0,leaderRef=null,leaderBraced=false,leaderUMax=1e9;
 const GROUND=36; /* px below platform surface */
 function stageW(){return stage.clientWidth;}
 function platformY(){return stage.clientHeight-62;}
@@ -119,7 +120,7 @@ function step(L,dt,dir){
   L.yOff+=(L.targetYOff-L.yOff)*Math.min(1,dt*7);
   L.mirror+=(L.mirrorTarget-L.mirror)*Math.min(1,dt*9);
   if(Math.abs(L.mirrorTarget-L.mirror)<.02)L.mirror=L.mirrorTarget;
-  L.tremble*=Math.exp(-3.2*dt/PARAMS.tremble);
+  L.tremble*=Math.exp(-3.2*dt/Math.max(.05,PARAMS.tremble));
   draw(L);
 }
 function collide(dir){
@@ -133,7 +134,9 @@ function collide(dir){
     const minGap=(ahead.w+behind.w)/2*.92;
     if(gap>=minGap)continue;
     const overlap=minGap-gap;
-    behind.x-=dir*overlap*.72;ahead.x+=dir*overlap*.28;
+    const anchored=ahead===leaderRef&&(leaderBraced||uPos(ahead,dir)>=leaderUMax);
+    behind.x-=dir*overlap*(anchored?1:.72);
+    if(!anchored)ahead.x+=dir*overlap*.28;
     const impact=dir*(behind.vx-ahead.vx);
     if(impact>6){
       behind.collided=true;
@@ -145,9 +148,11 @@ function collide(dir){
       if(impact>95&&Math.random()<.5)jump(behind,impact*R(.9,1.5));
       dust(behind,2);
       if(ahead===leaderRef&&!leaderHit){
-        leaderHit=true;ahead.walking=false;ahead.desired=0;
-        ahead.mirrorTarget=-1;ahead.targetRot=dir*R(6,10);
         ahead.tremble=Math.max(ahead.tremble,R(2,3.6));
+        if(!leaderBraced){ /* hit while yelling: braced, keeps yelling */
+          leaderHit=true;ahead.walking=false;ahead.desired=0;
+          ahead.mirrorTarget=-1;ahead.targetRot=dir*R(6,10);
+        }
       }
     }
   }
@@ -164,10 +169,10 @@ function physics(t){
   requestAnimationFrame(physics);
 }
 async function go(dir){
-  if(busy){speedFactor=PARAMS.speed*7;return;}
+  if(busy){ff=true;speedFactor=PARAMS.speed*7;return;}
   i=(i+dir+PAGES.length)%PAGES.length;
   if(reduced){renderStatic();return;}
-  readParams();busy=true;speedFactor=PARAMS.speed;physDir=dir;leaderHit=false;collisionsOn=false;
+  ff=false;readParams();busy=true;speedFactor=PARAMS.speed;physDir=dir;leaderHit=false;leaderBraced=false;collisionsOn=false;
   prevBtn.setAttribute('aria-disabled','true');nextBtn.setAttribute('aria-disabled','true');
   const W=stageW(),s=clamp(W/520,.75,1.3);
   const old=letters;oldGroup=old;
@@ -181,24 +186,22 @@ async function go(dir){
   for(const g of [glow,glowTop]){
     g.style[dir>0?'right':'left']='-14%';g.style[dir>0?'left':'right']='auto';g.style.opacity=0;
   }
+  const glowCx=dir>0?'88%':'12%'; /* furnace mouth just offscreen, exit side */
+  glow.style.background='radial-gradient(ellipse at '+glowCx+' 58%,#fff6c8 0%,#ffc04d 26%,#ff6a00 52%,#8a2400 72%,transparent 86%)';
+  glowTop.style.background='radial-gradient(ellipse at '+glowCx+' 58%,#ffd27a 0%,#ff7a00 55%,transparent 78%)';
+  stage.style.setProperty('--rim',(dir*3)+'px');
   const leader=old[dir>0?old.length-1:0],rest=old.filter(L=>L!==leader);leaderRef=leader;
-  const uEdge=W/2-92*s;                 /* platform edge, exit side */
   const uMax=W/2-24*s;                  /* furthest the leader may bumble */
+  leaderUMax=uMax;
+  /* platform edge, exit side — always a visible step past the word end,
+     even at phone width where the word already reaches the plank edge */
+  const uEdge=clamp(Math.max(W/2-92*s,uPos(leader,dir)+26*s),0,uMax-34*s);
   const bumble=R(56,66)*s;              /* leader's slow walking speed */
   leader.el.style.zIndex=4;
 
-  /* 1 — first letter steps over the others to the edge, jumps down */
-  leader.walking=true;leader.desired=clamp(W*.62,150,300);leader.accel=520*s;
-  await until(()=>{
-    for(const L of rest){
-      if(!L.ducked&&Math.abs(uPos(leader,dir)-uPos(L,dir))<7){
-        L.ducked=true;L.targetSy=.8;L.tremble=Math.max(L.tremble,R(.8,1.8));
-        setTimeout(()=>{L.targetSy=1;},240/speedFactor);
-        if(!leader.air)jump(leader,R(185,235)*Math.max(s,.8));
-      }
-    }
-    return uPos(leader,dir)>=uEdge-4;
-  },4200);
+  /* 1 — exit-side end letter steps to the platform edge, jumps down */
+  leader.walking=true;leader.desired=clamp(W*.38,90,190);leader.accel=420*s;
+  await until(()=>uPos(leader,dir)>=uEdge-4,4200);
   leader.walking=false;leader.desired=0;
   await until(()=>!leader.air,700);
   leader.targetSy=.78;await sleep(150);leader.targetSy=1;
@@ -213,8 +216,9 @@ async function go(dir){
   leader.walking=false;leader.desired=0;
   await sleep(140);
 
-  /* 3 — mirror around on the spot; lean back, then forward, yelling.
-         The others jump in time and tremble, each varied. */
+  /* 3 — mirror around on the spot; lean back, then forward, yelling
+         three times. Others jump in time and tremble; each yell sends a
+         random ~33% of them walking from random places in the word. */
   leader.mirrorTarget=-1;
   await sleep(190);
   /* next title starts being pushed in during the yelling */
@@ -236,7 +240,7 @@ async function go(dir){
         const to=-L.baseCx*.18;                  /* still squished */
         L.x=from+(to-from)*pk;
         L.sx=L.targetSx=.72+.28*pk;
-        L.targetRot=-dir*L.lean*(1-pk);          /* heels dug in, then stop leaning on arrival */
+        L.targetRot=-dir*L.lean*(1-pk*pk*pk);    /* heels dug in; stop leaning as it is pushed up into place */
         L.targetSy=.97;
         if(p<1&&Math.random()<.06)L.tremble=Math.max(L.tremble,R(.5,1.2));
       });
@@ -254,7 +258,7 @@ async function go(dir){
     L.baseSpeed=bumble*R(1.18,1.38);L.cap=R(270,310)*s;
     L.desired=L.baseSpeed;L.accel=230*s;L.walking=true;
   };
-  collisionsOn=true;
+  collisionsOn=true;leaderBraced=true; /* early waves may pile into him mid-yell */
   for(let y=0;y<3;y++){
     leader.targetRot=dir*R(10,15);leader.targetSy=1.07;   /* lean back */
     await sleep(R(220,300));
@@ -278,8 +282,8 @@ async function go(dir){
   }
 
   /* 4 — leader turns back around, continues slightly slower; followers
-         repeat the walk in word order, slightly faster immediately and
-         gaining speed as they close on the leader, until the pileup. */
+         gain speed as they close on him, until the traffic pileup. */
+  leaderBraced=false;
   leader.mirrorTarget=1;
   if(!leaderHit){leader.walking=true;leader.desired=bumble*R(.76,.86);leader.accel=120*s;}
   rest.forEach(L=>{if(L.walking)L.baseSpeed=bumble*R(1.42,1.62);}); /* now gain in earnest */
@@ -291,8 +295,8 @@ async function go(dir){
       const dist=uPos(leader,dir)-uPos(L,dir);
       L.desired=Math.min(L.cap,L.baseSpeed+Math.max(0,320*s-dist)*1.35);
     }
-    return rest.every(L=>L.collided);
-  },2400);
+    return leaderHit&&rest.every(L=>L.collided);
+  },3200);
   await sleep(260); /* let the jumble settle, trembling */
   await Promise.race([pushIn,sleep(2600)]); /* incoming arrives before hook */
   for(const L of old){L.walking=false;L.desired=0;}
@@ -366,7 +370,7 @@ async function go(dir){
     for(const L of [...incoming].sort((a,b)=>uPos(b,dir)-uPos(a,dir))){
       if(reacted.has(L))continue;
       if(uPos(L,dir)>=hookU-6){
-        reacted.add(L);L.trembled=true;
+        reacted.add(L);L.trembled=true;L.targetRot=0; /* pushed up: stop leaning */
         if(Math.random()<.82){jump(L,R(175,325)*Math.max(s,.82));L.tremble=R(2,4.6);}
         else L.tremble=R(.9,2);
         L.vrot+=R(-120,120);
@@ -386,6 +390,7 @@ async function go(dir){
   dark.style.background=dir>0
     ?'linear-gradient(90deg,rgba(5,2,0,.88) 0%,rgba(5,2,0,.72) 55%,rgba(20,6,0,.25) 82%,transparent 100%)'
     :'linear-gradient(270deg,rgba(5,2,0,.88) 0%,rgba(5,2,0,.72) 55%,rgba(20,6,0,.25) 82%,transparent 100%)';
+  stage.classList.add('furnace');
   const glowT0=performance.now(),glowDur=1500;let glowReacted=false;
   while(true){
     const p=clamp((performance.now()-glowT0)*speedFactor/glowDur,0,1);
@@ -408,7 +413,7 @@ async function go(dir){
     if(p>=1)break;
     await sleep(30);
   }
-  glow.style.opacity=0;glowTop.style.opacity=0;dark.style.opacity=0;
+  glow.style.opacity=0;glowTop.style.opacity=0;dark.style.opacity=0;stage.classList.remove('furnace');
   await until(()=>incoming.every(L=>!L.air),900);
   await sleep(260); /* slump / tremble holds a beat */
   const settleFrom=incoming.map(L=>L.x),settleT0=performance.now();
@@ -428,7 +433,7 @@ async function go(dir){
   stage.dataset.state=PAGES[i];stage.setAttribute('aria-label',PAGES[i]);
   dots.textContent=PAGES.map((_,k)=>k===i?'●':'○').join(' ');
   prevBtn.removeAttribute('aria-disabled');nextBtn.removeAttribute('aria-disabled');
-  busy=false;speedFactor=PARAMS.speed;
+  busy=false;ff=false;speedFactor=PARAMS.speed;
 }
 renderStatic();readParams();
 document.querySelectorAll('[data-param]').forEach(inp=>{
