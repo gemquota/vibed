@@ -14,5 +14,6 @@ Not a switch — a cycling header (page switcher) at full page width with proced
 - Clicking an arrow mid-sequence speeds it up by data-speedup; respect prefers-reduced-motion (instant swap)
 - Layout parameters changed mid-sequence must visibly queue (marked in the controls) and apply when the sequence ends; choreography waits run on the physics sim clock so combined substep/frame-cap/velocity extremes dilate time instead of tunnelling, with recovery if a wait times out; probability mechanics are true-zero at 0 with no alternate activation path
 - Parameter controls: search by name, per-parameter and per-category reset to defaults, modified-value indicators, named presets (Defaults, Sensible, Unhinged, Physics Apocalypse, Miserable Title)
+- Step lattice: every numeric parameter's min, max AND default must lie on its slider step lattice (min + k·step) so both endpoints and the default are exactly reachable/restorable from the slider — no unreachable maxima (e.g. min -25, max 70, step 2 tops out at 69) and no off-lattice defaults that reset can only snap to
 - Accessibility: reduced-motion instant swap (live preference changes), ArrowLeft/ArrowRight cycling, keyboard-operable parameter tooltips (Enter/Escape, aria-expanded, focus returned), visible focus states, stage announces the current title
 - Verify at 390px and 1440px

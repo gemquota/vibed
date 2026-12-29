@@ -50,9 +50,19 @@
    the sequence ends. Choreography waits run on the physics sim clock,
    so combined extremes (substep rate / frame cap / velocity / speed)
    dilate time instead of tunnelling or desyncing; every wait has a
-   recovery if its condition never lands. */
+   recovery if its condition never lands. Every numeric parameter's
+   min, max and default lie on its slider step lattice, so endpoints
+   and defaults are exactly reachable. */
 const DEFS=[
- /* group, key, label, min, max, step, default, unit, tooltip */
+ /* group, key, label, min, max, step, default, unit, tooltip.
+    Step invariant: min, max AND default all lie on the step lattice
+    (min + k*step), so every endpoint and every default is exactly
+    reachable/restorable from its slider. Audited all 286
+    (2026-12-29): hookGripHeight max 70 (step 2 from -25 topped out
+    at 69) and scoopSpacing max 1.5 (step .02 from .25 topped out at
+    1.49) were unreachable, and 14 further defaults sat off-lattice
+    (reset snapped instead of restoring); steps refined, ranges and
+    defaults unchanged. */
  ['Content','titles','page titles',null,null,null,'OVERVIEW, COMPONENTS, PLAYGROUND, SETTINGS','','Comma-separated page titles the header cycles through. Edit and tap away to apply.'],
  ['Content','fontSize','font size',0,40,1,0,'px','Letter size: 0 = auto (scales with stage width), otherwise 14-40px. Auto-shrinks so the longest title always fits the stage.'],
  ['Content','letterSpacing','letter spacing',0,.3,.01,.14,'em','Space between letters, in em.'],
@@ -64,7 +74,7 @@ const DEFS=[
  ['Stage','platformHeight','platform height',0,24,1,7,'px','How far letters drop stepping off the platform. Default 7px — barely any height.'],
  ['Stage','platformWidth','platform width',0,1,.05,.5,'chars','Extra platform per side, in characters: 0 = same as the word, 1 = one full char.'],
  ['Stage','rowOffset','row offset',25,120,1,62,'px','Letter row distance from the stage bottom at default height.'],
- ['Stage','rowSlope','row slope',0,1.1,0.02,0.35,'','How much the letter row lowers as stage height grows.'],
+ ['Stage','rowSlope','row slope',0,1.1,0.01,0.35,'','How much the letter row lowers as stage height grows.'],
  ['Choreography','speed','speed',.35,2,.05,.85,'x','Overall sequence speed.'],
  ['Choreography','speedup','click speedup',1,4,.25,2.5,'x','Clicking an arrow mid-sequence multiplies speed by this. No lockout.'],
  ['Choreography','whimsy','whimsy',0,100,20,0,'','Notches 0/20/40/60/80/100, each adding a mechanic: 20 false start + extra peer-downs, 40 double-take + domino ripple, 60 pop-out + backwards letter, 80 struggle + heel-dig shuffle, 100 furnace flare + escape attempt. Default 0.'],
@@ -74,10 +84,10 @@ const DEFS=[
  ['Choreography','peerChance','peer chance',0,1,.05,.45,'','Chance a letter peers down before stepping off. 0 = nobody peers, at any whimsy (whimsy 20 keeps the false start).'],
  ['Choreography','bumbleSpeed','bumble speed',40,130,1,61,'px/s','Leader walking speed. Followers start faster and gain.'],
  ['Choreography','followerGain','follower gain',.55,2.2,.05,1,'x','How hard followers accelerate into the pileup.'],
- ['Choreography','stopMargin','pileup stop',40,100,5,84,'px','How far from the exit edge the leader stops, so the pileup stays on-screen and the hook is needed. Capped on narrow stages so the leader can still step off the platform.'],
+ ['Choreography','stopMargin','pileup stop',40,100,2,84,'px','How far from the exit edge the leader stops, so the pileup stays on-screen and the hook is needed. Capped on narrow stages so the leader can still step off the platform.'],
  ['Choreography','incomingDelay','incoming delay',0,4000,100,1200,'ms','Wait before the next title starts being pushed in. 0 = during the yelling, as before.'],
  ['Choreography','incomingSquish','incoming squish',.4,1,.01,.72,'×','How squished incoming letters are while pushed. Lower = more compressed, springs back on arrival.'],
- ['Choreography','incomingBounce','incoming bounce',0,.05,.002,.011,'','Stick-slip skid while pushed in. 0 = smooth glide, higher = juddering bounce.'],
+ ['Choreography','incomingBounce','incoming bounce',0,.05,.001,.011,'','Stick-slip skid while pushed in. 0 = smooth glide, higher = juddering bounce.'],
  ['Choreography','tPusherSpeed','T pusher speed',.45,2.5,.05,1,'x','How fast the T pusher shoves the next title in.'],
  ['Choreography','yellCount','yells',1,6,1,3,'','How many times the leader yells. Each yell sends the next wave of followers running.'],
  ['Choreography','yellLeanGain','yell lean',0,2,0.05,1,'x','How far the leader leans back and in while yelling.'],
@@ -96,7 +106,7 @@ const DEFS=[
  ['Choreography','approachAccel','approach accel',60,1400,10,420,'px/s2','Leader acceleration walking to the platform edge.'],
  ['Choreography','stepOffGain','step-off push',0,2.5,0.05,1,'x','Horizontal push as letters step off the platform.'],
  ['Choreography','bumbleApproach','bumble approach',0.1,1.8,0.02,0.62,'','How eagerly the leader homes in on its stop point. Low = long slow creep.'],
- ['Choreography','bumbleTopSpeed','bumble top speed',50,420,5,168,'px/s','Leader top speed while bumbling to the stop point.'],
+ ['Choreography','bumbleTopSpeed','bumble top speed',50,420,2,168,'px/s','Leader top speed while bumbling to the stop point.'],
  ['Choreography','bumbleAccel','bumble accel',30,800,10,170,'px/s2','Leader acceleration while bumbling.'],
  ['Choreography','bumbleStopJitter','stop jitter',0,48,1,10,'px','Random variation in exactly where the leader stops.'],
  ['Choreography','bumbleJitterGain','bumble jitter',0,3,0.05,1,'x','Random variation in leader bumble speed.'],
@@ -115,7 +125,7 @@ const DEFS=[
  ['Choreography','crouchSquash','crouch squash',0.35,1,0.01,0.78,'x','Leader squash crouching before stepping off.'],
  ['Choreography','incomingDuration','push-in duration',900,9500,100,4200,'ms','Base time the T pusher takes to shove the next title in (before T pusher speed).'],
  ['Choreography','incomingLean','incoming lean',0,22,0.5,8.5,'deg','Heels-dug lean of incoming letters while pushed.'],
- ['Choreography','incomingBunch','incoming bunching',0,1,0.02,0.55,'','How bunched together incoming letters start offstage.'],
+ ['Choreography','incomingBunch','incoming bunching',0,1,0.01,0.55,'','How bunched together incoming letters start offstage.'],
  ['Choreography','arrivalBunch','arrival bunching',0,0.65,0.01,0.18,'','How squished together the title still is on arrival, before settling.'],
  ['Choreography','incomingLead','push lead',0.9,1.35,0.01,1.07,'x','How far ahead of the push curve the first letters travel.'],
  ['Choreography','incomingSquashY','incoming squash Y',0.65,1,0.01,0.97,'x','Vertical squash of incoming letters while pushed.'],
@@ -211,10 +221,10 @@ const DEFS=[
  ['Physics','bracedMass','braced mass',0.02,1,0.02,0.16,'x','Inverse mass of the braced leader: low = immovable wall.'],
  ['Physics','standingMass','standing mass',0.15,2.2,0.05,0.8,'x','Inverse mass of standing letters relative to moving ones.'],
  ['Physics','pileupWallMargin','pileup wall margin',0,70,2,10,'px','How close to the exit edge the pileup wall sits.'],
- ['Physics','wallBounce','wall bounce',0,1,0.02,0.15,'','Speed retained bouncing off the pileup wall.'],
+ ['Physics','wallBounce','wall bounce',0,1,0.01,0.15,'','Speed retained bouncing off the pileup wall.'],
  ['Physics','dropVelocity','drop velocity',0,70,2,8,'px/s','Downward velocity stepping off the platform.'],
  ['Physics','liftThreshold','lift threshold',5,280,5,70,'px/s','Upward velocity where a collision lifts a letter airborne.'],
- ['Physics','hitNoteFactor','hit note factor',0,1.6,0.02,0.85,'x','Impact fraction of pileup threshold that marks letters collided.'],
+ ['Physics','hitNoteFactor','hit note factor',0,1.6,0.01,0.85,'x','Impact fraction of pileup threshold that marks letters collided.'],
  ['Hook','hookSpeed','hook speed',110,560,10,290,'px/s','How fast the hook slides in past the pileup.'],
  ['Hook','hookPullBoost','pull boost',1,2.2,.05,1.3,'x','Pull-back speed relative to entry: slightly faster by default.'],
  ['Hook','slipChance','slip chance',0,.65,.01,.14,'','Chance each letter slips the hook grip per yank, forcing another pass. At least one letter is always gripped per yank, and the last yank grips everyone.'],
@@ -230,8 +240,8 @@ const DEFS=[
  ['Hook','letterCling','letter cling',0,1,0.02,0,'','Slipped letters cling toward the gripped group during the pull. 0 = off.'],
  ['Hook','hookTargetBias','hook target bias',-1,1,0.05,0,'','Where the hook aims: negative = further past the pile, positive = toward its centre. 0 = just past the leftmost.'],
  ['Hook','hookTension','hook tension',0,1,0.02,0,'','Capture spring tension: letters stretch toward the scoop. 0 = as before.'],
- ['Hook','hookOverHeight','hook over height',15,175,2,74,'px','Hook entry height above the platform.'],
- ['Hook','hookGripHeight','hook grip height',-25,70,2,16,'px','Hook curve height while gripping, above the ground line.'],
+ ['Hook','hookOverHeight','hook over height',15,175,1,74,'px','Hook entry height above the platform.'],
+ ['Hook','hookGripHeight','hook grip height',-25,70,1,16,'px','Hook curve height while gripping, above the ground line.'],
  ['Hook','hookReach','hook reach',0,90,2,16,'px','How far past the leftmost letter the hook goes.'],
  ['Hook','hookEntryEase','hook entry ease',15,450,5,110,'px','Distance over which the hook eases into its target.'],
  ['Hook','hookEntryFloor','hook entry floor',0.05,1,0.01,0.38,'x','Minimum hook entry speed fraction while easing in.'],
@@ -239,11 +249,11 @@ const DEFS=[
  ['Hook','hookGripTilt','hook grip tilt',0,40,1,8,'deg','Hook tilt while gripping and starting the pull.'],
  ['Hook','pullTiltGain','pull tilt',0,55,1,16,'deg','Extra hook tilt by the end of the pull.'],
  ['Hook','hookPushGain','hook push',0,3.2,0.05,1,'x','How hard the hook stroke shoves letters it touches.'],
- ['Hook','entryImpulseGain','entry impulse',0,1.6,0.02,0.55,'x','Hook impulse fraction while sliding in overhead.'],
+ ['Hook','entryImpulseGain','entry impulse',0,1.6,0.01,0.55,'x','Hook impulse fraction while sliding in overhead.'],
  ['Hook','lowerImpulseGain','lower impulse',0,1.6,0.02,0.7,'x','Hook impulse fraction while lowering behind the pile.'],
  ['Hook','yankImpulseGain','yank-back impulse',0,1.6,0.02,0.42,'x','Hook impulse fraction on the yank-back graze.'],
- ['Hook','slipDecay','slip decay',0,1,0.02,0.35,'x','Slip chance multiplier on the second yank.'],
- ['Hook','scoopSpacing','scoop spacing',0.25,1.5,0.02,0.82,'x','Spacing of gripped letters in the scoop, in letter widths.'],
+ ['Hook','slipDecay','slip decay',0,1,0.01,0.35,'x','Slip chance multiplier on the second yank.'],
+ ['Hook','scoopSpacing','scoop spacing',0.25,1.5,0.01,0.82,'x','Spacing of gripped letters in the scoop, in letter widths.'],
  ['Hook','scoopCenterOffset','scoop centre offset',-50,90,2,14,'px','Scoop slot centre offset from the hook origin.'],
  ['Hook','gripSquish','grip squish',0.35,1,0.01,0.85,'x','Letter squash when gripped in the scoop.'],
  ['Hook','gripTiltSpread','grip tilt spread',0,35,1,9,'deg','Random tilt given to gripped letters.'],
@@ -252,7 +262,7 @@ const DEFS=[
  ['Hook','pullRampTime','pull ramp time',0,1700,20,380,'ms','Time for the pull to reach full speed.'],
  ['Hook','slippedCapSpeed','slipped cap speed',0,450,10,150,'px/s','Max exit-ward speed of slipped letters during the pull.'],
  ['Hook','slippedWallMargin','slipped wall margin',0,70,2,14,'px','How close to the exit edge slipped letters may be shoved.'],
- ['Hook','slippedBounce','slipped bounce',0,1,0.02,0.15,'','Speed retained when a slipped letter hits its wall.'],
+ ['Hook','slippedBounce','slipped bounce',0,1,0.01,0.15,'','Speed retained when a slipped letter hits its wall.'],
  ['Hook','captureDamping','capture damping',0,45,1,11,'','Velocity damping of the capture spring.'],
  ['Hook','captureAccelCap','capture accel cap',300,9000,100,2800,'px/s2','Maximum capture spring acceleration.'],
  ['Hook','captureLiftThreshold','capture lift threshold',40,1400,20,420,'px/s2','Upward spring pull needed to lift a gripped letter.'],
@@ -266,10 +276,10 @@ const DEFS=[
  ['Hook','hookEntryDistance','hook entry distance',0,450,10,130,'px','How far offstage the hook starts its entry.'],
  ['Hook','pullClearDistance','pull clear distance',0,350,10,120,'px','How far past the edge the hook pulls before finishing.'],
  ['Hook','dragTrembleChance','drag tremble chance',0,0.4,0.01,0.08,'/frame','Chance per 16ms frame a dragged letter trembles (scaled by frame interval, so the rate is frame-rate independent). 0 = never.'],
- ['Hook','scoopSpeedGain','scoop speed gain',1,2.2,0.02,1.15,'x','Speed ceiling for gripped letters relative to hook pull speed.'],
+ ['Hook','scoopSpeedGain','scoop speed gain',1,2.2,0.01,1.15,'x','Speed ceiling for gripped letters relative to hook pull speed.'],
  ['Hook','stragglerJumpGain','straggler jump',0,2.6,0.05,1,'x','Straggler cowering jump height.'],
  ['Furnace','furnaceBrightness','brightness',0,1.2,.05,.45,'','Incinerator glow brightness. Faint by default; 0 = no glow (letters still react to the heat).'],
- ['Furnace','furnaceDistance','distance',.12,1,.04,.45,'x stage','How far the glow reaches in from offscreen, as a fraction of stage width.'],
+ ['Furnace','furnaceDistance','distance',.12,1,.01,.45,'x stage','How far the glow reaches in from offscreen, as a fraction of stage width.'],
  ['Furnace','furnaceHue','hue',0,70,1,28,'deg','Glow hue: 0 red, 28 orange, 55 amber.'],
  ['Furnace','furnaceDelay','delay',0,1600,50,250,'ms','Pause after the yank-back before the furnace glow.'],
  ['Furnace','furnaceDuration','duration',500,2600,50,1500,'ms','How long the glow burns.'],
@@ -285,7 +295,7 @@ const DEFS=[
  ['Furnace','reactJumpGain','react jump',0,2.6,0.05,1,'x','Jump height reacting to the furnace glow.'],
  ['Furnace','slumpGain','slump amount',0,2.6,0.05,1,'x','How deep tremblers slump in the glow.'],
  ['Furnace','flarePoint','flare point',0,1,0.02,0.66,'','Point through the glow where the whimsy-100 flare hits.'],
- ['Furnace','flareChance','flare chance',0,1,0.02,0.45,'','Chance a letter jumps at the flare.'],
+ ['Furnace','flareChance','flare chance',0,1,0.01,0.45,'','Chance a letter jumps at the flare.'],
  ['Furnace','flareJumpGain','flare jump',0,2.6,0.05,1,'x','Jump height at the furnace flare.'],
  ['Furnace','glowRise','glow rise',0,0.9,0.02,0.3,'','Fraction of the burn spent rising to full glow.'],
  ['Furnace','glowFall','glow fall',0.1,1,0.02,0.72,'','Fraction of the burn where the glow starts dying.'],
@@ -1655,8 +1665,9 @@ function buildParams(){
   if(!host)return;
   const controls={}; /* key -> {d,inp,wrap,out,resetBtn} */
   const groupMeta={}; /* group -> {det,sum} */
-  /* numeric tolerance is half a step: range inputs snap off-grid
-     defaults to the step grid, which must not read as 'modified' */
+  /* numeric tolerance is half a step: defaults lie on the step grid
+     (see DEFS invariant), but an off-grid data-* value snaps in the
+     range input and must not read as 'modified' */
   const isModified=(d,inp)=>inp.type==='checkbox'?inp.checked!==!!d[6]
     :d[3]===null?String(inp.value)!==String(d[6])
     :Math.abs(parseFloat(inp.value)-d[6])>(d[5]||0)/2+1e-9;
