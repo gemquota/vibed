@@ -1,7 +1,8 @@
 /* Slapstick Marquee — cycling header / page switcher.
    Procedural physics choreography (Three Stooges), all randomised:
    1. The exit-side end letter (rightmost going next) steps to the end of
-      a platform barely longer than the word, peers down, and steps off:
+      a platform barely longer than the word, peers down, false-starts
+      (backs up a pace, head-shake, re-approaches, peers again) and steps off:
       a barely-any-height 7px drop to the bottom of the line area (the
       ground line sits 7px under the plank), no hop up. Pacing is slow;
       customise via data-speed / data-tremble / data-furnace-brightness /
@@ -13,8 +14,8 @@
       longer and more theatrical/complex.
    2. Slow bumble forward: bouncing gait, alternating tilt.
    3. Runs to the exit end of the line, mirrors around, leans back then
-      forward yelling three times (one small ! badge above its head
-      flicking on, shaking, and flicking off; the letter shakes in
+      forward yelling three times (one plain ! above its head, no
+      circle, flashing once per yell; the letter shakes in
       time); the others jump in time and tremble, and at each yell a
       random ~33% of them run along the platform to its end — hopping
       over letters still standing in the way, some peering down first —
@@ -25,8 +26,12 @@
       letter is an AABB body (positional de-penetration + impulse,
       restitution, friction, spin, squash), so the traffic pileup is
       bodies hitting bodies, not a scripted stop.
-   5. A vaudeville hook lowers around the jumble near the exit side,
-      squishes it together and drags it offscreen. The hook collides
+   5. After a double-take, a pop-out and a domino ripple through the
+      pileup (and one incoming letter arriving backwards), a vaudeville
+      hook lowers around the jumble near the exit side, squishes it
+      together, survives a struggle beat and drags it offscreen — capped
+      contact impulse and an eased drag, letters removed only once they
+      have actually left the stage: the hook never wipes them out. The hook collides
       as its drawn stroke: capsule segments along the arm and curve,
       swept between poses so fast moves cannot tunnel through letters;
       captured letters are held in the scoop by a spring while the
@@ -39,7 +44,8 @@
    7. A faint furnace glow shines in from offscreen where the old letters
       went, from a vertical region only as tall as the character row,
       reaching data-furnace-distance of the stage width:
-      letters that did not tremble may jump from the light and tremble;
+      the glow dips then flares; letters that did not tremble may jump
+      from the light and tremble (twice, if the flare catches them);
       letters that did tremble slump, then everyone stands up straight.
    Clicking an arrow mid-sequence fast-forwards it. Reduced motion: swap. */
 const PAGES=['OVERVIEW','COMPONENTS','PLAYGROUND','SETTINGS'];
@@ -331,7 +337,7 @@ function hookCollide(dt){
       const t=hookPoint([L.hookLocal.x,L.hookLocal.y],hb);
       const ax=clamp((t[0]-wx(L))*hb.capture-L.vx*11,-2800,2800);
       const ay=clamp((t[1]-cy(L))*hb.capture-L.vy*11,-2800,2800);
-      L.vx+=ax*dt;
+      L.vx=clamp(L.vx+ax*dt,-400,400); /* scoop travel speed bound */
       if(L.air||ay<-420){L.vy+=ay*dt;if(L.vy<-60)L.air=true;}
     }
   }
@@ -358,8 +364,9 @@ function hookCollide(dt){
       }
     }
     if(!best)continue;
-    L.x+=best.nx*best.pen;
-    L.y+=best.ny*best.pen;
+    const push=Math.min(best.pen,hb.capture>0?1.2:7); /* de-penetrate gently; captured letters are spring-held, not bulldozed */
+    L.x+=best.nx*push;
+    L.y+=best.ny*push;
     if(L.y>L.floorY)L.y=L.floorY;
     if(best.ny<-.25&&best.pen>1)L.air=true;
     const hvx=hb.vx-hb.omega*(best.py-hb.oy);
@@ -368,12 +375,13 @@ function hookCollide(dt){
     const vn=rvx*best.nx+rvy*best.ny;
     L.collided=true;L.trembled=true;
     if(vn<0){
-      const impact=-vn,dvn=-1.18*vn;
+      const impact=-vn,dvn=Math.min(-1.18*vn,290); /* capped transfer: the hook nudges, it never wipes letters out */
       L.vx+=dvn*best.nx;L.vy+=dvn*best.ny;
-      const tx=-best.ny,ty=best.nx,vt=rvx*tx+rvy*ty; /* friction */
+      const tx=-best.ny,ty=best.nx,vt=clamp(rvx*tx+rvy*ty,-320,320); /* friction */
       L.vx-=vt*tx*.3;L.vy-=vt*ty*.3;
       L.vrot+=vt*R(.25,.55)+R(-40,40);
-      impactFx(L,impact);
+      impactFx(L,Math.min(impact,320));
+      L.vx=clamp(L.vx,-340,340);L.vy=clamp(L.vy,-430,430); /* hard bound: contact can never fling a letter */
       if(L.vy<-80)L.air=true;
     }
   }
@@ -438,9 +446,22 @@ async function go(dir){
   await until(()=>uPos(leader,dir)>=uEdge-4,4200);
   leader.walking=false;leader.desired=0;
   await until(()=>!leader.air,700);
-  /* peer down over the edge before jumping */
+  /* peer down over the edge — then a false start: backs up a pace,
+     shakes itself, thinks better of it, re-approaches and peers again */
   leader.targetRot=dir*R(13,18);leader.targetYOff=5;leader.tremble=Math.max(leader.tremble,R(.8,1.6));
   await sleep(R(300,430));leader.targetRot=0;leader.targetYOff=0;
+  leader.walking=true;leader.desired=-R(38,50)*s;leader.accel=300*s; /* backwards, still facing the drop */
+  await until(()=>uPos(leader,dir)<=uEdge-24*s,900);
+  leader.walking=false;leader.desired=0;
+  leader.tremble=Math.max(leader.tremble,R(1.6,2.6)*PARAMS.tremble);
+  leader.targetRot=-dir*R(7,11);await sleep(170); /* head-shake: nope */
+  leader.targetRot=dir*R(5,8);await sleep(150);leader.targetRot=0; /* ...fine */
+  leader.walking=true;leader.desired=R(80,105)*s;leader.accel=320*s;
+  await until(()=>uPos(leader,dir)>=uEdge-4,1600);
+  leader.walking=false;leader.desired=0;
+  await until(()=>!leader.air,700);
+  leader.targetRot=dir*R(13,18);leader.targetYOff=5;leader.tremble=Math.max(leader.tremble,R(.8,1.6));
+  await sleep(R(260,380));leader.targetRot=0;leader.targetYOff=0;
   leader.targetSy=.78;await sleep(130);leader.targetSy=1;
   stepOff(leader,dir,R(38,52)*s); /* barely any height: 7px step-off, no hop up */
   await until(()=>!leader.air,1100);
@@ -526,9 +547,9 @@ async function go(dir){
     await sleep(R(220,300));
     leader.targetRot=-dir*R(14,19);leader.targetSx=1.12;  /* lean in, yell */
     yell.textContent='!';
-    /* small ! badge just above the leader's head, toward the word */
-    yell.style.left=(wx(leader)-dir*(leader.w/2+17)-9)+'px';
-    yell.style.top=(platformY()+GROUND-leader.h-27)+'px';
+    /* plain ! (no circle) just above the leader's head, toward the word */
+    yell.style.left=(wx(leader)-dir*(leader.w/2+12)-3)+'px';
+    yell.style.top=(platformY()+GROUND-leader.h-25)+'px';
     leader.tremble=Math.max(leader.tremble,R(1.4,2.2)*PARAMS.tremble*(0.6+0.5*PARAMS.whimsy)); /* shake in time with the ! */
     yell.style.opacity='1';
     yell.animate([{opacity:1,transform:'translate(0,0) scale(1.2)'},
@@ -549,9 +570,9 @@ async function go(dir){
   /* 4 — leader turns back around, continues slightly slower; followers
          gain speed as they close on him, until the traffic pileup. */
   /* double-take: leader glances back at the pileup-to-be before turning */
-  leader.targetRot=dir*R(8,12);await sleep(240);
+  leader.targetRot=dir*R(8,12);await sleep(200);
   leader.targetRot=-dir*R(6,10);leader.tremble=Math.max(leader.tremble,1.6*PARAMS.tremble);
-  await sleep(260);leader.targetRot=0;
+  await sleep(220);leader.targetRot=0;
   leaderBraced=false;
   leader.mirrorTarget=1;
   if(!leaderHit){leader.walking=true;leader.desired=bumble*R(.76,.86);leader.accel=120*s;}
@@ -569,13 +590,28 @@ async function go(dir){
   await sleep(300); /* let the jumble settle, trembling */
   const pop=rest[Math.floor(Math.random()*rest.length)];
   if(pop){jump(pop,R(170,240));pop.vrot+=R(-220,220);} /* one pops out of the pile, lands back in */
-  await sleep(420);
+  await sleep(300);
+  /* domino ripple: a hop travels through the jumble, exit end first */
+  [...old].sort((a,b)=>uPos(b,dir)-uPos(a,dir)).forEach((L,k)=>setTimeout(()=>{
+    if(L!==pop&&!L.air)jump(L,R(105,165));
+    L.vrot+=R(-80,80);L.tremble=Math.max(L.tremble,R(1,2)*PARAMS.tremble);
+  },k*75/speedFactor));
+  await sleep(300+old.length*45);
   await Promise.race([pushIn,sleep(3400)]); /* incoming arrives before hook */
-  /* heel-dig shuffle: incoming letters settle one by one, still leaning */
+  /* heel-dig shuffle: incoming letters settle one by one, still leaning;
+     one of them arrived backwards, notices, and flips itself around */
+  const backwards=incoming[Math.floor(Math.random()*incoming.length)];
+  if(backwards)backwards.mirrorTarget=-1;
   incoming.forEach((L,k)=>setTimeout(()=>{
     L.tremble=Math.max(L.tremble,R(1.2,2.4)*PARAMS.tremble);L.vrot+=R(-70,70);
   },k*90/speedFactor));
-  await sleep(420);
+  await sleep(320);
+  if(backwards){
+    backwards.mirrorTarget=1;jump(backwards,R(130,190));
+    backwards.tremble=Math.max(backwards.tremble,R(1.8,3)*PARAMS.tremble);
+    backwards.vrot+=R(-90,90);
+  }
+  await sleep(300);
   for(const L of old){L.walking=false;L.desired=0;}
 
   dragStarted=true;collideGroups=[old];
@@ -592,11 +628,11 @@ async function go(dir){
     const t0=performance.now(),dur=980;
     while(true){
       const p=clamp((performance.now()-t0)*speedFactor/dur,0,1);
-      const xEase=1-Math.pow(1-clamp(p/.58,0,1),3);
+      const xEase=1-Math.pow(1-clamp(p/.62,0,1),3);
       const off=dir*W*.62*(1-xEase);
-      const yPhase=clamp((p-.42)/.58,0,1);
+      const yPhase=clamp((p-.5)/.5,0,1);
       const yEase=yPhase*yPhase*(3-2*yPhase);
-      const yOff=-88*(1-yEase); /* in high, then down around the group */
+      const yOff=-104*(1-yEase); /* in well above the letters, then down around the group */
       const rot=dir*(24-32*(xEase*.45+yEase*.55));
       hook.style.transform='translate('+off+'px,'+yOff+'px) rotate('+rot+'deg) scaleX('+dir+')';
       setHook(old,hookCx+off,hookCy+yOff,rot,dir,0);
@@ -611,28 +647,39 @@ async function go(dir){
   const squishT0=performance.now();
   while(true){
     const p=clamp((performance.now()-squishT0)*speedFactor/560,0,1);
-    setHook(old,hookCx,hookCy,-dir*8,dir,120);
+    setHook(old,hookCx,hookCy,-dir*8,dir,40+95*p); /* capture spring ramps in, no sudden yank */
     if(p>=1)break;
     await sleep(16);
   }
   /* struggle beat: letters try to escape the scoop, fail */
   old.forEach(L=>{L.tremble=Math.max(L.tremble,R(2,4)*PARAMS.tremble);
     if(Math.random()<.6)jump(L,R(120,200));L.vrot+=R(-160,160);});
-  await sleep(480);
+  await sleep(400);
   captureHook(old,1,true);
-  const dragT0=performance.now(),dragDur=1800; /* slow drag off, tumbling, no wipe */
+  const dragT0=performance.now(),dragDur=1800; /* eased drag off, tumbling — letters travel with the hook */
+  let shift=0;
   while(true){
     const p=clamp((performance.now()-dragT0)*speedFactor/dragDur,0,1);
-    const shift=dir*(W*.92)*(p*p*(0.4+0.6*p));
-    const rot=-dir*8-dir*22*p;
+    const e=p*p*(3-2*p); /* gentle start and finish, no peak-speed removal */
+    shift=dir*(W*1.12)*e;
+    const rot=-dir*8-dir*22*e;
     old.forEach(L=>{
       L.targetRot+=dir*R(1.5,4.5);
       L.targetSx=1.1;
       if(Math.random()<.1)L.tremble=Math.max(L.tremble,R(.8,2));
     });
     hook.style.transform='translate('+shift+'px,0) rotate('+rot+'deg) scaleX('+dir+')';
-    setHook(old,hookCx+shift,hookCy,rot,dir,150);
+    setHook(old,hookCx+shift,hookCy,rot,dir,165);
     if(p>=1)break;
+    await sleep(16);
+  }
+  /* keep travelling until every letter has actually left the stage —
+     the layer is never removed while letters are still visible */
+  const exitT0=performance.now();
+  while(old.some(L=>dir>0?wx(L)<W+26:wx(L)>-26)&&performance.now()-exitT0<1400/speedFactor){
+    shift+=dir*3; /* keep travelling at drag pace, no racing ahead */
+    hook.style.transform='translate('+shift+'px,0) rotate('+(-dir*30)+'deg) scaleX('+dir+')';
+    setHook(old,hookCx+shift,hookCy,-dir*30,dir,160);
     await sleep(16);
   }
   hookBody=null;
@@ -641,7 +688,7 @@ async function go(dir){
 
   /* 6 — hook yanks back across the new title; letters react only when
          the swept hook stroke actually contacts them */
-  const yankY=platformY()-18;
+  const yankY=platformY()-24; /* grazes across the tops */
   hook.style.top=(yankY-72)+'px';
   const reacted=new Set();
   incoming.forEach(L=>{L.collided=false;L.hookLocal=null;});
@@ -659,6 +706,7 @@ async function go(dir){
     for(const L of incoming){
       if(reacted.has(L)||!L.collided)continue;
       reacted.add(L);L.trembled=true;L.targetRot=0; /* contacted: pushed up, stop leaning */
+      if(!L.air)jump(L,R(95,155)*Math.max(s,.82)); /* slight hop from the contact */
     }
     if(p>=1)break;
     await sleep(16);
@@ -675,10 +723,10 @@ async function go(dir){
     ?'linear-gradient(90deg,rgba(5,2,0,.88) 0%,rgba(5,2,0,.72) 55%,rgba(20,6,0,.25) 82%,transparent 100%)'
     :'linear-gradient(270deg,rgba(5,2,0,.88) 0%,rgba(5,2,0,.72) 55%,rgba(20,6,0,.25) 82%,transparent 100%)';
   stage.classList.add('furnace');
-  const glowT0=performance.now(),glowDur=1500;let glowReacted=false;
+  const glowT0=performance.now(),glowDur=1500;let glowReacted=false,glowReacted2=false;
   while(true){
     const p=clamp((performance.now()-glowT0)*speedFactor/glowDur,0,1);
-    const env=p<.3?p/.3:p<.72?1:1-(p-.72)/.28;
+    const env=(p<.3?p/.3:p<.72?1:1-(p-.72)/.28)*((p>.54&&p<.62)?.3:1); /* dip, then flare */
     const flick=.68+Math.random()*.5; /* furnace flicker */
     dark.style.opacity=String(clamp(env*.3*PARAMS.glow,0,.35));
     glow.style.opacity=String(clamp(env*flick*PARAMS.glow,0,.62)); /* much fainter */
@@ -691,6 +739,16 @@ async function go(dir){
           jump(L,R(205,335)*Math.max(s,.82));L.tremble=R(2.4,4.9);L.vrot+=R(-100,100);
         }else if(wasTrembled[k]){
           L.targetYOff=R(3.5,6);L.targetSy=.87;L.targetRot=R(-5.5,5.5);
+        }
+      });
+    }
+    if(!glowReacted2&&p>=.66){ /* the flare catches a few more */
+      glowReacted2=true;
+      incoming.forEach((L,k)=>{
+        if(!wasTrembled[k]&&!L.air&&Math.random()<.45){
+          jump(L,R(150,240)*Math.max(s,.82));L.tremble=Math.max(L.tremble,R(1.8,3.6));L.vrot+=R(-80,80);
+        }else if(wasTrembled[k]){
+          L.targetYOff=R(5,7.5);L.targetSy=.84; /* slump deeper */
         }
       });
     }
