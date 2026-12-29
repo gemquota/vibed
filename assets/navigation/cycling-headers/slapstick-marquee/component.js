@@ -43,13 +43,19 @@
    hook, furnace, visibility, slapstick mechanics, advanced) are data-* attributes
    on the root; the demo builds grouped
    collapsible controls with tap-tooltips from the same definitions.
-   Above them sit three modules: an action checklist (every distinct
-   thing the letters/hook/pusher can do), whimsy + nine other super
-   parameters that between them control all 295 sub-parameters by
-   their relationships plus the checklist toggles (whimsy enables
-   actions as it crosses thresholds), and an everything override
-   (every parameter at its lowest-to-highest position) that editing
-   any super parameter resets back to the super results first.
+   Above them sit four modules: one ULTRA parameter (0 = nothing —
+   every parameter at its minimum, no actions; 100 = insanely broken
+   — every parameter at its maximum, every action; in between it
+   drives the supers + checklist along a physically-coupled curve,
+   blending to the literal minima/maxima at the ends; default 62,
+   reasonable but slightly excessive), an action checklist (every
+   distinct thing the letters/hook/pusher can do), whimsy + nine
+   other super parameters that between them control all 295
+   sub-parameters by their relationships plus the checklist toggles
+   (whimsy enables actions as it crosses thresholds), and an
+   everything override (every parameter at its lowest-to-highest
+   position) that editing any super parameter resets back to the
+   super results first. Editing anything below ultra releases it.
    Letters collide as their actual glyph ink (6 slice boxes per
    letter), the hook comes out/pulls/retracts much faster, gripped
    letters may jump-dodge the pull, run away, get caught by a hook
@@ -374,8 +380,22 @@ const DEFS=[
 ];
 const PARAMS={};
 for(const d of DEFS)PARAMS[d[1]]=d[6];
-/* --- action checklist + super parameters + everything override -------
-   Three modules sit above the 295 sub-parameters:
+/* --- ultra + action checklist + super parameters + override ----------
+   Four modules sit above the 295 sub-parameters:
+   0. ULTRA: one parameter that does everything, from nothing to the
+      insanely broken maxed everything. 0 = every sub-parameter at
+      its minimum and every action off; 100 = every sub-parameter at
+      its maximum and every action on. Between, it sets all ten
+      supers from a designed curve (tempo/violence/weight/squish
+      rise together so faster hits land on heavier, softer bodies;
+      chaos lags so the middle stays physically consistent) and
+      enables checklist actions by threshold; below 15 it blends
+      toward the literal minima, above 82 toward the literal maxima,
+      so the ends are exactly nothing / exactly maxed. Default 62:
+      reasonable, slightly excessive, physically consistent.
+      Editing a super, action, override, manual sub-parameter or a
+      non-ultra preset releases ultra (custom); editing ultra resets
+      manual tweaks + override first, then applies.
    1. ACTIONS: every distinct thing the letters (and hook/pusher) can
       do, as a checklist. Off forces its governing parameters to their
       off values (and gates the choreography site where a parameter
@@ -395,7 +415,9 @@ for(const d of DEFS)PARAMS[d[1]]=d[6];
       super parameter (or preset / action / manual sub-parameter)
       first resets the override — parameters return to the super
       results — and only then applies the edit. Super edits also
-      clear manual sub-parameter tweaks for the same reason. */
+      clear manual sub-parameter tweaks for the same reason.
+   Presets (20): some are ultra values, the rest full super+action
+   profiles; either way every sub-parameter is defined. */
 const SUPER_DEFS=[
  ['whimsy','whimsy',0,'Theatre: false starts, double-takes, dominoes, pop-outs, backwards letters, struggle, furnace flare, escape attempts — and every slapstick mechanic. Crossing 20/40/60/80/100 enables those actions in the checklist; in between it continuously scales mechanics, yells, peers, gait and tremble.'],
  ['tempo','tempo',50,'Speed of the whole show: sequence speed, walk/run/hook speeds and accelerations up; yell gaps, holds, push-in and settle times down.'],
@@ -502,6 +524,8 @@ function act(k){return ACT[k]!==false;}
 const MANUAL={}; /* manual sub-parameter tweaks, above supers+actions */
 const AUTO_FLOORS=new Set(); /* MANUAL keys written by action enabling */
 let OVERRIDE=null; /* null = off; 0..100 = every param at that min->max % */
+const ULTRA_DEFAULT=62; /* reasonable, slightly excessive, consistent */
+let ULTRA=ULTRA_DEFAULT; /* null = released (custom, below-ultra edit) */
 let lastIncoming=null; /* auto push-in timing of the latest sequence */
 let showHitboxes=false;
 function hashStrength(k){let h=0;for(let n=0;n<k.length;n++)h=(h*31+k.charCodeAt(n))>>>0;
@@ -628,8 +652,8 @@ function superValueFor(d){
   const p=clamp(norm0+dir*strength*superT(prim[0])+secondaryFor(d,prim[0]),0,1);
   return snapVal(d,d[3]+p*(d[4]-d[3]));
 }
-function overrideValueFor(d){
-  const k=d[1],v=OVERRIDE/100;
+function overrideValueFor(d,at){
+  const k=d[1],v=(at===undefined?OVERRIDE:at)/100;
   if(d[3]===null){
     if(k==='titles')return v<.33?'ONE, TWO, THREE, FOUR'
       :v<.66?d[6]:'DISAPPOINTMENT, INCONVENIENCE, BUREAUCRACY, REGRET';
@@ -656,6 +680,17 @@ function recomputeParams(){
     for(const k of Object.keys(a[5]))PARAMS[k]=a[5][k];
   }
   for(const k of Object.keys(MANUAL))PARAMS[k]=MANUAL[k];
+  if(ULTRA!==null&&(ULTRA<15||ULTRA>82)){
+    /* ultra ends: blend to the literal minima (nothing) / maxima
+       (insanely broken maxed everything); exact at 0 and 100 */
+    const to=ULTRA<15?0:100,f=ULTRA<15?(15-ULTRA)/15:(ULTRA-82)/18;
+    for(const d of DEFS){
+      const target=overrideValueFor(d,to);
+      if(d[3]===null){if(f>=.5)PARAMS[d[1]]=target;continue;}
+      const cur=(d[1]==='fontSize'&&PARAMS[d[1]]===0)?20:PARAMS[d[1]];
+      PARAMS[d[1]]=snapVal(d,cur+(target-cur)*f);
+    }
+  }
   if(OVERRIDE!==null)for(const d of DEFS)PARAMS[d[1]]=overrideValueFor(d);
   for(const d of DEFS)root.dataset[d[1]]=String(PARAMS[d[1]]);
   /* layout changes mid-sequence queue visibly, as before */
@@ -700,14 +735,16 @@ function syncManagedActions(){
   }
 }
 function setSuper(k,v){
-  /* editing a super first resets override + manual tweaks back to
-     the super results, then applies the new super value */
+  /* editing a super releases ultra, first resets override + manual
+     tweaks back to the super results, then applies the new value */
+  ULTRA=null;
   clearManualAndOverride();
   SUPER_STATE[k]=clamp(Math.round(v),0,100);
   syncManagedActions();
   recomputeParams();
 }
 function setAction(k,on){
+  ULTRA=null; /* editing below ultra releases it */
   OVERRIDE=null; /* action edit also releases the override first */
   const a=ACTIONS.find(x=>x[0]===k);if(!a)return;
   ACT[k]=!!on;
@@ -717,7 +754,61 @@ function setAction(k,on){
   recomputeParams();
 }
 function setOverride(v){
+  if(v!==null)ULTRA=null; /* override edit releases ultra */
   OVERRIDE=v===null?null:clamp(Math.round(v),0,100);
+  recomputeParams();
+}
+/* --- ultra: one parameter, nothing -> insanely broken maxed ---------
+   Curve anchors at ultra 0/25/50/62/80/100. The 62 column is the
+   shipped default: whimsy 55 (false start, double-take, domino on;
+   pop-out/struggle/escape still off), tempo 58 + violence 63 hits
+   carried by weight 57 + squish 60 (heavier, softer bodies absorb
+   them), chaos 47 (below neutral: randomness restrained so the
+   physics stays consistent), scale 55, hook menace 66 (fast hook,
+   strong capture, low slip), dread 52, production 60. */
+const ULTRA_ANCHORS=[0,25,50,62,80,100];
+const ULTRA_CURVES={
+  whimsy:    [0,18,42,55,82,100],
+  tempo:     [18,38,52,58,76,100],
+  violence:  [8,32,54,63,86,100],
+  weight:    [22,40,52,57,74,100],
+  squish:    [15,36,52,60,84,100],
+  chaos:     [2,22,40,47,78,100],
+  scale:     [18,38,50,55,72,100],
+  hook:      [10,34,56,66,90,100],
+  dread:     [0,24,44,52,80,100],
+  production:[5,32,52,60,82,100],
+};
+function ultraSuperValue(k,u){
+  const ys=ULTRA_CURVES[k];
+  for(let n=1;n<ULTRA_ANCHORS.length;n++){
+    if(u<=ULTRA_ANCHORS[n]){
+      const x0=ULTRA_ANCHORS[n-1],x1=ULTRA_ANCHORS[n];
+      return Math.round(ys[n-1]+(ys[n]-ys[n-1])*(u-x0)/(x1-x0));
+    }
+  }
+  return 100;
+}
+function ultraActionThreshold(a){
+  /* whimsy-managed actions arrive slightly before their whimsy
+     notch; default actions stagger in 8..31; the rest by 55.
+     Everything is on by 85, before the broken blend zone. */
+  if(a[4]!==null)return Math.round(a[4]*.85);
+  if(a[3]){let h=0;for(let n=0;n<a[0].length;n++)h=(h*31+a[0].charCodeAt(n))>>>0;
+    return 8+(h%24);}
+  return 55;
+}
+function setUltra(v){
+  /* editing ultra resets manual tweaks + override first, then sets
+     all ten supers and the whole checklist from the curve */
+  clearManualAndOverride();
+  ULTRA=clamp(Math.round(v),0,100);
+  for(const s of SUPER_DEFS)SUPER_STATE[s[0]]=ultraSuperValue(s[0],ULTRA);
+  syncManagedActions();
+  for(const a of ACTIONS){
+    ACT[a[0]]=ULTRA>=ultraActionThreshold(a);
+    if(ACT[a[0]])writeActionFloors(a);
+  }
   recomputeParams();
 }
 /* --- glyph-shape hitboxes ---------------------------------------------
@@ -878,21 +969,43 @@ function estimateIncomingDelay(yellN){
     toDrag:Math.round(toDrag),
     effective:Math.round(clamp(auto+(P.incomingDelay-1200),0,9500))};
 }
-/* --- presets: full super + action profiles ----------------------------
-   A preset sets all ten supers and the checklist, so it defines
-   every one of the 295 sub-parameters (stage height and font
-   included — no preset shares another's height). */
+/* --- presets: ultra values and full super + action profiles --------
+   20 presets. ⚡ presets are a single ultra value (supers +
+   checklist + end-blend all follow); the rest set all ten supers
+   and the checklist directly. Either way every one of the 295
+   sub-parameters is defined — stage height and font included. */
 const PRESETS={
- 'Defaults':{supers:{whimsy:0,tempo:50,violence:50,weight:50,squish:50,chaos:50,scale:50,hook:50,dread:50,production:50},actions:null},
+ 'Slightly Excessive (default)':{ultra:62},
+ 'Absolute Nothing':{ultra:0},
+ 'Barely Alive':{ultra:18},
+ 'Warming Up':{ultra:38},
+ 'Full Send':{ultra:85},
+ 'Insanely Broken':{ultra:100},
+ 'Factory Defaults':{supers:{whimsy:0,tempo:50,violence:50,weight:50,squish:50,chaos:50,scale:50,hook:50,dread:50,production:50},actions:null},
  'Sensible':{supers:{whimsy:12,tempo:42,violence:30,weight:60,squish:40,chaos:20,scale:40,hook:34,dread:30,production:40},
    actions:{'leader-ego':0,'yell-echoes':0,'yell-backfire':0,'look-back':0,'domino-gossip':0,'understudy':0,'bad-stacking':0,'playing-dead':0,'entanglement':0,'peekaboo':0,'hook-fishing':0,'hook-snagging':0,'hook-second-thoughts':0,'hook-leave-behind':0,'pusher-stamp':0,'pusher-double-tap':0,'furnace-appetite':0,'furnace-burp':0,'witness-protection':0,'solidarity':0,'furnace-rejects':0,'jump-dodge':0,'mock-return':0}},
  'Unhinged':{supers:{whimsy:100,tempo:68,violence:82,weight:38,squish:85,chaos:92,scale:72,hook:88,dread:80,production:68},actions:'all'},
  'Physics Apocalypse':{supers:{whimsy:60,tempo:78,violence:100,weight:95,squish:70,chaos:85,scale:60,hook:95,dread:55,production:28},actions:'all'},
  'Miserable Title':{supers:{whimsy:5,tempo:42,violence:32,weight:68,squish:34,chaos:35,scale:28,hook:55,dread:85,production:72},
    actions:{'leader-ego':0,'yell-echoes':0,'domino-gossip':0,'peekaboo':0,'bad-stacking':0,'jump-dodge':0,'hook-fishing':0,'pusher-stamp':0,'furnace-burp':0}},
+ 'Featherweight Farce':{supers:{whimsy:70,tempo:62,violence:55,weight:12,squish:88,chaos:55,scale:47,hook:60,dread:25,production:55},actions:'all'},
+ 'Lead Boots':{supers:{whimsy:35,tempo:34,violence:70,weight:92,squish:25,chaos:30,scale:59,hook:70,dread:45,production:50},
+   actions:{'pop-out':0,'backwards-letter':0,'jump-dodge':0,'mock-return':0}},
+ 'Silent Film':{supers:{whimsy:48,tempo:66,violence:58,weight:52,squish:66,chaos:38,scale:41,hook:58,dread:10,production:18},
+   actions:{'yell':0,'yell-echoes':0,'yell-backfire':0,'furnace-appetite':0,'furnace-burp':0,'furnace-react':0,'domino-gossip':0}},
+ 'Furnace Cult':{supers:{whimsy:72,tempo:44,violence:55,weight:64,squish:45,chaos:60,scale:53,hook:62,dread:100,production:66},actions:'all'},
+ 'Hook Horror':{supers:{whimsy:58,tempo:60,violence:72,weight:55,squish:50,chaos:66,scale:57,hook:100,dread:58,production:60},actions:'all'},
+ 'Bureaucracy':{supers:{whimsy:22,tempo:36,violence:28,weight:70,squish:32,chaos:18,scale:67,hook:48,dread:70,production:95},
+   actions:{'leader-ego':0,'yell-echoes':0,'domino-gossip':0,'peekaboo':0,'bad-stacking':0,'hook-fishing':0,'pusher-stamp':0,'mock-return':0,'jump-dodge':0}},
+ 'Toddler Physics':{supers:{whimsy:78,tempo:58,violence:38,weight:28,squish:95,chaos:72,scale:63,hook:45,dread:20,production:58},actions:'all'},
+ 'Precision Machine':{supers:{whimsy:18,tempo:72,violence:48,weight:58,squish:42,chaos:5,scale:45,hook:82,dread:30,production:78},
+   actions:{'leader-ego':0,'yell-backfire':0,'domino-gossip':0,'bad-stacking':0,'entanglement':0,'hook-fishing':0,'hook-snagging':0,'hook-second-thoughts':0,'hook-leave-behind':0,'pusher-double-tap':0,'furnace-burp':0,'witness-protection':0,'mock-return':0,'slip-escape':0}},
+ 'Slow-Motion Disaster':{supers:{whimsy:64,tempo:12,violence:85,weight:80,squish:75,chaos:58,scale:71,hook:38,dread:66,production:62},actions:'all'},
 };
 function applyPreset(name){
   const preset=PRESETS[name];if(!preset)return;
+  if(preset.ultra!==undefined){setUltra(preset.ultra);return;}
+  ULTRA=null; /* super-profile preset releases ultra */
   clearManualAndOverride();
   for(const s of SUPER_DEFS)SUPER_STATE[s[0]]=preset.supers[s[0]];
   for(const a of ACTIONS)ACT[a[0]]=!!a[3];
@@ -2352,7 +2465,7 @@ function buildParams(){
   };
   const setParam=(k,v)=>{ /* manual tweak above supers+actions */
     if(k==='whimsy'){setSuper('whimsy',+v);return;}
-    OVERRIDE=null;MANUAL[k]=v;recomputeParams();
+    ULTRA=null;OVERRIDE=null;MANUAL[k]=v;recomputeParams();
   };
   const tip=document.createElement('div');
   tip.className='tip';tip.id='param-tip';tip.setAttribute('role','tooltip');tip.hidden=true;
@@ -2392,13 +2505,44 @@ function buildParams(){
     const p=document.createElement('p');p.className='module-note';
     p.textContent=text;det.appendChild(p);return p;
   };
+  /* 0 — ultra module: one parameter, nothing -> maxed everything */
+  const ultMod=mkModule('Ultra — everything, nothing to insanely broken',true);
+  mkNote(ultMod.det,'One parameter does everything. 0 = nothing: every sub-parameter at its minimum, every action off. 100 = insanely broken: every sub-parameter at its maximum, every action on. In between it drives all ten super parameters and the action checklist along a physically-coupled curve (faster, harder hits land on heavier, softer bodies; chaos lags), blending to the literal minima below 15 and maxima above 82. Default 62 — reasonable, slightly excessive, physically consistent. Editing anything below ultra (super, action, override, sub-parameter, non-⚡ preset) releases it to custom; editing ultra resets manual tweaks and the override first. ⚡ presets below are ultra values.');
+  const ultWrap=document.createElement('div');ultWrap.className='param wide ultra';
+  const ultHead=document.createElement('div');ultHead.className='phead';
+  const ultName=document.createElement('span');ultName.className='ov-name';
+  ultName.textContent='nothing ← ULTRA → insanely broken maxed everything';
+  ultHead.appendChild(ultName);
+  const ultOut=document.createElement('output');ultHead.appendChild(ultOut);
+  ultWrap.appendChild(ultHead);
+  const ultInp=document.createElement('input');ultInp.type='range';
+  ultInp.min=0;ultInp.max=100;ultInp.step=1;ultInp.value=ULTRA===null?ULTRA_DEFAULT:ULTRA;
+  ultInp.setAttribute('aria-label','Ultra parameter: everything from nothing to insanely broken maxed everything');
+  const ultDl=document.createElement('datalist');ultDl.id='ultra-notches';
+  for(const v of[0,15,38,62,82,100]){
+    const o=document.createElement('option');o.value=v;ultDl.appendChild(o);
+  }
+  ultWrap.appendChild(ultDl);ultInp.setAttribute('list','ultra-notches');
+  ultInp.addEventListener('input',()=>setUltra(+ultInp.value));
+  ultWrap.appendChild(ultInp);
+  const ultBtns=document.createElement('div');ultBtns.className='presets';
+  for(const [label,val] of[['Nothing (0)',0],
+      ['Slightly Excessive default (62)',ULTRA_DEFAULT],
+      ['Insanely Broken (100)',100]]){
+    const b=document.createElement('button');b.type='button';b.textContent=label;
+    b.setAttribute('aria-label','Set ultra to '+val+' — '+label);
+    b.addEventListener('click',()=>setUltra(val));
+    ultBtns.appendChild(b);
+  }
+  ultWrap.appendChild(ultBtns);
+  ultMod.det.appendChild(ultWrap);
   /* 1 — action checklist module */
   const actMod=mkModule('Actions — letter checklist',true);
   mkNote(actMod.det,'Every distinct action the letters, hook and pusher can do. Untick to remove it (its parameters are forced off); tick to enable it. Whimsy and high hook menace / dread / chaos enable more actions automatically.');
   const actBtns=document.createElement('div');actBtns.className='presets';
   const actChecks={};
   const bulkActions=mode=>{
-    OVERRIDE=null;
+    ULTRA=null;OVERRIDE=null;
     for(const a of ACTIONS){
       ACT[a[0]]=mode==='all'?true:mode==='none'?false:!!a[3];
     }
@@ -2505,6 +2649,18 @@ function buildParams(){
   ovMod.det.appendChild(ovWrap);
   /* keep every module + sub-parameter control in sync with PARAMS */
   syncControlsUI=()=>{
+    ultMod.sum.textContent='Ultra — everything, nothing to insanely broken · '
+      +(ULTRA===null?'custom (released)':ULTRA);
+    ultOut.textContent=ULTRA===null?'custom — released by a below-ultra edit'
+      :ULTRA===0?'0 — absolute nothing (every minimum, no actions)'
+      :ULTRA<15?ULTRA+' — near-nothing, blending to every minimum'
+      :ULTRA<40?ULTRA+' — warming up'
+      :ULTRA===ULTRA_DEFAULT?ULTRA+' — default: reasonable, slightly excessive'
+      :ULTRA<=82?ULTRA+' — excessive, still physically consistent'
+      :ULTRA<100?ULTRA+' — broken zone, blending to every maximum'
+      :'100 — insanely broken, everything maxed, every action on';
+    if(ULTRA!==null)ultInp.value=ULTRA;
+    ultWrap.classList.toggle('ultra-on',ULTRA!==null);
     const onCount=ACTIONS.filter(a=>ACT[a[0]]).length;
     actMod.sum.textContent='Actions — letter checklist · '+onCount+'/'+ACTIONS.length+' on';
     for(const a of ACTIONS)if(actChecks[a[0]])actChecks[a[0]].checked=!!ACT[a[0]];
@@ -2543,8 +2699,12 @@ function buildParams(){
   presetRow.appendChild(presetLabel);
   for(const name of Object.keys(PRESETS)){
     const b=document.createElement('button');
-    b.type='button';b.textContent=name;
-    b.setAttribute('aria-label','Apply preset '+name);
+    const isUltra=PRESETS[name].ultra!==undefined;
+    b.type='button';b.textContent=name+(isUltra?' ⚡'+PRESETS[name].ultra:'');
+    b.title=isUltra?'Ultra preset: sets the ultra parameter to '+PRESETS[name].ultra
+      :'Super-parameter preset: sets all ten supers + checklist, releases ultra';
+    b.setAttribute('aria-label','Apply preset '+name
+      +(isUltra?' (ultra '+PRESETS[name].ultra+')':' (super parameters)'));
     b.addEventListener('click',()=>applyPreset(name));
     presetRow.appendChild(b);
   }
@@ -2596,7 +2756,7 @@ function buildParams(){
     resetGroup.type='button';resetGroup.textContent='Reset '+g;
     resetGroup.setAttribute('aria-label','Reset all '+g+' parameters to super parameter results');
     resetGroup.addEventListener('click',()=>{
-      OVERRIDE=null;
+      ULTRA=null;OVERRIDE=null;
       for(const d of DEFS.filter(x=>x[0]===g)){delete MANUAL[d[1]];AUTO_FLOORS.delete(d[1]);}
       recomputeParams(); /* back to super results for this group */
     });
@@ -2642,7 +2802,7 @@ function buildParams(){
       resetBtn.setAttribute('aria-label','Reset '+d[2]+' to super parameter result');
       resetBtn.title='Reset to super result';
       resetBtn.addEventListener('click',()=>{
-        OVERRIDE=null;delete MANUAL[k];AUTO_FLOORS.delete(k);recomputeParams();
+        ULTRA=null;OVERRIDE=null;delete MANUAL[k];AUTO_FLOORS.delete(k);recomputeParams();
       });
       head.appendChild(resetBtn);
       wrap.appendChild(head);
@@ -2692,9 +2852,9 @@ function buildParams(){
         const v=inp.type==='checkbox'?(inp.checked?1:0)
           :d[3]===null?inp.value:parseFloat(inp.value);
         if(k==='whimsy'){setSuper('whimsy',+v);return;}
-        /* manual tweak: releases the override first, then applies
-           above the super + checklist results */
-        OVERRIDE=null;MANUAL[k]=v;
+        /* manual tweak: releases ultra + override first, then
+           applies above the super + checklist results */
+        ULTRA=null;OVERRIDE=null;MANUAL[k]=v;
         if(busy&&DEFERRED_KEYS.has(k)){deferred.add(k);wrap.classList.add('deferred');}
         recomputeParams();
       });
@@ -2720,21 +2880,38 @@ function buildParams(){
   host.addEventListener('toggle',report,true);
   report();
 }
-/* embedder data-* values that differ from defaults become manual
-   tweaks above the supers; data-whimsy seeds the whimsy super */
+/* Default load is ultra 62 (reasonable, slightly excessive,
+   physically consistent); data-ultra="N" picks another ultra.
+   Embedder data-* values that differ from factory defaults become
+   manual tweaks and release ultra (custom); data-whimsy without
+   data-ultra seeds the whimsy super the same way. */
+let ultraSeed=ULTRA_DEFAULT,ultraCustom=false;
+if(root.dataset.ultra!==undefined){
+  const n=parseFloat(root.dataset.ultra);
+  if(!isNaN(n))ultraSeed=clamp(Math.round(n),0,100);
+}
 for(const d of DEFS){
   const raw=root.dataset[d[1]];if(raw===undefined)continue;
-  if(d[1]==='whimsy'){SUPER_STATE.whimsy=clamp(Math.round(parseFloat(raw)||0),0,100);continue;}
+  if(d[1]==='whimsy'){
+    if(root.dataset.ultra===undefined){
+      SUPER_STATE.whimsy=clamp(Math.round(parseFloat(raw)||0),0,100);
+      ultraCustom=true;
+    }
+    continue;
+  }
   const v=d[3]===null?(d[1].indexOf('show')===0?(raw==='0'?0:1):raw):parseFloat(raw);
-  if(String(v)!==String(d[6]))MANUAL[d[1]]=v;
+  if(String(v)!==String(d[6])){MANUAL[d[1]]=v;ultraCustom=true;}
 }
-syncManagedActions();
+if(ultraCustom){ULTRA=null;syncManagedActions();}
+else setUltra(ultraSeed);
 readParams();recomputeParams();renderStatic();buildParams();
 controlsReady=true;if(syncControlsUI)syncControlsUI();
 /* verification / embedding hook: inspect and drive the modules */
-window.__vibed={PARAMS,DEFS,ACTIONS,SUPER_DEFS,SUPER_STATE,ACT,MANUAL,
+window.__vibed={PARAMS,DEFS,ACTIONS,SUPER_DEFS,SUPER_STATE,ACT,MANUAL,PRESETS,
+  ULTRA_DEFAULT,ULTRA_CURVES,ultraSuperValue,ultraActionThreshold,
+  get ULTRA(){return ULTRA;},
   get OVERRIDE(){return OVERRIDE;},get lastIncoming(){return lastIncoming;},
-  setSuper,setAction,setOverride,applyPreset,recomputeParams,
+  setSuper,setAction,setOverride,setUltra,applyPreset,recomputeParams,
   estimateIncomingDelay,glyphSlices,letterSliceBoxes,shapeOverlap,
   snapshot:()=>Object.assign({},PARAMS),go:()=>go(1),goPrev:()=>go(-1),
   get busy(){return busy;},get state(){return stage.dataset.state;}};
