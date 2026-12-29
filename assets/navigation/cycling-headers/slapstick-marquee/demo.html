@@ -1,19 +1,20 @@
 <!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
 <title>Slapstick Marquee — vibed</title>
-<style>body{font-family:system-ui;display:grid;place-items:center;min-height:90vh;margin:0;background:#f4f4f4}
-.cyc{display:flex;align-items:stretch;gap:.4rem;width:min(980px,98vw)}
-.cyc .arrow{flex:0 0 2.4rem;border:2px solid #111;background:#111;color:#fff;border-radius:14px;font-size:1.4rem;cursor:pointer}
+<style>body{font-family:system-ui;display:grid;place-items:center;min-height:90vh;margin:0;padding:6px;box-sizing:border-box;background:#f4f4f4}
+.cyc{display:flex;align-items:stretch;gap:.35rem;width:min(980px,calc(100vw - 12px))}
+.cyc .arrow{flex:0 0 2.2rem;border:2px solid #111;background:#111;color:#fff;border-radius:14px;font-size:1.4rem;cursor:pointer}
 .cyc .arrow:active{transform:scale(.94)}
 .cyc .arrow[aria-disabled="true"]{opacity:.45}
 .cyc .stage{position:relative;flex:1;overflow:hidden;border:2px solid #111;background:linear-gradient(#fff 64%,#ececec 64%);color:#111;border-radius:14px;height:172px;font:700 clamp(19px,5.2vw,34px)/1.1 ui-monospace,monospace;letter-spacing:.14em;white-space:nowrap}
-.cyc .plank{position:absolute;left:38%;right:38%;top:calc(100% - 62px);height:5px;background:#111;border-radius:3px;opacity:.85;z-index:1}
-.cyc .ground{position:absolute;left:0;right:0;top:calc(100% - 26px);height:3px;background:#111;border-radius:2px;opacity:.35;z-index:1}
+.cyc .plank{position:absolute;left:50%;transform:translateX(-50%);width:120px;top:calc(100% - 62px);height:5px;background:#111;border-radius:3px;opacity:.85;z-index:1;transition:width .35s ease}
+.cyc .ground{position:absolute;left:0;right:0;top:calc(100% - 44px);height:2px;background:#111;border-radius:2px;opacity:.16;z-index:1}
 .cyc .layer{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:62px}
 .cyc .ch{display:inline-block;will-change:transform;transform-origin:50% 92%;position:relative}
 .cyc .hook{position:absolute;width:240px;height:140px;opacity:0;pointer-events:none;z-index:5;transform-origin:96px 72px;filter:drop-shadow(0 3px 3px #0003)}
 .cyc .dark{position:absolute;inset:0;opacity:0;pointer-events:none;z-index:2}
 .cyc .glow{position:absolute;width:45%;height:46px;border-radius:4px;opacity:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 88% 58%,#fff6c8 0%,#ffc04d 26%,#ff6a00 52%,#8a2400 72%,transparent 86%)}
-.params{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;width:min(980px,98vw);margin-top:.55rem;font-size:.74rem;color:#555}
+.params{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem .7rem;width:min(980px,calc(100vw - 12px));margin-top:.55rem;font-size:.72rem;color:#555}
+@media(min-width:640px){.params{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .params label{display:flex;align-items:center;gap:.35rem;min-width:0}
 .params input{flex:1;min-width:0;width:auto}
 .params output{min-width:2.2em;text-align:right;font-variant-numeric:tabular-nums}
@@ -24,20 +25,25 @@
 .dots{text-align:center;letter-spacing:.5em;margin-top:.45rem;font-size:.8rem;color:#888}
 @media (prefers-reduced-motion:reduce){.cyc .ch{transition:none}}
 </style>
-<div><div class="cyc" data-speed="0.85" data-tremble="1" data-furnace-brightness="0.45" data-furnace-distance="0.45" data-speedup="7" data-lockout="1800"><button class="arrow prev" aria-label="Previous page">◀</button><div class="stage" role="heading" aria-live="polite"></div><button class="arrow next" aria-label="Next page">▶</button></div><div class="dots"></div><div class="params"><label>speed <input type="range" data-param="speed" min="0.15" max="2" step="0.05" value="0.85"><output>0.85</output></label><label>tremble <input type="range" data-param="tremble" min="0" max="2.5" step="0.1" value="1"><output>1</output></label><label>furnace brightness <input type="range" data-param="furnaceBrightness" min="0" max="1.5" step="0.05" value="0.45"><output>0.45</output></label><label>furnace distance <input type="range" data-param="furnaceDistance" min="0.05" max="1.2" step="0.05" value="0.45"><output>0.45</output></label><label>click speedup × <input type="range" data-param="speedup" min="1" max="20" step="1" value="7"><output>7</output></label><label>greyed lockout ms <input type="range" data-param="lockout" min="0" max="6000" step="200" value="1800"><output>1800</output></label></div></div>
+<div><div class="cyc" data-speed="0.85" data-tremble="1" data-furnace-brightness="0.45" data-furnace-distance="0.45" data-speedup="7" data-lockout="1800"><button class="arrow prev" aria-label="Previous page">◀</button><div class="stage" role="heading" aria-live="polite"></div><button class="arrow next" aria-label="Next page">▶</button></div><div class="dots"></div><div class="params"><label>speed <input type="range" data-param="speed" min="0.15" max="2" step="0.05" value="0.85"><output>0.85</output></label><label>tremble <input type="range" data-param="tremble" min="0" max="2.5" step="0.1" value="1"><output>1</output></label><label>furnace bright <input type="range" data-param="furnaceBrightness" min="0" max="1.5" step="0.05" value="0.45"><output>0.45</output></label><label>furnace dist <input type="range" data-param="furnaceDistance" min="0.05" max="1.2" step="0.05" value="0.45"><output>0.45</output></label><label>speedup × <input type="range" data-param="speedup" min="1" max="20" step="1" value="7"><output>7</output></label><label>lockout ms <input type="range" data-param="lockout" min="0" max="6000" step="200" value="1800"><output>1800</output></label></div></div>
 <script>
 /* Slapstick Marquee — cycling header / page switcher.
    Procedural physics choreography (Three Stooges), all randomised:
-   1. The exit-side end letter (rightmost going next) steps to the platform
-      edge and jumps down. Pacing is deliberately slow (~2x, ~14s);
+   1. The exit-side end letter (rightmost going next) steps to the end of
+      a platform barely longer than the word, peers down, and drops only
+      to the bottom of the line area. Pacing is deliberately slow;
       customise via data-speed / data-tremble / data-furnace-brightness /
       data-furnace-distance / data-speedup / data-lockout on the root
-      (demo sliders wire these), click mid-sequence to fast-forward.
+      (demo sliders wire these). Clicking again mid-sequence speeds it up
+      by data-speedup, but only after the initial data-lockout ms during
+      which the arrows are greyed out and clicks do nothing.
    2. Slow bumble forward: bouncing gait, alternating tilt.
-   3. Stops, mirrors around on the spot, leans back then forward yelling
-      three times (! pops, no brackets); the others jump in time and
-      tremble, and at each yell a random ~33% of them start walking,
-      from random places in the word.
+   3. Runs to the exit end of the line, mirrors around, leans back then
+      forward yelling three times (one small ! flicking on, shaking, and
+      flicking off; the letter shakes in time); the others jump in time
+      and tremble, and at each yell a random ~33% of them run along the
+      platform to its end — some peering down first — drop to the bottom
+      of the line area and run for the exit end.
    4. Followers walk slightly faster immediately, gaining speed as they
       near the leader, who turns back around after the third yell and
       continues slightly slower. Traffic-pileup collisions.
@@ -47,8 +53,9 @@
       heels dug in, arriving just before the hook comes out.
    6. The hook yanks back across the new title; letters react with
       variable jumps and trembles as it collides with them.
-   7. A furnace opens offscreen in the dark where the old letters went —
-      stage darkens, glow spills from beyond the edge, flickering:
+   7. A faint furnace glow shines in from offscreen where the old letters
+      went, from a vertical region only as tall as the character row,
+      reaching data-furnace-distance of the stage width:
       letters that did not tremble may jump from the light and tremble;
       letters that did tremble slump, then everyone stands up straight.
    Clicking an arrow mid-sequence fast-forwards it. Reduced motion: swap. */
@@ -56,7 +63,7 @@ const PAGES=['OVERVIEW','COMPONENTS','PLAYGROUND','SETTINGS'];
 let i=0,busy=false,ff=false;
 const PARAMS={speed:.85,tremble:1,glow:.45,furnaceDistance:.45,speedup:7,lockout:1800}; /* customisation parameters */
 let speedFactor=PARAMS.speed;
-const root=document.currentScript.previousElementSibling;
+const root=document.querySelector('.cyc');
 const stage=root.querySelector('.stage'),dots=root.nextElementSibling;
 const prevBtn=root.querySelector('.prev'),nextBtn=root.querySelector('.next');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -70,12 +77,12 @@ function readParams(){
   PARAMS.furnaceDistance=clamp(num(root.dataset.furnaceDistance,.45),.05,1.2);
   PARAMS.speedup=clamp(num(root.dataset.speedup,7),1,20);
   PARAMS.lockout=clamp(num(root.dataset.lockout,1800),0,10000);
-  if(!ff)speedFactor=PARAMS.speed; /* speed slider is live, even mid-sequence */
+  speedFactor=ff?PARAMS.speed*PARAMS.speedup:PARAMS.speed; /* sliders live, even mid-sequence */
 }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms/speedFactor));
 async function until(cond,timeout){const t0=performance.now();
   while(!cond()&&performance.now()-t0<timeout/speedFactor)await sleep(16);}
-let letters=[],oldGroup=[],collisionsOn=false,leaderHit=false,lastT=0,leaderRef=null,leaderBraced=false,leaderUMax=1e9,busySince=0;
+let letters=[],oldGroup=[],collisionsOn=false,leaderHit=false,lastT=0,leaderRef=null,leaderBraced=false,leaderUMax=1e9,busySince=0,dragStarted=false;
 const GROUND=15; /* px below underline: bottom of the line area, not next row */
 function stageW(){return stage.clientWidth;}
 function platformY(){return stage.clientHeight-62;}
@@ -100,9 +107,17 @@ function renderStatic(){
     +'<div class="hook"><svg viewBox="0 0 240 140" width="240" height="140" aria-hidden="true">'
     +'<path d="M238 34 H96 a38 38 0 1 0 38 38" fill="none" stroke="#111" stroke-width="9" stroke-linecap="round"/></svg></div>'
     +'<div class="glow glowtop"></div><div class="yell"></div>';
-  letters=makeLayer(PAGES[i],3);oldGroup=letters;
+  letters=makeLayer(PAGES[i],3);oldGroup=letters;fitPlank(letters);
   stage.dataset.state=PAGES[i];stage.setAttribute('aria-label',PAGES[i]);
   dots.textContent=PAGES.map((_,k)=>k===i?'●':'○').join(' ');
+}
+function fitPlank(group,animate){ /* platform barely longer than the word */
+  const W=stageW();if(!W||!group.length)return;
+  const half=Math.max(...group.map(L=>Math.abs(L.baseCx)+L.w/2))+11;
+  const plank=stage.querySelector('.plank');
+  if(!animate)plank.style.transition='none';
+  plank.style.left='50%';plank.style.right='auto';plank.style.width=(half*2)+'px';
+  if(!animate){void plank.offsetWidth;plank.style.transition='';}
 }
 function wx(L){return stageW()/2+L.baseCx+L.x;}
 function uPos(L,dir){return dir*(L.baseCx+L.x);} /* coordinate toward exit */
@@ -161,6 +176,7 @@ function collide(dir){
   for(let k=1;k<sorted.length;k++){
     const ahead=sorted[k-1],behind=sorted[k];
     if(ahead.air||behind.air)continue;
+    if(!ahead.floorY||!behind.floorY)continue; /* still on the platform */
     if(Math.abs(ahead.y-behind.y)>14)continue;
     const gap=uPos(ahead,dir)-uPos(behind,dir);
     const minGap=(ahead.w+behind.w)/2*.92;
@@ -207,7 +223,7 @@ async function go(dir){
   }
   i=(i+dir+PAGES.length)%PAGES.length;
   if(reduced){renderStatic();return;}
-  ff=false;readParams();busy=true;busySince=performance.now();speedFactor=PARAMS.speed;physDir=dir;leaderHit=false;leaderBraced=false;collisionsOn=false;
+  ff=false;dragStarted=false;readParams();busy=true;busySince=performance.now();speedFactor=PARAMS.speed;physDir=dir;leaderHit=false;leaderBraced=false;collisionsOn=false;
   prevBtn.setAttribute('aria-disabled','true');nextBtn.setAttribute('aria-disabled','true');
   setTimeout(()=>{if(busy){prevBtn.removeAttribute('aria-disabled');nextBtn.removeAttribute('aria-disabled');}},PARAMS.lockout);
   const W=stageW(),s=clamp(W/520,.75,1.3);
@@ -222,8 +238,9 @@ async function go(dir){
   for(const g of [glow,glowTop]){
     /* vertical region limited to the character row height, spilling
        furnaceDistance of the stage width in from offscreen */
+    const rowH=(old[0]&&old[0].el.offsetHeight)||38; /* character row height */
     g.style.width=(PARAMS.furnaceDistance*100)+'%';
-    g.style.top=(platformY()-6)+'px';g.style.height='46px';g.style.bottom='auto';
+    g.style.top=(platformY()-rowH)+'px';g.style.height=rowH+'px';g.style.bottom='auto';
     g.style[dir>0?'right':'left']='0';g.style[dir>0?'left':'right']='auto';g.style.opacity=0;
   }
   const fade=dir>0?'270deg':'90deg';
@@ -236,9 +253,8 @@ async function go(dir){
   /* platform edge, exit side — always a visible step past the word end,
      even at phone width where the word already reaches the plank edge */
   const wordHalf=Math.max(...old.map(L=>Math.abs(L.baseCx)+L.w/2));
-  const plank=stage.querySelector('.plank');
-  const plankHalf=wordHalf+14*s; /* platform barely longer than the word */
-  plank.style.left=(W/2-plankHalf)+'px';plank.style.right='auto';plank.style.width=(plankHalf*2)+'px';
+  const plankHalf=wordHalf+11; /* platform barely longer than the word */
+  fitPlank(old);
   const uEdge=clamp(plankHalf-6*s,0,uMax-30*s); /* right end of the line */
   const bumble=R(56,66)*s;              /* leader's slow walking speed */
   leader.el.style.zIndex=4;
@@ -256,10 +272,15 @@ async function go(dir){
   await until(()=>!leader.air,1100);
   await sleep(R(90,160));
 
-  /* 2 — slow bumble forward, bouncing gait, alternating tilt */
-  leader.walking=true;leader.desired=bumble;leader.accel=150*s;
-  const bumbleUntil=Math.min(uMax,uPos(leader,dir)+R(40,54)*s);
-  await until(()=>uPos(leader,dir)>=bumbleUntil,1500);
+  /* 2 — bumble to the exit end of the line, bouncing gait, alternating
+         tilt; quicker while far, easing as the end approaches */
+  leader.walking=true;leader.accel=170*s;
+  const bumbleUntil=uMax-R(0,10)*s;
+  await until(()=>{
+    const dist=bumbleUntil-uPos(leader,dir);
+    leader.desired=clamp(dist*.62,bumble,168*s);
+    return dist<=3;
+  },4200);
   leader.walking=false;leader.desired=0;
   await sleep(140);
 
@@ -302,17 +323,19 @@ async function go(dir){
   const startFollower=async L=>{
     L.el.style.zIndex=4;
     L.baseSpeed=bumble*R(1.5,1.85);L.cap=R(270,310)*s;
-    L.desired=L.baseSpeed;L.accel=300*s;L.walking=true; /* run to the right end of the line */
-    await until(()=>uPos(L,dir)>=uEdge-R(2,20)*s||L.collided,4200);
-    if(L.collided)return;
+    L.desired=L.baseSpeed;L.accel=300*s;L.walking=true;L.targetYOff=-7; /* run along the platform, stepping over the word */
+    await until(()=>uPos(L,dir)>=uEdge-R(2,20)*s||dragStarted,5200);
+    L.targetYOff=0;
+    if(dragStarted)return;
     L.walking=false;L.desired=0;
     if(Math.random()<.55){ /* peer down over the edge */
       L.targetRot=dir*R(13,19);L.targetYOff=5;L.tremble=Math.max(L.tremble,R(.8,1.8)*PARAMS.tremble);
       await sleep(R(280,460));L.targetRot=0;L.targetYOff=0;
     }
+    if(dragStarted)return;
     L.floorY=GROUND;L.vx=dir*R(46,76)*s;
     jump(L,R(215,275)*Math.max(s,.82)); /* small drop to bottom of line area */
-    L.desired=bumble*R(1.18,1.38);L.walking=true;
+    L.desired=R(205,265)*s;L.walking=true; /* run to the exit end of the line */
   };
   collisionsOn=true;leaderBraced=true; /* early waves may pile into him mid-yell */
   for(let y=0;y<3;y++){
@@ -322,7 +345,7 @@ async function go(dir){
     yell.textContent='!';
     yell.style.left=(wx(leader)-dir*34-4)+'px';
     yell.style.top=(platformY()+GROUND-40)+'px';
-    leader.tremble=Math.max(leader.tremble,R(2.2,3.4)*PARAMS.tremble); /* shakes in time with the ! */
+    leader.tremble=Math.max(leader.tremble,R(1.1,1.9)*PARAMS.tremble); /* slight shake in time with the ! */
     yell.animate([{opacity:0,transform:'translate(0,0)'},
       {opacity:1,transform:'translate(1px,-1px)',offset:.18},
       {opacity:1,transform:'translate(-1px,1px)',offset:.42},
@@ -356,12 +379,12 @@ async function go(dir){
       L.desired=Math.min(L.cap,L.baseSpeed+Math.max(0,320*s-dist)*1.35);
     }
     return leaderHit&&rest.every(L=>L.collided);
-  },3200);
+  },6800);
   await sleep(260); /* let the jumble settle, trembling */
   await Promise.race([pushIn,sleep(2600)]); /* incoming arrives before hook */
   for(const L of old){L.walking=false;L.desired=0;}
 
-  collisionsOn=false;
+  collisionsOn=false;dragStarted=true;
   /* 5 — hook wraps the jumble near the exit side, squishes, drags off */
   const centroidU=old.reduce((sum,L)=>sum+uPos(L,dir),0)/old.length;
   const centroidX=dir*centroidU;
@@ -456,7 +479,7 @@ async function go(dir){
     const p=clamp((performance.now()-glowT0)*speedFactor/glowDur,0,1);
     const env=p<.3?p/.3:p<.72?1:1-(p-.72)/.28;
     const flick=.68+Math.random()*.5; /* furnace flicker */
-    dark.style.opacity=String(clamp(env*.55*PARAMS.glow,0,.6));
+    dark.style.opacity=String(clamp(env*.3*PARAMS.glow,0,.35));
     glow.style.opacity=String(clamp(env*flick*PARAMS.glow,0,.62)); /* much fainter */
     glow.style.transform='scaleX('+(1+Math.random()*.05)+')';
     glowTop.style.opacity=String(clamp(env*flick*.35*PARAMS.glow,0,.22));
@@ -476,6 +499,7 @@ async function go(dir){
   glow.style.opacity=0;glowTop.style.opacity=0;dark.style.opacity=0;stage.classList.remove('furnace');
   await until(()=>incoming.every(L=>!L.air),900);
   await sleep(260); /* slump / tremble holds a beat */
+  fitPlank(incoming,true);
   const settleFrom=incoming.map(L=>L.x),settleT0=performance.now();
   incoming.forEach(L=>{
     L.targetRot=0;L.targetSx=1;L.targetSy=1;L.targetYOff=0;
@@ -501,6 +525,9 @@ document.querySelectorAll('[data-param]').forEach(inp=>{
     const out=inp.parentElement.querySelector('output');if(out)out.textContent=inp.value;});
 });
 requestAnimationFrame(t=>{lastT=t;physics(t);});
+let resizeT=0;
+addEventListener('resize',()=>{clearTimeout(resizeT);
+  resizeT=setTimeout(()=>{if(!busy)renderStatic();},180);});
 prevBtn.onclick=()=>go(-1);
 nextBtn.onclick=()=>go(1);
 </script>
