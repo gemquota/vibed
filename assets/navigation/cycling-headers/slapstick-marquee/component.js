@@ -2,7 +2,8 @@
    Procedural physics choreography (Three Stooges), all randomised:
    1. The exit-side end letter (rightmost going next) steps to the platform
       edge and jumps down. Pacing is deliberately slow (~2x, ~14s);
-      customise via data-speed / data-tremble / data-glow on the root
+      customise via data-speed / data-tremble / data-furnace-brightness /
+      data-furnace-distance / data-speedup / data-lockout on the root
       (demo sliders wire these), click mid-sequence to fast-forward.
    2. Slow bumble forward: bouncing gait, alternating tilt.
    3. Stops, mirrors around on the spot, leans back then forward yelling
@@ -25,7 +26,7 @@
    Clicking an arrow mid-sequence fast-forwards it. Reduced motion: swap. */
 const PAGES=['OVERVIEW','COMPONENTS','PLAYGROUND','SETTINGS'];
 let i=0,busy=false,ff=false;
-const PARAMS={speed:.75,tremble:1,glow:1}; /* customisation parameters */
+const PARAMS={speed:.85,tremble:1,glow:.45,furnaceDistance:.45,speedup:7,lockout:1800}; /* customisation parameters */
 let speedFactor=PARAMS.speed;
 const root=document.currentScript.previousElementSibling;
 const stage=root.querySelector('.stage'),dots=root.nextElementSibling;
@@ -35,16 +36,19 @@ const R=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function readParams(){
   const num=(v,f)=>{const n=parseFloat(v);return isNaN(n)?f:n;};
-  PARAMS.speed=clamp(num(root.dataset.speed,.75),.15,2.5);
+  PARAMS.speed=clamp(num(root.dataset.speed,.85),.15,2.5);
   PARAMS.tremble=clamp(num(root.dataset.tremble,1),0,2.5);
-  PARAMS.glow=clamp(num(root.dataset.glow,1),0,2);
+  PARAMS.glow=clamp(num(root.dataset.furnaceBrightness,num(root.dataset.glow,.45)),0,1.5);
+  PARAMS.furnaceDistance=clamp(num(root.dataset.furnaceDistance,.45),.05,1.2);
+  PARAMS.speedup=clamp(num(root.dataset.speedup,7),1,20);
+  PARAMS.lockout=clamp(num(root.dataset.lockout,1800),0,10000);
   if(!ff)speedFactor=PARAMS.speed; /* speed slider is live, even mid-sequence */
 }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms/speedFactor));
 async function until(cond,timeout){const t0=performance.now();
   while(!cond()&&performance.now()-t0<timeout/speedFactor)await sleep(16);}
-let letters=[],oldGroup=[],collisionsOn=false,leaderHit=false,lastT=0,leaderRef=null,leaderBraced=false,leaderUMax=1e9;
-const GROUND=36; /* px below platform surface */
+let letters=[],oldGroup=[],collisionsOn=false,leaderHit=false,lastT=0,leaderRef=null,leaderBraced=false,leaderUMax=1e9,busySince=0;
+const GROUND=15; /* px below underline: bottom of the line area, not next row */
 function stageW(){return stage.clientWidth;}
 function platformY(){return stage.clientHeight-62;}
 function makeLayer(word,z){
@@ -169,11 +173,15 @@ function physics(t){
   requestAnimationFrame(physics);
 }
 async function go(dir){
-  if(busy){ff=true;speedFactor=PARAMS.speed*7;return;}
+  if(busy){
+    if(performance.now()-busySince<PARAMS.lockout)return; /* greyed-out lockout: cannot speed up yet */
+    ff=true;speedFactor=PARAMS.speed*PARAMS.speedup;return;
+  }
   i=(i+dir+PAGES.length)%PAGES.length;
   if(reduced){renderStatic();return;}
-  ff=false;readParams();busy=true;speedFactor=PARAMS.speed;physDir=dir;leaderHit=false;leaderBraced=false;collisionsOn=false;
+  ff=false;readParams();busy=true;busySince=performance.now();speedFactor=PARAMS.speed;physDir=dir;leaderHit=false;leaderBraced=false;collisionsOn=false;
   prevBtn.setAttribute('aria-disabled','true');nextBtn.setAttribute('aria-disabled','true');
+  setTimeout(()=>{if(busy){prevBtn.removeAttribute('aria-disabled');nextBtn.removeAttribute('aria-disabled');}},PARAMS.lockout);
   const W=stageW(),s=clamp(W/520,.75,1.3);
   const old=letters;oldGroup=old;
   /* re-measure bases at rest so resize cannot stale the choreography */
@@ -184,18 +192,26 @@ async function go(dir){
   const glow=stage.querySelector('.glow'),glowTop=stage.querySelector('.glowtop');
   const hook=stage.querySelector('.hook'),yell=stage.querySelector('.yell');
   for(const g of [glow,glowTop]){
-    g.style[dir>0?'right':'left']='-14%';g.style[dir>0?'left':'right']='auto';g.style.opacity=0;
+    /* vertical region limited to the character row height, spilling
+       furnaceDistance of the stage width in from offscreen */
+    g.style.width=(PARAMS.furnaceDistance*100)+'%';
+    g.style.top=(platformY()-6)+'px';g.style.height='46px';g.style.bottom='auto';
+    g.style[dir>0?'right':'left']='0';g.style[dir>0?'left':'right']='auto';g.style.opacity=0;
   }
-  const glowCx=dir>0?'88%':'12%'; /* furnace mouth just offscreen, exit side */
-  glow.style.background='radial-gradient(ellipse at '+glowCx+' 58%,#fff6c8 0%,#ffc04d 26%,#ff6a00 52%,#8a2400 72%,transparent 86%)';
-  glowTop.style.background='radial-gradient(ellipse at '+glowCx+' 58%,#ffd27a 0%,#ff7a00 55%,transparent 78%)';
+  const fade=dir>0?'270deg':'90deg';
+  glow.style.background='linear-gradient('+fade+',rgba(255,214,140,.9) 0%,rgba(255,140,40,.55) 34%,rgba(255,90,0,.22) 62%,transparent 100%)';
+  glowTop.style.background='linear-gradient('+fade+',rgba(255,190,110,.8) 0%,rgba(255,120,20,.3) 55%,transparent 100%)';
   stage.style.setProperty('--rim',(dir*3)+'px');
   const leader=old[dir>0?old.length-1:0],rest=old.filter(L=>L!==leader);leaderRef=leader;
   const uMax=W/2-24*s;                  /* furthest the leader may bumble */
   leaderUMax=uMax;
   /* platform edge, exit side — always a visible step past the word end,
      even at phone width where the word already reaches the plank edge */
-  const uEdge=clamp(Math.max(W/2-92*s,uPos(leader,dir)+26*s),0,uMax-34*s);
+  const wordHalf=Math.max(...old.map(L=>Math.abs(L.baseCx)+L.w/2));
+  const plank=stage.querySelector('.plank');
+  const plankHalf=wordHalf+14*s; /* platform barely longer than the word */
+  plank.style.left=(W/2-plankHalf)+'px';plank.style.right='auto';plank.style.width=(plankHalf*2)+'px';
+  const uEdge=clamp(plankHalf-6*s,0,uMax-30*s); /* right end of the line */
   const bumble=R(56,66)*s;              /* leader's slow walking speed */
   leader.el.style.zIndex=4;
 
@@ -204,7 +220,10 @@ async function go(dir){
   await until(()=>uPos(leader,dir)>=uEdge-4,4200);
   leader.walking=false;leader.desired=0;
   await until(()=>!leader.air,700);
-  leader.targetSy=.78;await sleep(150);leader.targetSy=1;
+  /* peer down over the edge before jumping */
+  leader.targetRot=dir*R(13,18);leader.targetYOff=5;leader.tremble=Math.max(leader.tremble,R(.8,1.6));
+  await sleep(R(300,430));leader.targetRot=0;leader.targetYOff=0;
+  leader.targetSy=.78;await sleep(130);leader.targetSy=1;
   leader.floorY=GROUND;leader.vx=dir*R(42,58)*s;jump(leader,R(255,320)*Math.max(s,.82));
   await until(()=>!leader.air,1100);
   await sleep(R(90,160));
@@ -252,24 +271,37 @@ async function go(dir){
   const shuffled=[...rest].sort(()=>Math.random()-.5);
   const waves=[[],[],[]];
   shuffled.forEach((L,k)=>waves[Math.min(2,Math.floor(k*3/Math.max(1,shuffled.length)))].push(L));
-  const startFollower=L=>{
-    L.el.style.zIndex=4;L.floorY=GROUND;L.vx=dir*R(40,70)*s;
-    jump(L,R(240,315)*Math.max(s,.82));
-    L.baseSpeed=bumble*R(1.18,1.38);L.cap=R(270,310)*s;
-    L.desired=L.baseSpeed;L.accel=230*s;L.walking=true;
+  const startFollower=async L=>{
+    L.el.style.zIndex=4;
+    L.baseSpeed=bumble*R(1.5,1.85);L.cap=R(270,310)*s;
+    L.desired=L.baseSpeed;L.accel=300*s;L.walking=true; /* run to the right end of the line */
+    await until(()=>uPos(L,dir)>=uEdge-R(2,20)*s||L.collided,4200);
+    if(L.collided)return;
+    L.walking=false;L.desired=0;
+    if(Math.random()<.55){ /* peer down over the edge */
+      L.targetRot=dir*R(13,19);L.targetYOff=5;L.tremble=Math.max(L.tremble,R(.8,1.8)*PARAMS.tremble);
+      await sleep(R(280,460));L.targetRot=0;L.targetYOff=0;
+    }
+    L.floorY=GROUND;L.vx=dir*R(46,76)*s;
+    jump(L,R(215,275)*Math.max(s,.82)); /* small drop to bottom of line area */
+    L.desired=bumble*R(1.18,1.38);L.walking=true;
   };
   collisionsOn=true;leaderBraced=true; /* early waves may pile into him mid-yell */
   for(let y=0;y<3;y++){
     leader.targetRot=dir*R(10,15);leader.targetSy=1.07;   /* lean back */
     await sleep(R(220,300));
     leader.targetRot=-dir*R(14,19);leader.targetSx=1.12;  /* lean in, yell */
-    yell.textContent='!'.repeat(y+1);
-    yell.style.left=(wx(leader)-dir*46-10)+'px';
-    yell.style.top=(platformY()+GROUND-58)+'px';
-    yell.animate([{opacity:0,transform:'scale(.5) rotate('+(-dir*14)+'deg)'},
-      {opacity:1,transform:'scale(1.35) rotate('+(-dir*6)+'deg)',offset:.35},
-      {opacity:0,transform:'scale(1.7) translateY(-14px)'}],
-      {duration:560/speedFactor,easing:'ease-out'});
+    yell.textContent='!';
+    yell.style.left=(wx(leader)-dir*34-4)+'px';
+    yell.style.top=(platformY()+GROUND-40)+'px';
+    leader.tremble=Math.max(leader.tremble,R(2.2,3.4)*PARAMS.tremble); /* shakes in time with the ! */
+    yell.animate([{opacity:0,transform:'translate(0,0)'},
+      {opacity:1,transform:'translate(1px,-1px)',offset:.18},
+      {opacity:1,transform:'translate(-1px,1px)',offset:.42},
+      {opacity:0,transform:'translate(0,0)',offset:.55},
+      {opacity:1,transform:'translate(1px,0)',offset:.68},
+      {opacity:0,transform:'translate(0,0)'}],
+      {duration:520/speedFactor,easing:'steps(1,end)'}); /* flicks on, shakes, flicks off */
     rest.forEach((L,k)=>setTimeout(()=>{
       if(!L.walking&&!L.collided){jump(L,R(235,385)*Math.max(s,.82));}
       L.tremble=Math.max(L.tremble,R(2.4,5)*PARAMS.tremble);
@@ -396,10 +428,10 @@ async function go(dir){
     const p=clamp((performance.now()-glowT0)*speedFactor/glowDur,0,1);
     const env=p<.3?p/.3:p<.72?1:1-(p-.72)/.28;
     const flick=.68+Math.random()*.5; /* furnace flicker */
-    dark.style.opacity=String(clamp(env*.92*PARAMS.glow,0,.95));
-    glow.style.opacity=String(clamp(env*flick*PARAMS.glow,0,.98));
-    glow.style.transform='scaleX('+(1.15+Math.random()*.14)+')';
-    glowTop.style.opacity=String(clamp(env*flick*.3*PARAMS.glow,0,.35));
+    dark.style.opacity=String(clamp(env*.55*PARAMS.glow,0,.6));
+    glow.style.opacity=String(clamp(env*flick*PARAMS.glow,0,.62)); /* much fainter */
+    glow.style.transform='scaleX('+(1+Math.random()*.05)+')';
+    glowTop.style.opacity=String(clamp(env*flick*.35*PARAMS.glow,0,.22));
     if(!glowReacted&&p>=.36){
       glowReacted=true;
       incoming.forEach((L,k)=>{

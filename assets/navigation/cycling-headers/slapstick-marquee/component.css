@@ -1,22 +1,22 @@
-.cyc{display:flex;align-items:stretch;gap:.5rem;width:min(640px,94vw)}
-.cyc .arrow{flex:0 0 3rem;border:2px solid #111;background:#111;color:#fff;border-radius:14px;font-size:1.4rem;cursor:pointer}
+.cyc{display:flex;align-items:stretch;gap:.4rem;width:min(980px,98vw)}
+.cyc .arrow{flex:0 0 2.4rem;border:2px solid #111;background:#111;color:#fff;border-radius:14px;font-size:1.4rem;cursor:pointer}
 .cyc .arrow:active{transform:scale(.94)}
 .cyc .arrow[aria-disabled="true"]{opacity:.45}
 .cyc .stage{position:relative;flex:1;overflow:hidden;border:2px solid #111;background:linear-gradient(#fff 64%,#ececec 64%);color:#111;border-radius:14px;height:172px;font:700 clamp(19px,5.2vw,34px)/1.1 ui-monospace,monospace;letter-spacing:.14em;white-space:nowrap}
-.cyc .plank{position:absolute;left:18%;right:18%;top:calc(100% - 62px);height:5px;background:#111;border-radius:3px;opacity:.85;z-index:1}
+.cyc .plank{position:absolute;left:38%;right:38%;top:calc(100% - 62px);height:5px;background:#111;border-radius:3px;opacity:.85;z-index:1}
 .cyc .ground{position:absolute;left:0;right:0;top:calc(100% - 26px);height:3px;background:#111;border-radius:2px;opacity:.35;z-index:1}
 .cyc .layer{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:62px}
 .cyc .ch{display:inline-block;will-change:transform;transform-origin:50% 92%;position:relative}
 .cyc .hook{position:absolute;width:240px;height:140px;opacity:0;pointer-events:none;z-index:5;transform-origin:96px 72px;filter:drop-shadow(0 3px 3px #0003)}
 .cyc .dark{position:absolute;inset:0;opacity:0;pointer-events:none;z-index:2}
-.cyc .glow{position:absolute;top:-10%;bottom:-10%;width:72%;opacity:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 88% 58%,#fff6c8 0%,#ffc04d 26%,#ff6a00 52%,#8a2400 72%,transparent 86%)}
-.params{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;width:min(640px,94vw);margin-top:.55rem;font-size:.74rem;color:#555}
+.cyc .glow{position:absolute;width:45%;height:46px;border-radius:4px;opacity:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 88% 58%,#fff6c8 0%,#ffc04d 26%,#ff6a00 52%,#8a2400 72%,transparent 86%)}
+.params{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;width:min(980px,98vw);margin-top:.55rem;font-size:.74rem;color:#555}
 .params label{display:flex;align-items:center;gap:.35rem;min-width:0}
 .params input{flex:1;min-width:0;width:auto}
 .params output{min-width:2.2em;text-align:right;font-variant-numeric:tabular-nums}
-.cyc .stage.furnace .ch{text-shadow:var(--rim,3px) 0 7px #ff7a00,0 0 16px #ff5a0066}
+.cyc .stage.furnace .ch{text-shadow:var(--rim,2px) 0 4px rgba(255,122,0,.45)}
 .cyc .glowtop{z-index:6;background:radial-gradient(ellipse at center,#ffd27a 0%,#ff7a00 55%,transparent 78%)}
-.cyc .yell{position:absolute;z-index:6;font-size:30px;color:#c81e1e;text-shadow:0 2px 0 #fff;font-weight:900;letter-spacing:0;opacity:0;pointer-events:none}
+.cyc .yell{position:absolute;z-index:6;font-size:15px;color:#c81e1e;text-shadow:0 2px 0 #fff;font-weight:900;letter-spacing:0;opacity:0;pointer-events:none}
 .cyc .dust{position:absolute;width:7px;height:7px;border-radius:50%;background:#b9b9b9;z-index:4;pointer-events:none}
 .dots{text-align:center;letter-spacing:.5em;margin-top:.45rem;font-size:.8rem;color:#888}
 @media (prefers-reduced-motion:reduce){.cyc .ch{transition:none}}
