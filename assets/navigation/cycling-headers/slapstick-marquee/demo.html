@@ -134,7 +134,7 @@
    20 false start + extra peer-downs · 40 double-take + domino ripple ·
    60 pileup pop-out + backwards incoming letter · 80 struggle beat +
    heel-dig shuffle · 100 furnace dip-and-flare + escape attempt.
-   221 parameters (content, stage, choreography, timing, physics,
+   166 parameters (content, stage, choreography, timing, physics,
    hook, furnace, visibility, slapstick mechanics, advanced) are data-* attributes
    on the root; the demo builds grouped
    collapsible controls with tap-tooltips from the same definitions.
@@ -148,7 +148,7 @@
    clock/solver/timing/speed/font stay playable; default 260,
    reasonable but slightly excessive), an action checklist (every
    distinct thing the letters/hook/pusher can do), whimsy + nine
-   other super parameters that between them control all 221
+   other super parameters that between them control all 166
    sub-parameters by their relationships plus the checklist toggles
    (whimsy enables actions as it crosses thresholds), and an
    everything override (every parameter at its lowest-to-highest
@@ -175,15 +175,16 @@ const DEFS=[
     Step invariant: min, max AND default all lie on the step lattice
     (min + k*step), so every endpoint and every default is exactly
     reachable/restorable from its slider.
-    Trimmed 2026-12-30: the 74 most useless parameters (25% of 295 —
-    micro jitter/threshold/geometry gains and solver internals) were
-    removed as controls and hardcoded at their old defaults in the
-    choreography, leaving 221. Same pass: tremble substantially
-    nerfed (amplitude/cap/rotation down, decay up, jitter smoothed),
-    the opening sped up so the first letter steps off and goes
-    promptly (short title hold, quick peer/false-start/crouch, faster
-    approach and bumble, shorter yell gap), and every preset nerfed
-    (ultra curve and super profiles compressed toward neutral). */
+    Trimmed twice, 25% each time: 295 -> 221 -> 166. Removed as
+    controls and hardcoded at their old defaults in the
+    choreography: micro jitter/threshold/geometry gains, solver
+    internals (iterations, substep rate, timeout gain, hook stroke
+    radius), hook geometry offsets (over/grip height, reach, target
+    bias, entry/clear distances), spring/damping micro-gains
+    (rotation/mirror/slump, capture damping/accel cap), gait
+    hop/tilt/rate (bounce + frequency remain), peer tilt/hold, jam
+    detection, furnace envelope caps, tremble cap/rotation. What is
+    left is what changes the show when you move it. */
  ['Content','titles','page titles',null,null,null,'OVERVIEW, COMPONENTS, PLAYGROUND, SETTINGS','','Comma-separated page titles the header cycles through. Edit and tap away to apply.'],
  ['Content','fontSize','font size',0,40,1,0,'px','Letter size: 0 = auto (scales with stage width), otherwise 14-40px. Auto-shrinks so the longest title always fits the stage.'],
  ['Content','letterSpacing','letter spacing',0,.3,.01,.14,'em','Space between letters, in em.'],
@@ -212,33 +213,17 @@ const DEFS=[
  ['Choreography','yellLeanGain','yell lean',0,2,0.05,1,'x','How far the leader leans back and in while yelling.'],
  ['Choreography','yellStretchGain','yell stretch',0,2.5,0.05,1,'x','Squash-and-stretch of the leader while yelling.'],
  ['Choreography','yellJumpGain','yell jump',0,2.5,0.05,1,'x','How high the others jump at each yell.'],
- ['Choreography','yellOffset','! offset',0,40,1,12,'px','Horizontal offset of the ! from the leader head.'],
- ['Choreography','peerTiltGain','peer tilt',0,2,0.05,1,'x','How far letters lean when peering down before stepping off.'],
- ['Choreography','peerHoldGain','peer hold',0,3,0.05,1,'x','How long letters peer down before stepping off.'],
  ['Choreography','approachSpeedFactor','approach speed',0,1,0.02,0.5,'x stage','Leader speed walking to the platform edge, as a fraction of stage width.'],
- ['Choreography','approachAccel','approach accel',60,1400,10,720,'px/s2','Leader acceleration walking to the platform edge.'],
- ['Choreography','stepOffGain','step-off push',0,2.5,0.05,1,'x','Horizontal push as letters step off the platform.'],
- ['Choreography','bumbleApproach','bumble approach',0.1,1.8,0.02,0.82,'','How eagerly the leader homes in on its stop point. Low = long slow creep.'],
  ['Choreography','bumbleTopSpeed','bumble top speed',50,420,2,210,'px/s','Leader top speed while bumbling to the stop point.'],
  ['Choreography','bumbleAccel','bumble accel',30,800,10,270,'px/s2','Leader acceleration while bumbling.'],
  ['Choreography','resumeSpeedGain','resume speed',0.2,2.2,0.05,1,'x','Leader speed resuming after the yells, relative to bumble speed.'],
- ['Choreography','resumeAccel','resume accel',20,700,10,120,'px/s2','Leader acceleration resuming after the yells.'],
  ['Choreography','followerSpeedGain','follower base speed',0.3,2.6,0.05,1,'x','Follower base running speed relative to the leader bumble.'],
  ['Choreography','followerCapSpeed','follower cap',110,560,5,290,'px/s','Follower top speed charging into the pileup.'],
  ['Choreography','followerRunSpeed','follower run speed',80,480,5,235,'px/s','Follower speed running along the ground to the pileup.'],
- ['Choreography','followerAccel','follower accel',60,1000,10,300,'px/s2','Follower acceleration setting off.'],
- ['Choreography','followerFloorGain','follower floors',0,2.5,0.05,1,'x','Minimum follower speeds on narrow stages.'],
  ['Choreography','pileupGain','pileup gain',0.1,3.6,0.05,1.35,'x','How hard followers accelerate as they close on the pileup.'],
- ['Choreography','pileupRange','pileup range',60,760,10,320,'px','Distance from the leader where followers start accelerating in.'],
- ['Choreography','jamDistanceGain','jam distance',0.4,4.5,0.05,1.7,'x','How close a follower must be to count as jammed into the pile.'],
- ['Choreography','jamSpeed','jam speed',0,320,5,80,'px/s','Below this speed a close follower counts as jammed solid.'],
- ['Choreography','crouchSquash','crouch squash',0.35,1,0.01,0.78,'x','Leader squash crouching before stepping off.'],
  ['Choreography','incomingDuration','push-in duration',900,9500,100,4200,'ms','Base time the T pusher takes to shove the next title in (before T pusher speed).'],
  ['Choreography','incomingLean','incoming lean',0,22,0.5,8.5,'deg','Heels-dug lean of incoming letters while pushed.'],
  ['Choreography','incomingBunch','incoming bunching',0,1,0.01,0.55,'','How bunched together incoming letters start offstage.'],
- ['Choreography','incomingLead','push lead',0.9,1.35,0.01,1.07,'x','How far ahead of the push curve the first letters travel.'],
- ['Choreography','incomingSquashY','incoming squash Y',0.65,1,0.01,0.97,'x','Vertical squash of incoming letters while pushed.'],
- ['Choreography','incomingTrembleChance','incoming tremble chance',0,0.15,0.01,0.02,'/frame','Chance per 16ms frame an incoming letter trembles while pushed (scaled by frame interval, so the rate is frame-rate independent). 0 = never.'],
  ['Choreography','staggeredEntrance','staggered entrance',0,1,0.02,0,'','Extra per-letter stagger as the next title is pushed in: letters arrive one by one. 0 = as before.'],
  ['Choreography','pusherImpact','pusher impact',0,1,0.02,0,'','Thump when the pushed-in title arrives: squash, dust and a hop. 0 = off.'],
  ['Choreography','pusherRecoil','pusher recoil',0,1,0.02,0,'','Title bounces back against the T pusher on arrival, then settles. 0 = off.'],
@@ -261,15 +246,12 @@ const DEFS=[
  ['Choreography','mockReturnChance','mock-return chance',0,1,0.02,0.5,'','Chance a cleared letter returns from off the entry side to mock the hook before leaving again.'],
  ['Choreography','mockDuration','mock duration',300,3200,50,1150,'ms','How long the mocking letter stays to gloat before leaving again.'],
  ['Timing','titleHoldTime','title hold',0,3200,50,0,'ms','Pause after clicking before the leader sets off. 0 = straight into it.'],
- ['Timing','mirrorDelay','mirror delay',0,1300,10,90,'ms','Beat while the leader mirrors around before yelling.'],
  ['Timing','crouchTime','crouch time',0,900,10,70,'ms','Leader crouch before stepping off.'],
  ['Timing','yellFlashTime','! flash time',80,2200,20,640,'ms','How long each ! flash lasts.'],
  ['Timing','pileSettleTime','pile settle',0,3200,20,280,'ms','How long the pileup jumbles and settles before the hook comes.'],
- ['Timing','hookWaitCap','hook wait cap',0,8500,100,2600,'ms','Longest the hook waits for the incoming title before coming anyway.'],
  ['Timing','hookLowerTime','hook lower time',40,1400,10,220,'ms','Hook lowering behind the pileup.'],
  ['Timing','hookGripTime','hook grip time',40,1400,10,200,'ms','Hook squishing the pile into its scoop.'],
  ['Timing','stragglerHold','straggler hold',0,2600,20,520,'ms','Cowering pause before the hook returns for stragglers.'],
- ['Timing','postClearHold','post-clear hold',0,1100,10,130,'ms','Beat after the old title clears and the new one arrives.'],
  ['Timing','yankBackTime','yank-back time',250,3800,10,720,'ms','Hook yank-back sweep across the new title.'],
  ['Timing','settleTime','settle time',40,1700,10,360,'ms','New title settling back to the word.'],
  ['Timing','slumpHold','slump hold',0,1400,10,260,'ms','Slump and tremble hold after the furnace glow.'],
@@ -283,11 +265,10 @@ const DEFS=[
  ['Physics','squashDamping','squash damping',2,42,1,17,'','Damping on the squash spring. Low = jelly wobble.'],
  ['Physics','gaitBounce','gait bounce',0,2.5,.05,1,'x','Height of the walking bounce.'],
  ['Physics','gaitFreq','gait frequency',.35,2.2,.05,1,'x','Walking bounce/tilt frequency.'],
- ['Physics','tremble','tremble',0,1.2,.05,.45,'x','Tremble amplitude after jumps, hits and yells. Kept small and brief.'],
+ ['Physics','tremble','tremble',0,1.2,.05,.35,'x','Tremble amplitude after jumps, hits and yells. Kept small and brief; whimsy barely raises it.'],
  ['Physics','trembleDecay','tremble decay',.6,9,.1,5.5,'/s','How fast trembling dies away.'],
  ['Physics','airDrag','air drag',0,1.5,.05,.15,'/s','Horizontal drag while airborne.'],
  ['Physics','groundBounce','ground bounce',0,.5,.01,.24,'','Bounce factor when a falling letter hits the floor hard.'],
- ['Physics','pileupThreshold','pileup threshold',8,90,1,35,'px/s','Impact speed that counts as a pileup hit (stops the leader). A jammed-solid pile also counts, so high values cannot stall the sequence.'],
  ['Physics','maxRotation','max rotation',8,55,1,42,'deg','Hard ceiling on letter tilt so glyphs stay readable in the pile.'],
  ['Physics','maxVelocity','max velocity',160,520,10,400,'px/s','Hard speed ceiling for free letters (hook-gripped letters may travel at hook speed). Stops launches and tunnelling.'],
  ['Physics','impactAnticipation','impact anticipation',0,1,0.02,0,'','Followers flinch and squash just before hitting the pile. 0 = off.'],
@@ -298,21 +279,8 @@ const DEFS=[
  ['Physics','letterAftershock','letter aftershock',0,1,0.02,0,'','Chance of a delayed secondary flinch after a hard impact. 0 = off.'],
  ['Physics','impactChainGain','impact chain',0,1,0.02,0,'','Impacts propagate tremble to neighbouring letters. 0 = off.'],
  ['Physics','groundFriction','ground friction',0,22,0.5,7,'/s','How fast grounded letters skid to a stop.'],
- ['Physics','rotSpring','rotation spring',15,650,5,150,'','Spring pulling letter tilt back to target.'],
- ['Physics','rotDamping','rotation damping',1,65,1,15,'','Damping on the rotation spring.'],
- ['Physics','mirrorRate','mirror rate',1,32,0.5,9,'/s','How fast letters flip mirrored.'],
- ['Physics','slumpRate','slump rate',1,32,0.5,7,'/s','How fast slump and peer offsets ease in.'],
- ['Physics','trembleCap','tremble cap',0,4,0.2,2.2,'px','Maximum visible tremble displacement.'],
- ['Physics','trembleRotGain','tremble rotation',0,2,0.1,0.5,'x','Rotational part of trembling.'],
- ['Physics','gaitHop','gait hop height',0,13,0.25,4.25,'px','Per-letter walking hop height.'],
- ['Physics','gaitTilt','gait tilt',0,21,0.25,6.75,'deg','Per-letter walking tilt.'],
- ['Physics','gaitRateBase','gait rate',0.4,5.2,0.05,2.25,'Hz','Per-letter walking bounce frequency.'],
  ['Physics','hopOverGain','hop-over height',0,2.2,0.05,1,'x','Follower hop height over letters standing in the way.'],
- ['Physics','hopOverBoost','hop-over boost',1,3.2,0.05,1.6,'x','Speed boost while hopping over a letter.'],
- ['Physics','hopOverRange','hop-over range',0,90,2,24,'px','How early followers hop over a letter in the way.'],
- ['Physics','landingBounceThreshold','landing bounce threshold',60,560,5,235,'px/s','Fall speed where a landing bounces instead of thudding.'],
  ['Physics','landingSquashGain','landing squash',0,2.6,0.05,1,'x','Squash impulse on landing.'],
- ['Physics','frictionGainH','horizontal friction gain',0,1.6,0.02,0.72,'x','Horizontal collision friction relative to the friction param.'],
  ['Physics','hardHitThreshold','hard hit threshold',30,440,5,145,'px/s','Impact speed counted as a hard hit that can bounce a letter up.'],
  ['Physics','hardHitChance','hard hit bounce chance',0,1,0.02,0.3,'','Chance a hard hit bounces one letter up.'],
  ['Physics','hardHitJumpGain','hard hit jump',0,2.6,0.05,1,'x','Jump height from a hard hit.'],
@@ -334,28 +302,14 @@ const DEFS=[
  ['Hook','hookMissChance','hook miss chance',0,1,0.02,0,'','Chance the first yank misses the pile entirely and has to come back. 0 = never.'],
  ['Hook','releaseKick','release kick',0,1,0.02,0,'','Kick given to letters left on stage as the hook releases. 0 = off.'],
  ['Hook','letterCling','letter cling',0,1,0.02,0,'','Slipped letters cling toward the gripped group during the pull. 0 = off.'],
- ['Hook','hookTargetBias','hook target bias',-1,1,0.05,0,'','Where the hook aims: negative = further past the pile, positive = toward its centre. 0 = just past the leftmost.'],
  ['Hook','hookTension','hook tension',0,1,0.02,0,'','Capture spring tension: letters stretch toward the scoop. 0 = as before.'],
  ['Hook','hookCatchAttemptChance','hook catch attempt',0,1,0.01,0.65,'','Chance the hook lunges to catch a letter that jump-dodged its pull.'],
  ['Hook','hookCatchSuccessChance','hook catch success',0,1,0.01,0.55,'','Chance a hook catch lunge re-grips the dodging letter.'],
- ['Hook','hookOverHeight','hook over height',15,175,1,74,'px','Hook entry height above the platform.'],
- ['Hook','hookGripHeight','hook grip height',-25,70,1,16,'px','Hook curve height while gripping, above the ground line.'],
- ['Hook','hookReach','hook reach',0,90,2,16,'px','How far past the leftmost letter the hook goes.'],
- ['Hook','hookPushGain','hook push',0,3.2,0.05,1,'x','How hard the hook stroke shoves letters it touches.'],
- ['Hook','slipDecay','slip decay',0,1,0.01,0.35,'x','Slip chance multiplier on the second yank.'],
- ['Hook','scoopSpacing','scoop spacing',0.25,1.5,0.01,0.82,'x','Spacing of gripped letters in the scoop, in letter widths.'],
  ['Hook','gripSquish','grip squish',0.35,1,0.01,0.85,'x','Letter squash when gripped in the scoop.'],
  ['Hook','pullRampTime','pull ramp time',0,1700,20,380,'ms','Time for the pull to reach full speed.'],
  ['Hook','slippedCapSpeed','slipped cap speed',0,450,10,150,'px/s','Max exit-ward speed of slipped letters during the pull.'],
- ['Hook','captureDamping','capture damping',0,45,1,14,'','Velocity damping of the capture spring.'],
- ['Hook','captureAccelCap','capture accel cap',300,9000,100,4200,'px/s2','Maximum capture spring acceleration.'],
- ['Hook','hookImpulseGain','hook impulse gain',0.4,2.2,0.02,1.18,'x','Velocity imparted by hook stroke contact, before the cap.'],
- ['Hook','hookFrictionGain','hook friction gain',0,1.6,0.02,0.8,'x','Hook stroke friction relative to the friction param.'],
  ['Hook','yankBackHeight','yank-back height',0,110,2,30,'px','Hook height above the platform on the yank-back.'],
  ['Hook','yankBackJumpGain','yank-back jump',0,2.6,0.05,1,'x','Jump height when the yank-back grazes a letter.'],
- ['Hook','clearMargin','clear margin',0,110,2,26,'px','How far offstage a letter must be to count as cleared.'],
- ['Hook','hookEntryDistance','hook entry distance',0,450,10,130,'px','How far offstage the hook starts its entry.'],
- ['Hook','pullClearDistance','pull clear distance',0,350,10,120,'px','How far past the edge the hook pulls before finishing.'],
  ['Hook','dragTrembleChance','drag tremble chance',0,0.15,0.01,0.03,'/frame','Chance per 16ms frame a dragged letter trembles (scaled by frame interval, so the rate is frame-rate independent). 0 = never.'],
  ['Hook','scoopSpeedGain','scoop speed gain',1,2.2,0.01,1.15,'x','Speed ceiling for gripped letters relative to hook pull speed.'],
  ['Hook','stragglerJumpGain','straggler jump',0,2.6,0.05,1,'x','Straggler cowering jump height.'],
@@ -366,14 +320,10 @@ const DEFS=[
  ['Furnace','furnaceDuration','duration',500,2600,50,1500,'ms','How long the glow burns.'],
  ['Furnace','furnacePulse','furnace pulse',0,1,0.02,0,'','Glow throbs in pulses while burning. 0 = steady burn.'],
  ['Furnace','furnaceHeatHaze','heat haze',0,1,0.02,0,'','Letters wobble in the heat during the glow. 0 = off.'],
- ['Furnace','furnaceFlicker','flicker amount',0,3,0.05,1,'x','Furnace flicker strength. 0 = perfectly steady glow.'],
- ['Furnace','darkAmount','darkness amount',0,1,0.02,0.38,'x','How much the stage darkens during the glow.'],
- ['Furnace','glowCap','glow cap',0,1.6,0.02,0.8,'','Maximum glow opacity.'],
  ['Furnace','reactChance','react chance',0,1,0.02,0.68,'','Chance a non-trembling letter jumps at the glow.'],
  ['Furnace','reactJumpGain','react jump',0,2.6,0.05,1,'x','Jump height reacting to the furnace glow.'],
  ['Furnace','slumpGain','slump amount',0,2.6,0.05,1,'x','How deep tremblers slump in the glow.'],
  ['Furnace','flareChance','flare chance',0,1,0.01,0.45,'','Chance a letter jumps at the flare.'],
- ['Furnace','flareJumpGain','flare jump',0,2.6,0.05,1,'x','Jump height at the furnace flare.'],
  ['Visibility','showPlatform','platform',null,null,null,1,'','Show the platform plank.'],
  ['Visibility','showTpusher','T pusher',null,null,null,1,'','Show the sideways T pusher (shaft extends offscreen).'],
  ['Visibility','showHook','hook',null,null,null,1,'','Show the hook (shaft extends offscreen). Physics still applies.'],
@@ -399,17 +349,13 @@ const DEFS=[
  ['Slapstick mechanics','letterWitnessProtection','witness protection',0,100,5,10,'','One new letter hides during the yank-back and glow.'],
  ['Slapstick mechanics','alphabetSolidarity','alphabet solidarity',0,100,5,10,'','Leader waits for stragglers; left-behind letters huddle.'],
  ['Slapstick mechanics','furnaceRejectsOne','furnace rejects one',0,100,5,5,'','Furnace spits one new letter back out of the glow.'],
- ['Advanced','solverIterations','solver iterations',1,10,1,4,'','Collision solver passes per physics step.'],
- ['Advanced','substepRate','physics substeps',25,260,5,120,'Hz','Physics substep rate. Low = tunnelling, high = costly.'],
  ['Advanced','bodyWidthFactor','body width factor',0.22,0.52,0.01,0.44,'x','Letter collision body width relative to glyph width.'],
  ['Advanced','bodyHeightFactor','body height factor',0.22,0.52,0.01,0.46,'x','Letter collision body height relative to glyph height.'],
- ['Advanced','hookStrokeRadius','hook stroke radius',0,16,0.5,4.5,'px','Hook stroke collision radius.'],
- ['Advanced','timeoutGain','timeout gain',0.25,3.2,0.05,1,'x','Safety timeouts on every choreography wait.'],
 ];
 const PARAMS={};
 for(const d of DEFS)PARAMS[d[1]]=d[6];
 /* --- ultra + action checklist + super parameters + override ----------
-   Presets first, then four modules above the 221 sub-parameters:
+   Presets first, then four modules above the 166 sub-parameters:
    0. ULTRA: one parameter that does everything, from nothing to the
       insanely broken maxed everything, on a 0..400 scale calibrated
       so Barely Alive is basically 100 and the other ultra presets
@@ -466,7 +412,7 @@ const SUPER_DEFS=[
  ['scale','scale',50,'Size of the world: stage height, font size, letter spacing, platform, row, yell size, hook geometry distances.'],
  ['hook','hook menace',50,'The hook: pull boost, spring, capture, catch chances, telegraph and tension up; slip and miss chances down. Fast entry, pull and retract.'],
  ['dread','furnace dread',50,'The furnace: brightness, reach, darkness, glow, reaction and slump, heat haze and pulse.'],
- ['production','production',50,'Production value: titles (short to long), dot style, colours, visible props, dust/impact effects and solver quality. Low production hides props and simplifies the solver.'],
+ ['production','production',50,'Production value: titles (short to long), dot style, colours, visible props and dust. Low production hides props and strips the staging back.'],
 ];
 const SUPER_STATE={};for(const s of SUPER_DEFS)SUPER_STATE[s[0]]=s[2];
 function superT(k){return k==='whimsy'?SUPER_STATE.whimsy/100:(SUPER_STATE[k]-50)/50;}
@@ -480,9 +426,9 @@ const ACTIONS=[
  ['head-shake','head-shake “nope”','Leader',0,20,{},{},'Whimsy 20: the nope / fine head-shake during the false start.'],
  ['crouch','crouch before stepping off','Leader',1,null,{crouchTime:0},{crouchTime:70},'Anticipation crouch at the edge.'],
  ['step-off-drop','step off / drop','Leader',1,null,{platformHeight:0},{platformHeight:7},'The barely-any-height drop off the platform. Off: flat floor.'],
- ['bumble-walk','bumble gait','Leader',1,null,{gaitBounce:0,gaitTilt:0,gaitHop:0},{gaitBounce:1},'Bouncing alternating-tilt walk. Off: smooth glide.'],
+ ['bumble-walk','bumble gait','Leader',1,null,{gaitBounce:0},{gaitBounce:1},'Bouncing alternating-tilt walk. Off: smooth glide.'],
  ['look-back','leader look-back','Leader',1,null,{leaderLookBack:0},{leaderLookBack:30},'Leader glances back while bumbling.'],
- ['mirror-turn','mirror turn to yell','Leader',1,null,{mirrorDelay:0},{},'Leader mirrors around to face the others.'],
+ ['mirror-turn','mirror turn to yell','Leader',1,null,{},{},'Leader mirrors around to face the others.'],
  ['leader-ego','leader ego pose','Leader',1,null,{leaderEgo:0},{leaderEgo:35},'Pose and preen before yelling.'],
  ['double-take','double-take','Leader',0,40,{},{},'Whimsy 40: double-take before turning back.'],
  ['yell','yell (!)','Yell & waves',1,null,{yellCount:1,yellLeanGain:0,yellStretchGain:0},{yellCount:3},'Lean back, lean in, plain ! flashes. Off: waves launch silently.'],
@@ -490,7 +436,7 @@ const ACTIONS=[
  ['yell-backfire','yell backfire','Yell & waves',1,null,{yellBackfire:0},{yellBackfire:20},'The yell blows the leader backwards.'],
  ['understudy','understudy mirrors yell','Yell & waves',1,null,{letterUnderstudy:0},{letterUnderstudy:35},'One follower mirrors the leader’s yell.'],
  ['startle-jump','startle jump at yell','Yell & waves',1,null,{yellJumpGain:0},{yellJumpGain:1},'The others jump in time with each yell.'],
- ['tremble','tremble','Yell & waves',1,null,{tremble:0},{tremble:.45},'All trembling, everywhere.'],
+ ['tremble','tremble','Yell & waves',1,null,{tremble:0},{tremble:.35},'All trembling, everywhere.'],
  ['stubborn-dawdle','stubborn dawdle','Yell & waves',0,50,{letterStubbornness:0},{letterStubbornness:.6},'Followers dawdle before obeying the yell.'],
  ['wave-run','wave run to pileup','Yell & waves',1,null,{followerGain:.55,followerRunSpeed:80},{followerGain:1},'Random waves run for the exit end. Off: they stroll.'],
  ['hop-over','hop over standing letters','Yell & waves',1,null,{hopOverGain:0},{hopOverGain:1},'Followers hop letters still standing in the way.'],
@@ -576,10 +522,47 @@ function ultraEffective(u){
 }
 let lastIncoming=null; /* auto push-in timing of the latest sequence */
 let showHitboxes=false;
-function hashStrength(k){let h=0;for(let n=0;n<k.length;n++)h=(h*31+k.charCodeAt(n))>>>0;
-  return .55+.4*((h%1000)/1000);}
+/* Relationship routing: which super primarily drives each
+   sub-parameter, and in which direction. Explicit overrides first —
+   the generic rules below misrouted several (hook speed followed
+   tempo, T-pusher speed and pusher impact followed whimsy, impact
+   effects followed production, landing squash was inverted, the
+   hook telegraph lengthened with menace, dodge chances followed
+   chaos instead of menace). Presets are only as coherent as this
+   table. */
+const REL={
+  speed:['tempo',1],speedup:['tempo',1],tPusherSpeed:['tempo',1],
+  hookSpeed:['hook',1],hookPullBoost:['hook',1],hookSpring:['hook',1],
+  captureRadius:['hook',1],hookImpulse:['hook',1],hookTelegraph:['hook',-1],
+  slipChance:['hook',-1],hookMissChance:['hook',-1],maxYanks:['hook',1],
+  hookCatchAttemptChance:['hook',1],hookCatchSuccessChance:['hook',1],
+  jumpDodgeAttemptChance:['hook',-1],jumpDodgeSuccessChance:['hook',-1],
+  runAwaySpeed:['tempo',1],runAwayAccel:['tempo',1],runAwayDelay:['tempo',-1],
+  mockReturnChance:['whimsy',1],mockDuration:['tempo',-1],
+  pusherImpact:['violence',1],pusherRecoil:['squish',1],
+  staggeredEntrance:['whimsy',1],impactFxGain:['violence',1],
+  landingSquashGain:['squish',1],squashSpring:['squish',-1],
+  squashDamping:['squish',-1],incomingSquish:['squish',-1],
+  gripSquish:['squish',-1],tremble:['whimsy',1],trembleDecay:['whimsy',1],
+  gaitBounce:['whimsy',1],gaitFreq:['whimsy',1],
+  yellCount:['whimsy',1],yellGap:['tempo',-1],yellSize:['scale',1],
+  yellSaturation:['production',1],yellLeanGain:['whimsy',1],
+  yellStretchGain:['whimsy',1],yellJumpGain:['whimsy',1],
+  peerChance:['whimsy',1],stopMargin:['scale',1],
+  incomingDelay:['tempo',-1],incomingDuration:['tempo',-1],
+  incomingLean:['squish',1],incomingBunch:['squish',1],
+  incomingBounce:['squish',1],letterStubbornness:['chaos',1],
+  edgeAvoidance:['chaos',1],titleExitEase:['chaos',1],
+  whimsySlowdown:['whimsy',1],whimsyBeatGain:['whimsy',1],
+  whimsyJumpGain:['whimsy',1],falseStartGain:['whimsy',1],
+  struggleChance:['whimsy',1],stragglerJumpChance:['whimsy',1],
+  escapeChance:['whimsy',1],yankBackJumpGain:['violence',1],
+  hookResistance:['chaos',1],letterCling:['chaos',1],
+  hookOvershoot:['chaos',1],releaseKick:['chaos',1],hookTension:['hook',1],
+};
 function primaryFor(d){
   const g=d[0],k=d[1],lk=k.toLowerCase();
+  if(REL[k])return REL[k];
   const has=(...ws)=>ws.some(w=>lk.includes(w));
   if(k==='whimsy')return['whimsy',1];
   if(g==='Content'){if(k==='fontSize'||k==='letterSpacing')return['scale',1];return['production',1];}
@@ -591,58 +574,71 @@ function primaryFor(d){
   if(g==='Timing'){
     if(k==='yankBackTime')return['hook',-1];return['tempo',-1];}
   if(g==='Hook'){
-    if(has('catch'))return['hook',1];
-    if(has('slipchance','misschance'))return['hook',-1];
-    if(has('tremble'))return['whimsy',1];
-    if(has('squish'))return['squish',-1];
-    if(has('chance','resistance','cling','overshoot','targetbias','spread'))return['chaos',1];
-    if(has('height','reach','distance','spacing','offset','radius','margin'))return['scale',1];
-    if(has('threshold'))return['violence',-1];
-    if(has('impulse','pushgain','friction'))return['violence',1];
-    if(has('speed','ramp','entryease'))return['tempo',1];
+    if(has('chance','resistance','cling','overshoot'))return['chaos',1];
+    if(has('height','reach','distance','spacing','margin'))return['scale',1];
+    if(has('impulse','push'))return['violence',1];
     return['hook',1];
   }
   if(g==='Physics'){
-    if(has('chance','personality','variance','density','clump','aftershock','anticipation','recovery','chain','collapse'))return['chaos',1];
-    if(has('gravity','friction','mass','braced','standing','dropvelocity','airdrag'))return['weight',1];
-    if(has('squash','stiffness','rotspring','rotdamping'))return['squish',-1];
-    if(has('tremble'))return['whimsy',k==='trembleDecay'?-1:1];
-    if(has('gait'))return['whimsy',1];
-    if(has('mirror','slump'))return['tempo',1];
-    if(has('dust','impactfx','hitnote'))return['production',1];
+    if(has('chance','personality','variance','clump','aftershock','anticipation','recovery','chain','collapse'))return['chaos',1];
+    if(has('gravity','friction','mass','braced','standing','airdrag'))return['weight',1];
+    if(has('squash','stiffness'))return['squish',-1];
+    if(has('tremble','gait'))return['whimsy',1];
+    if(has('dust'))return['production',1];
     if(has('margin'))return['scale',1];
-    if(has('threshold','sleep'))return['violence',-1];
     return['violence',1];
   }
-  if(g==='Advanced'){
-    if(has('body','radius','hookstroke','scale'))return['scale',1];
-    if(has('spin'))return['chaos',1];
-    if(has('dust','fx'))return['production',-1];
-    if(has('hookvelocity','hookomega','hooklift','maxvertical'))return['hook',1];
-    return['production',1];
-  }
+  if(g==='Advanced')return['scale',1];
   /* Choreography */
-  if(has('yellcount','yelllean','yellstretch','yellpulse','peer','whimsy','falsestart','domino','struggle','escape','stragglerjump','staggered','pusher'))return['whimsy',1];
-  if(has('saturation'))return['production',1];
+  if(has('peer','whimsy','falsestart','domino','struggle','escape','stragglerjump','staggered'))return['whimsy',1];
   if(has('chance','stubborn','misalign','avoidance','ease'))return['chaos',1];
-  if(has('squish','lean','bunch','crouch','squash','bounce'))return['squish',(k==='incomingSquish'||k==='crouchSquash')?-1:1];
-  if(has('size','offset','margin','dist'))return['scale',1];
-  if(has('pileup','jam','jump'))return['violence',1];
-  if(has('delay','duration','gap','time','stagger'))return['tempo',-1];
+  if(has('squish','lean','bunch','squash','bounce'))return['squish',1];
+  if(has('size','margin'))return['scale',1];
+  if(has('pileup','jump'))return['violence',1];
+  if(has('delay','duration','gap','time'))return['tempo',-1];
   return['tempo',1];
+}
+/* How far a super may move a sub-parameter, as a fraction of its
+   whole range at full super deflection. Deterministic and sized by
+   relationship — the old hash-random 0.55..0.95 strengths meant any
+   preset with whimsy/violence/chaos up shoved dozens of parameters
+   toward their bounds at once (tremble, gait, yell count included),
+   which is why every preset felt wrong in the same way. Layout
+   moves visibly (a preset must change the stage), mechanics move
+   moderately, tremble/gait/duration drivers barely move. */
+const SENSITIVE={tremble:.12,trembleDecay:.25,gaitBounce:.26,gaitFreq:.3,
+  yellCount:.16,speed:.34,whimsySlowdown:.22,whimsyBeatGain:.28,
+  incomingDuration:.3,mockReturnChance:.34,pileupGain:.26,hopOverGain:.3,
+  followerGain:.3,hookSpring:.3,maxVelocity:.26,titleHoldTime:.3,
+  yellEchoCount:.34,maxYanks:.3,stageHeight:.52,letterSpacing:.4,
+  platformHeight:.4,platformWidth:.44};
+function strengthFor(d){
+  if(SENSITIVE[d[1]]!==undefined)return SENSITIVE[d[1]];
+  if(d[1].toLowerCase().includes('chance'))return .48;
+  switch(d[0]){
+    case 'Slapstick mechanics':return .46;
+    case 'Stage':return .5;
+    case 'Furnace':return .44;
+    case 'Hook':return .4;
+    case 'Choreography':return .4;
+    case 'Physics':return .37;
+    case 'Timing':return .32;
+    case 'Advanced':return .3;
+    default:return .42;
+  }
 }
 function secondaryFor(d,primary){
   let s=0;const g=d[0],lk=d[1].toLowerCase();
   const add=(sup,w)=>{if(primary!==sup)s+=w*superT(sup);};
-  if(g==='Slapstick mechanics')add('chaos',.3);
-  if(lk.includes('chance')){add('chaos',.28);add('whimsy',.18);}
-  if(g==='Timing')add('tempo',-.22);
-  if(g==='Hook')add('hook',.25);
-  if(g==='Furnace')add('dread',.22);
-  if(g==='Physics')add('violence',.18);
-  if(lk.includes('tremble')||lk.includes('gait'))add('whimsy',.2);
-  if(lk.includes('speed')||lk.includes('accel'))add('tempo',.18);
-  if(lk.includes('height')||lk.includes('size')||lk.includes('margin')||lk.includes('distance'))add('scale',.15);
+  if(g==='Slapstick mechanics')add('chaos',.16);
+  if(lk.includes('chance')){add('chaos',.15);add('whimsy',.1);}
+  if(g==='Timing'){add('tempo',-.12);if(lk.startsWith('hook'))add('hook',-.14);}
+  if(g==='Hook')add('hook',.14);
+  if(g==='Furnace')add('dread',.12);
+  if(g==='Physics')add('violence',.1);
+  if(lk.includes('tremble')||lk.includes('gait'))add('whimsy',.1);
+  if(lk.includes('speed')||lk.includes('accel'))add('tempo',.1);
+  if(lk.includes('height')||lk.includes('size')||lk.includes('margin')||lk.includes('distance'))add('scale',.08);
   return s;
 }
 function snapVal(d,v){
@@ -679,30 +675,19 @@ function superValueFor(d){
     }
     if(t===0&&w===0)return d[6]; /* colour: exact default at neutral */
     const hsl=hexToHsl(d[6]);
-    return hslToHex(hsl[0]+t*80+w*35,clamp(hsl[1]+Math.abs(t)*.55+w*.2,0,.92),
-      clamp(hsl[2]+t*.14,.05,.95));
+    /* a tint, not a repaint: ink stays dark, stage stays light */
+    const l=k==='stageColor'?clamp(hsl[2]+t*.05,.82,.97)
+      :clamp(hsl[2]+t*.04,.04,.3);
+    return hslToHex(hsl[0]+t*42+w*18,clamp(hsl[1]+Math.abs(t)*.3+w*.12,0,.8),l);
   }
-  if(k==='fontSize'){ /* 0 = auto at neutral; explicit either side */
+  if(k==='fontSize'){ /* 0 = auto at neutral; explicit either side,
+       gentle: presets change the type size, they do not blow it up */
     const t=superT('scale');
-    return t===0?0:t<0?Math.round(20+t*6):Math.round(20+t*20);
+    return t===0?0:t<0?Math.round(20+t*5):Math.round(20+t*12);
   }
   const prim=primaryFor(d),dir=prim[1];
   const norm0=(d[6]-d[3])/(d[4]-d[3]);
-  /* choreography-critical and solver parameters move at reduced
-     strength: a preset must never break pileup detection, hop-over
-     clearance or CPU budget (Sensible jamSpeed hit 0, Miserable
-     solver/substep maxed and dilated time) */
-  let strength=hashStrength(k);
-  if(d[0]==='Advanced')strength*=.45;
-  if(['jamSpeed','jamDistanceGain','pileupGain','pileupThreshold',
-      'hopOverGain','hopOverBoost','followerGain','timeoutGain',
-      'hookSpring','captureAccelCap','maxVelocity',
-      /* duration drivers: full-strength whimsy made every sequence
-         minutes long (6 yells, slowdown cancelling speed, beats
-         tripled) — the ultra regression's other half */
-      'yellCount','whimsySlowdown','whimsyBeatGain','titleHoldTime',
-      'incomingDuration','mockReturnChance'].includes(k))strength*=.5;
-  const p=clamp(norm0+dir*strength*superT(prim[0])+secondaryFor(d,prim[0]),0,1);
+  const p=clamp(norm0+dir*strengthFor(d)*superT(prim[0])+secondaryFor(d,prim[0]),0,1);
   return snapVal(d,d[3]+p*(d[4]-d[3]));
 }
 function overrideValueFor(d,at){
@@ -833,34 +818,31 @@ function setOverride(v){
 /* --- ultra: one parameter, nothing -> insanely broken maxed ---------
    Curve anchors at intensity 0/25/50/62/80/100 (display ultra
    0/126/217/261/327/400 via ultraEffective). The 62 column is the
-   shipped default (nerfed 2026-12-30, like every preset): whimsy 38
-   (false start on; double-take/pop-out/struggle/escape still off),
-   tempo 54 + violence 56 hits carried by weight 54 + squish 55
-   (heavier, softer bodies absorb them), chaos 46 (below neutral:
-   randomness restrained so the physics stays consistent), scale 53,
-   hook menace 58, dread 48, production 55. */
+   shipped default (display 260): whimsy 38 (false start on;
+   double-take/pop-out/struggle/escape still off), tempo 52 +
+   violence 53 carried by weight 53 + squish 54 (heavier, softer
+   bodies absorb the hits), chaos 44 (below neutral: randomness
+   restrained so the physics stays consistent), scale 52, hook
+   menace 55, dread 46, production 54. Barely Alive (display 100,
+   intensity 18) sits just above the first anchor: whimsy ~10,
+   every other super below neutral, about half the core checklist.
+   Reworked 2026-12-30 with the presets: the curve is calmer and
+   coupled (violence and weight rise together, chaos lags whimsy,
+   tempo never craters or maxes), and checklist thresholds are
+   derived from the whimsy curve itself, so an action switches on
+   exactly when ultra's whimsy crosses its notch. */
 const ULTRA_ANCHORS=[0,25,50,62,80,100];
-/* Anchors retuned after the ultra regression (every value broken:
-   low ultra glacial, high ultra never finishing), then compressed
-   toward neutral 2026-12-30 when every preset was nerfed
-   substantially (whimsy now tops out at 78 on the curve; the
-   literal-maxima blend at display 400 still maxes expressive
-   parameters). The ends stay inside the playable envelope —
-   tempo/hook/scale never crater, chaos/violence never max out the
-   solver's workload. Expressive
-   parameters still blend to their literal minima/maxima at the
-   display ends, below ~56 and above ~363 (see recomputeParams). */
 const ULTRA_CURVES={
-  whimsy:    [0,12,28,38,58,78],
-  tempo:     [46,48,51,54,62,74],
-  violence:  [34,42,50,56,68,82],
-  weight:    [42,46,50,54,62,74],
-  squish:    [38,45,50,55,66,80],
-  chaos:     [24,34,42,46,58,74],
-  scale:     [44,47,50,53,60,70],
-  hook:      [42,47,52,58,70,82],
-  dread:     [26,36,44,48,60,76],
-  production:[34,42,50,55,66,78],
+  whimsy:    [0,14,30,38,66,100],
+  tempo:     [44,47,50,52,60,72],
+  violence:  [36,42,48,53,66,84],
+  weight:    [44,47,50,53,62,74],
+  squish:    [40,45,50,54,66,82],
+  chaos:     [26,34,41,44,58,78],
+  scale:     [45,47,50,52,58,68],
+  hook:      [42,46,51,55,68,84],
+  dread:     [28,36,43,46,60,80],
+  production:[36,42,48,54,64,78],
 };
 function ultraSuperValue(k,u){
   const ys=ULTRA_CURVES[k];
@@ -875,16 +857,27 @@ function ultraSuperValue(k,u){
 function ultraActionThreshold(a){
   /* Thresholds are in curve intensity (ultraEffective), compared
      against the display ultra's intensity in setUltra.
-     Whimsy-managed actions arrive slightly before their whimsy
-     notch; default (core) actions stagger in at intensity 4..19
-     (display ~22..104) so the show is whole again by Barely Alive;
-     the rest by intensity 45 (display ~199). Everything is on by
-     intensity 85 (display 346, Full Send), before the broken
-     blend zone above display ~363. */
-  if(a[4]!==null)return Math.round(a[4]*.85);
-  if(a[3]){let h=0;for(let n=0;n<a[0].length;n++)h=(h*31+a[0].charCodeAt(n))>>>0;
-    return 4+(h%16);}
-  return 45;
+     Whimsy-managed actions switch on at the intensity where the
+     ultra whimsy curve crosses their notch — the checklist and
+     the whimsy super can no longer disagree. Core (default-on)
+     actions stagger in at intensity 5..28 (display ~28..120), so
+     Barely Alive (100) has about half the core show and Warming
+     Up (175) has all of it. Everything is on at intensity 100
+     (display 400); the 80/100-notch actions (struggle, heel-dig,
+     heat haze, escape, flare) wait for the broken end. */
+  if(a[4]!==null){
+    const ys=ULTRA_CURVES.whimsy;
+    for(let n=1;n<ULTRA_ANCHORS.length;n++){
+      if(a[4]<=ys[n]){
+        const x0=ULTRA_ANCHORS[n-1],x1=ULTRA_ANCHORS[n];
+        const y0=ys[n-1],y1=ys[n];
+        return y1===y0?x1:x0+(x1-x0)*(a[4]-y0)/(y1-y0);
+      }
+    }
+    return 100;
+  }
+  let h=0;for(let n=0;n<a[0].length;n++)h=(h*31+a[0].charCodeAt(n))>>>0;
+  return 5+(h%24);
 }
 /* Ultra/preset edits mid-sequence queue and apply when the sequence
    ends (and fast-forward it): live-mutating every parameter under a
@@ -1069,10 +1062,21 @@ function estimateIncomingDelay(yellN){
     effective:Math.round(clamp(auto+(P.incomingDelay-1200),0,9500))};
 }
 /* --- presets: ultra values and full super + action profiles --------
-   20 presets. ⚡ presets are a single ultra value (supers +
-   checklist + end-blend all follow); the rest set all ten supers
-   and the checklist directly. Either way every one of the 221
-   sub-parameters is defined — stage height and font included. */
+   20 presets, reworked 2026-12-30. ⚡ presets are a single ultra
+   value (supers + checklist + end-blend all follow); the rest set
+   all ten supers and the checklist directly. Either way every one
+   of the 166 sub-parameters is defined — stage height and font
+   included.
+   Design rules (the old set broke all three, which is why they all
+   felt wrong in the same way):
+   1. Push one or two supers, keep the rest near neutral or
+      compensating — violence is carried by weight + squish, tempo
+      by low chaos, whimsy by low dread unless dread is the point.
+      A preset is an identity, not a volume knob.
+   2. No actions:'all'. Each preset names the checklist actions it
+      switches on or off; the checklist is half the identity.
+   3. Scale stays in 40..62, so stage heights land 161..187px and
+      fonts 19..23px: distinct, never blown up or floored. */
 const PRESETS={
  'Slightly Excessive (default)':{ultra:260},
  'Absolute Nothing':{ultra:0},
@@ -1081,25 +1085,45 @@ const PRESETS={
  'Full Send':{ultra:346},
  'Insanely Broken':{ultra:400},
  'Factory Defaults':{supers:{whimsy:0,tempo:50,violence:50,weight:50,squish:50,chaos:50,scale:50,hook:50,dread:50,production:50},actions:null},
- 'Sensible':{supers:{whimsy:7,tempo:46,violence:39,weight:56,squish:44,chaos:34,scale:44,hook:41,dread:39,production:44},
+ /* calm, readable, everything earns its place */
+ 'Sensible':{supers:{whimsy:12,tempo:48,violence:38,weight:56,squish:44,chaos:30,scale:44,hook:46,dread:34,production:46},
    actions:{'leader-ego':0,'yell-echoes':0,'yell-backfire':0,'look-back':0,'domino-gossip':0,'understudy':0,'bad-stacking':0,'playing-dead':0,'entanglement':0,'peekaboo':0,'hook-fishing':0,'hook-snagging':0,'hook-second-thoughts':0,'hook-leave-behind':0,'pusher-stamp':0,'pusher-double-tap':0,'furnace-appetite':0,'furnace-burp':0,'witness-protection':0,'solidarity':0,'furnace-rejects':0,'jump-dodge':0,'mock-return':0}},
- 'Unhinged':{supers:{whimsy:60,tempo:60,violence:68,weight:43,squish:69,chaos:73,scale:62,hook:71,dread:66,production:60},actions:'all'},
- 'Physics Apocalypse':{supers:{whimsy:36,tempo:65,violence:78,weight:75,squish:61,chaos:69,scale:56,hook:75,dread:53,production:38},actions:'all'},
- 'Miserable Title':{supers:{whimsy:3,tempo:46,violence:40,weight:60,squish:41,chaos:42,scale:38,hook:53,dread:69,production:62},
-   actions:{'leader-ego':0,'yell-echoes':0,'domino-gossip':0,'peekaboo':0,'bad-stacking':0,'jump-dodge':0,'hook-fishing':0,'pusher-stamp':0,'furnace-burp':0}},
- 'Featherweight Farce':{supers:{whimsy:42,tempo:57,violence:53,weight:29,squish:71,chaos:53,scale:48,hook:56,dread:36,production:53},actions:'all'},
- 'Lead Boots':{supers:{whimsy:21,tempo:41,violence:61,weight:73,squish:36,chaos:39,scale:55,hook:61,dread:47,production:50},
-   actions:{'pop-out':0,'backwards-letter':0,'jump-dodge':0,'mock-return':0}},
- 'Silent Film':{supers:{whimsy:29,tempo:59,violence:54,weight:51,squish:59,chaos:43,scale:45,hook:54,dread:28,production:32},
-   actions:{'yell':0,'yell-echoes':0,'yell-backfire':0,'furnace-appetite':0,'furnace-burp':0,'furnace-react':0,'domino-gossip':0}},
- 'Furnace Cult':{supers:{whimsy:43,tempo:47,violence:53,weight:58,squish:47,chaos:56,scale:52,hook:57,dread:78,production:59},actions:'all'},
- 'Hook Horror':{supers:{whimsy:35,tempo:56,violence:62,weight:53,squish:50,chaos:59,scale:54,hook:78,dread:54,production:56},actions:'all'},
- 'Bureaucracy':{supers:{whimsy:13,tempo:42,violence:38,weight:61,squish:40,chaos:32,scale:59,hook:49,dread:61,production:75},
-   actions:{'leader-ego':0,'yell-echoes':0,'domino-gossip':0,'peekaboo':0,'bad-stacking':0,'hook-fishing':0,'pusher-stamp':0,'mock-return':0,'jump-dodge':0}},
- 'Toddler Physics':{supers:{whimsy:47,tempo:54,violence:43,weight:38,squish:75,chaos:62,scale:57,hook:47,dread:34,production:54},actions:'all'},
- 'Precision Machine':{supers:{whimsy:11,tempo:62,violence:49,weight:54,squish:46,chaos:25,scale:47,hook:68,dread:39,production:65},
-   actions:{'leader-ego':0,'yell-backfire':0,'domino-gossip':0,'bad-stacking':0,'entanglement':0,'hook-fishing':0,'hook-snagging':0,'hook-second-thoughts':0,'hook-leave-behind':0,'pusher-double-tap':0,'furnace-burp':0,'witness-protection':0,'mock-return':0,'slip-escape':0}},
- 'Slow-Motion Disaster':{supers:{whimsy:38,tempo:29,violence:69,weight:66,squish:64,chaos:54,scale:62,hook:43,dread:59,production:57},actions:'all'},
+ /* whimsy + chaos pushed, weight dropped so it floats apart */
+ 'Unhinged':{supers:{whimsy:78,tempo:58,violence:66,weight:46,squish:68,chaos:72,scale:56,hook:64,dread:58,production:58},
+   actions:{'false-start':1,'head-shake':1,'double-take':1,'domino-ripple':1,'pop-out':1,'backwards-letter':1,'stubborn-dawdle':1,'edge-avoidance':1,'pile-collapse':1,'clumpiness':1,'impact-anticipation':1,'aftershock':1,'recovery-wobble':1,'collision-personality':1,'impact-chain':1,'staggered-entrance':1,'pusher-recoil':1,'pusher-impact':1,'hook-telegraph':1,'hook-miss':1,'hook-overshoot':1,'hook-resistance':1,'letter-cling':1,'hook-tension':1,'release-kick':1,'heat-haze':1,'furnace-pulse':1,'solidarity':0,'witness-protection':0,'title-hold':0}},
+ /* violence maxed but carried by weight: heavy things hitting hard */
+ 'Physics Apocalypse':{supers:{whimsy:30,tempo:62,violence:85,weight:72,squish:58,chaos:55,scale:54,hook:72,dread:45,production:40},
+   actions:{'pile-collapse':1,'collision-personality':1,'impact-chain':1,'aftershock':1,'recovery-wobble':1,'clumpiness':1,'impact-anticipation':1,'hook-overshoot':1,'hook-tension':1,'hook-resistance':1,'leader-ego':0,'yell-echoes':0,'understudy':0,'domino-gossip':0,'peekaboo':0,'hook-fishing':0,'pusher-stamp':0,'furnace-appetite':0,'furnace-burp':0,'witness-protection':0,'furnace-rejects':0}},
+ /* slow, heavy, dread up, long titles, nobody is having fun */
+ 'Miserable Title':{supers:{whimsy:8,tempo:38,violence:34,weight:64,squish:38,chaos:36,scale:40,hook:50,dread:72,production:70},
+   actions:{'heat-haze':1,'furnace-pulse':1,'leader-ego':0,'yell-echoes':0,'look-back':0,'understudy':0,'domino-gossip':0,'peekaboo':0,'bad-stacking':0,'jump-dodge':0,'hook-fishing':0,'pusher-stamp':0,'furnace-burp':0,'mock-return':0}},
+ /* almost no weight, very soft: letters drift and bounce gently */
+ 'Featherweight Farce':{supers:{whimsy:55,tempo:56,violence:48,weight:24,squish:74,chaos:52,scale:48,hook:52,dread:30,production:52},
+   actions:{'pop-out':1,'backwards-letter':1,'clumpiness':1,'recovery-wobble':1,'staggered-entrance':1,'pusher-recoil':1,'hook-resistance':0,'hook-tension':0,'solidarity':0}},
+ /* the opposite: dense, stiff, slow, immovable */
+ 'Lead Boots':{supers:{whimsy:18,tempo:40,violence:58,weight:82,squish:30,chaos:34,scale:56,hook:60,dread:44,production:48},
+   actions:{'hook-resistance':1,'pop-out':0,'backwards-letter':0,'jump-dodge':0,'mock-return':0,'peekaboo':0,'bad-stacking':0,'playing-dead':0}},
+ /* no yelling, no furnace theatre, production stripped back */
+ 'Silent Film':{supers:{whimsy:34,tempo:52,violence:44,weight:50,squish:56,chaos:40,scale:46,hook:50,dread:22,production:28},
+   actions:{'double-take':1,'domino-ripple':1,'yell':0,'yell-echoes':0,'yell-backfire':0,'understudy':0,'domino-gossip':0,'furnace-appetite':0,'furnace-burp':0,'furnace-react':0}},
+ /* dread is the whole show; everything else stays near neutral */
+ 'Furnace Cult':{supers:{whimsy:48,tempo:46,violence:50,weight:58,squish:47,chaos:50,scale:52,hook:54,dread:88,production:60},
+   actions:{'heat-haze':1,'furnace-pulse':1,'furnace-flare':1,'hook-fishing':0,'pusher-stamp':0,'witness-protection':0}},
+ /* menace maxed: telegraph, miss, overshoot, tension, resistance */
+ 'Hook Horror':{supers:{whimsy:40,tempo:54,violence:60,weight:54,squish:46,chaos:58,scale:54,hook:88,dread:56,production:54},
+   actions:{'hook-telegraph':1,'hook-miss':1,'hook-overshoot':1,'hook-resistance':1,'hook-tension':1,'release-kick':1,'letter-cling':1,'domino-gossip':0,'peekaboo':0,'pusher-stamp':0,'furnace-burp':0}},
+ /* production maxed (long titles, numbered dots), tempo dragged */
+ 'Bureaucracy':{supers:{whimsy:10,tempo:42,violence:36,weight:62,squish:40,chaos:26,scale:58,hook:48,dread:58,production:78},
+   actions:{'title-hold':1,'stubborn-dawdle':1,'leader-ego':0,'yell-echoes':0,'look-back':0,'understudy':0,'domino-gossip':0,'peekaboo':0,'bad-stacking':0,'hook-fishing':0,'pusher-stamp':0,'mock-return':0,'jump-dodge':0,'furnace-burp':0}},
+ /* soft, chaotic, gentle: squash without violence */
+ 'Toddler Physics':{supers:{whimsy:62,tempo:50,violence:40,weight:36,squish:82,chaos:66,scale:60,hook:44,dread:28,production:56},
+   actions:{'pop-out':1,'backwards-letter':1,'clumpiness':1,'recovery-wobble':1,'staggered-entrance':1,'pusher-recoil':1,'pusher-impact':1,'hook-telegraph':0,'hook-miss':0,'hook-resistance':0,'hook-tension':0,'furnace-rejects':0,'witness-protection':0}},
+ /* fast but controlled: tempo + menace, chaos floored */
+ 'Precision Machine':{supers:{whimsy:6,tempo:64,violence:46,weight:56,squish:42,chaos:18,scale:46,hook:70,dread:36,production:64},
+   actions:{'leader-ego':0,'yell-backfire':0,'look-back':0,'understudy':0,'domino-gossip':0,'bad-stacking':0,'entanglement':0,'peekaboo':0,'playing-dead':0,'hook-fishing':0,'hook-snagging':0,'hook-second-thoughts':0,'hook-leave-behind':0,'pusher-double-tap':0,'furnace-burp':0,'witness-protection':0,'mock-return':0,'slip-escape':0,'jump-dodge':0}},
+ /* tempo floored, violence + weight up: impacts in slow motion */
+ 'Slow-Motion Disaster':{supers:{whimsy:52,tempo:34,violence:68,weight:70,squish:66,chaos:58,scale:62,hook:46,dread:62,production:58},
+   actions:{'pile-collapse':1,'aftershock':1,'impact-chain':1,'hook-tension':1,'hook-resistance':1,'heat-haze':1,'recovery-wobble':1,'pusher-stamp':0,'pusher-double-tap':0}},
 };
 function applyPreset(name){
   const preset=PRESETS[name];if(!preset)return;
@@ -1115,11 +1139,13 @@ function applyPreset(name){
   for(const s of SUPER_DEFS)SUPER_STATE[s[0]]=preset.supers[s[0]];
   for(const a of ACTIONS)ACT[a[0]]=!!a[3];
   syncManagedActions();
-  if(preset.actions==='all'){
-    for(const a of ACTIONS){ACT[a[0]]=true;writeActionFloors(a);}
-  }else if(preset.actions){
+  if(preset.actions){
     for(const k of Object.keys(preset.actions))ACT[k]=!!preset.actions[k];
   }
+  /* an action a preset switches on must actually be able to happen:
+     if the supers leave its governing parameter at the off value,
+     write the enable value (same as ticking it in the checklist) */
+  for(const a of ACTIONS)if(ACT[a[0]])writeActionFloors(a);
   recomputeParams();
 }
 
@@ -1205,9 +1231,9 @@ const sleep=ms=>new Promise(res=>{
    (snap/land/mark) instead of assuming the condition happened. */
 async function until(cond,timeout){
   const t0=simMs,w0=performance.now();
-  const wallCap=timeout*PARAMS.timeoutGain/Math.max(.05,speedFactor)*3+3000;
+  const wallCap=timeout*1/Math.max(.05,speedFactor)*3+3000;
   while(!cond()){
-    if(simMs-t0>=timeout*PARAMS.timeoutGain||performance.now()-w0>=wallCap)return cond();
+    if(simMs-t0>=timeout*1||performance.now()-w0>=wallCap)return cond();
     await sleep(16);
   }
   return true;
@@ -1240,7 +1266,7 @@ function makeLayer(word,z){
       sx:1,sy:1,vsx:0,vsy:0,targetSx:1,targetSy:1,mirror:1,mirrorTarget:1,
       floorY:0,air:false,walking:false,desired:0,cap:0,accel:160,
       mass:R(1-PARAMS.massVariance,1+PARAMS.massVariance),
-      gait:R(0,6.28),gaitHz:R(PARAMS.gaitRateBase-.35,PARAMS.gaitRateBase+.35),hop:R(Math.max(0,PARAMS.gaitHop-1.25),PARAMS.gaitHop+1.25),tilt:R(Math.max(0,PARAMS.gaitTilt-1.75),PARAMS.gaitTilt+1.75),personality:R(-1,1),
+      gait:R(0,6.28),gaitHz:R(2.25-.35,2.25+.35),hop:R(Math.max(0,4.25-1.25),4.25+1.25),tilt:R(Math.max(0,6.75-1.75),6.75+1.75),personality:R(-1,1),
       tremble:0,trembled:false,collided:false,pileHit:false,ducked:false,
       lastHit:0,hookLocal:null,cleared:false};
   });
@@ -1312,12 +1338,12 @@ function draw(L){
   const hz=heatHazeOn&&PARAMS.furnaceHeatHaze>0?Math.sin(performance.now()/90+L.idx*1.7)*PARAMS.furnaceHeatHaze*2.4:0;
   L.hopY=hop;
   const tilt=(L.walking&&!L.air)?Math.sin(L.gait)*L.tilt*clamp(speed/55,.3,1.2):0;
-  const trAmp=Math.min(L.tremble,PARAMS.trembleCap);
+  const trAmp=Math.min(L.tremble,2.2);
   /* smoothed jitter: re-randomising full amplitude every frame read
      as violent shaking; a low-passed wobble reads as a tremble */
   L._trX=((L._trX||0)*.55+(trAmp>.02?R(-1,1)*trAmp:0)*.45);
   L._trY=((L._trY||0)*.55+(trAmp>.02?R(-.6,.6)*trAmp:0)*.45);
-  L._trR=((L._trR||0)*.55+(trAmp>.02?R(-1,1)*trAmp*PARAMS.trembleRotGain:0)*.45);
+  L._trR=((L._trR||0)*.55+(trAmp>.02?R(-1,1)*trAmp*0.5:0)*.45);
   const tr=L._trX,trY=L._trY,trR=L._trR;
   L.el.style.transform='translate('+(L.x+tr+hz)+'px,'+(L.y+L.yOff+hop+trY)+'px) rotate('
     +(L.rot+tilt+trR)+'deg) scale('+(L.mirror*L.sx)+','+(L.sy*(heatHazeOn?1+hz*.012:1))+')';
@@ -1340,9 +1366,9 @@ function step(L,dt,dir){
     for(const o of oldGroup){
       if(o===L)continue;
       const du=uPos(o,dir)-uPos(L,dir);
-      if(du>2&&du<(L.w+o.w)/2+PARAMS.hopOverRange&&Math.abs(cy(o)-cy(L))<(L.h+o.h)/2-2){
+      if(du>2&&du<(L.w+o.w)/2+24&&Math.abs(cy(o)-cy(L))<(L.h+o.h)/2-2){
         jump(L,Math.max(Math.sqrt(2*1600*(L.h*.92+4)),Math.sqrt(2*1600*(L.h*1.05+6))*PARAMS.hopOverGain));
-        L.vx=dir*Math.max(Math.abs(L.vx),L.desired*PARAMS.hopOverBoost);
+        L.vx=dir*Math.max(Math.abs(L.vx),L.desired*1.6);
         break;
       }
     }
@@ -1393,18 +1419,18 @@ function step(L,dt,dir){
     L.vy+=PARAMS.gravity*dt;L.y+=L.vy*dt;
     if(L.y>=L.floorY&&L.vy>0){
       L.y=L.floorY;
-      if(L.vy>PARAMS.landingBounceThreshold){L.vy=-L.vy*PARAMS.groundBounce*(1+(R(.75,1.25)-1)*1);if(Math.abs(L.vy)<40)L.vy=0;L.vsy-=2.2*PARAMS.landingSquashGain;dust(L,2);}
+      if(L.vy>235){L.vy=-L.vy*PARAMS.groundBounce*(1+(R(.75,1.25)-1)*1);if(Math.abs(L.vy)<40)L.vy=0;L.vsy-=2.2*PARAMS.landingSquashGain;dust(L,2);}
       else{L.air=false;L.vsy-=clamp(L.vy/90,1,3.4)*PARAMS.landingSquashGain;L.vsx+=clamp(L.vy/130,.7,2.4)*PARAMS.landingSquashGain;
         if(PARAMS.recoveryWobble>0){L.vsx+=R(-1,1)*PARAMS.recoveryWobble*3.2;L.vrot+=R(-70,70)*PARAMS.recoveryWobble;}
         dust(L,L.vy>190?3:1);L.vy=0;}
     }
   }
   /* springs: rotation, squash, slump offset, mirror flip */
-  L.vrot+=((L.targetRot-L.rot)*PARAMS.rotSpring-L.vrot*PARAMS.rotDamping)*dt;L.rot=clamp(L.rot+L.vrot*dt,-PARAMS.maxRotation,PARAMS.maxRotation);
+  L.vrot+=((L.targetRot-L.rot)*150-L.vrot*15)*dt;L.rot=clamp(L.rot+L.vrot*dt,-PARAMS.maxRotation,PARAMS.maxRotation);
   L.vsy+=((L.targetSy-L.sy)*PARAMS.squashSpring-L.vsy*PARAMS.squashDamping)*dt;L.sy=clamp(L.sy+L.vsy*dt,.6,1.3);
   L.vsx+=((L.targetSx-L.sx)*PARAMS.squashSpring-L.vsx*PARAMS.squashDamping)*dt;L.sx=clamp(L.sx+L.vsx*dt,.55,1.35);
-  L.yOff+=(L.targetYOff-L.yOff)*Math.min(1,dt*PARAMS.slumpRate);
-  L.mirror+=(L.mirrorTarget-L.mirror)*Math.min(1,dt*PARAMS.mirrorRate);
+  L.yOff+=(L.targetYOff-L.yOff)*Math.min(1,dt*7);
+  L.mirror+=(L.mirrorTarget-L.mirror)*Math.min(1,dt*9);
   if(Math.abs(L.mirrorTarget-L.mirror)<.02)L.mirror=L.mirrorTarget;
   L.tremble*=Math.exp(-PARAMS.trembleDecay*dt);
   /* draw() runs once per physics frame, not per substep */
@@ -1441,19 +1467,19 @@ function impactFx(L,impact){
   dust(L,impact>150?3:2);
 }
 function noteHit(a,b,impact,dir){
-  if(impact<=PARAMS.pileupThreshold*0.85)return;
+  if(impact<=35*0.85)return;
   a.collided=b.collided=true;
   if(a.floorY===GROUND&&b.floorY===GROUND){a.pileHit=b.pileHit=true;}
   const leader=a===leaderRef?a:(b===leaderRef?b:null);
   const other=leader===a?b:a;
-  if(leader&&other&&other.floorY===GROUND&&impact>PARAMS.pileupThreshold&&!leaderBraced&&!leaderHit){
+  if(leader&&other&&other.floorY===GROUND&&impact>35&&!leaderBraced&&!leaderHit){
     leaderHit=true;leader.walking=false;leader.desired=0;
     leader.mirrorTarget=-1;leader.targetRot=dir*R(6,10)*PARAMS.impactFxGain;
   }
 }
 function collideLetters(group,dir){
   const stiff=PARAMS.collisionStiffness;
-  for(let iter=0;iter<PARAMS.solverIterations;iter++){
+  for(let iter=0;iter<4;iter++){
     for(let a=0;a<group.length;a++)for(let b=a+1;b<group.length;b++){
       const A=group[a],B=group[b];
       if(A.cleared||B.cleared)continue;
@@ -1471,7 +1497,7 @@ function collideLetters(group,dir){
           const impact=-vn,e=impact>45?clamp(PARAMS.restitution*pers,0,1.2):0;
           const j=-(1+e)*vn/invSum;
           A.vx-=j*nx*invA;B.vx+=j*nx*invB;
-          const jt=-(B.vy-A.vy)*(PARAMS.friction*PARAMS.frictionGainH*Math.max(0,pers))/invSum; /* friction */
+          const jt=-(B.vy-A.vy)*(PARAMS.friction*0.72*Math.max(0,pers))/invSum; /* friction */
           A.vy-=jt*invA;B.vy+=jt*invB;
           if(A.vy<-70)A.air=true;
           if(B.vy<-70)B.air=true;
@@ -1535,7 +1561,7 @@ function setHook(group,ox,oy,rot,dir,capture,opts){
   const dt=(now-prev.t)/1000;
   hookBody={group,ox,oy,rot,dir,capture,t:now,
     prevOx:prev.ox,prevOy:prev.oy,prevRot:prev.rot,
-    pushCap:((opts&&opts.pushCap)||1.6)*PARAMS.hookPushGain,
+    pushCap:((opts&&opts.pushCap)||1.6)*1,
     impulseCap:(opts&&opts.impulseCap)||PARAMS.hookImpulse,
     vx:dt>.003?clamp((ox-prev.ox)/dt,-3200,3200):0,
     vy:dt>.003?clamp((oy-prev.oy)/dt,-3200,3200):0,
@@ -1568,7 +1594,7 @@ function captureHook(group,gripped,dir,centerOffU){
   if(!hookBody)return;
   const r=hookBody.rot*Math.PI/180,c=Math.cos(r),sn=Math.sin(r);
   const sorted=[...gripped].sort((a,b)=>uPos(a,dir)-uPos(b,dir));
-  const spacing=group.reduce((a,L)=>a+L.w,0)/Math.max(1,group.length)*PARAMS.scoopSpacing;
+  const spacing=group.reduce((a,L)=>a+L.w,0)/Math.max(1,group.length)*0.82;
   const uOrigin=dir*(hookBody.ox-stageW()/2);
   sorted.forEach((L,k)=>{
     const slotU=uOrigin+centerOffU+(k-(sorted.length-1)/2)*spacing;
@@ -1585,8 +1611,8 @@ function hookCollide(dt){
       if(L.cleared||!L.hookLocal)continue;
       const t=hookPoint([L.hookLocal.x,L.hookLocal.y],hb);
       t[0]-=hb.vx*.035*(1+PARAMS.hookTension); /* pendulum lag behind the fast hook */
-      const ax=clamp((t[0]-wx(L))*hb.capture-L.vx*PARAMS.captureDamping,-PARAMS.captureAccelCap,PARAMS.captureAccelCap);
-      const ay=clamp((t[1]-cy(L))*hb.capture-L.vy*PARAMS.captureDamping,-PARAMS.captureAccelCap,PARAMS.captureAccelCap);
+      const ax=clamp((t[0]-wx(L))*hb.capture-L.vx*14,-4200,4200);
+      const ay=clamp((t[1]-cy(L))*hb.capture-L.vy*14,-4200,4200);
       const cap=Math.max(PARAMS.maxVelocity,PARAMS.hookSpeed*PARAMS.hookPullBoost*PARAMS.scoopSpeedGain);
       L.vx=clamp(L.vx+ax*dt,-cap,cap); /* scoop travel speed bound */
       if(L.air||ay<-420){L.vy+=ay*dt;if(L.vy<-60)L.air=true;}
@@ -1609,7 +1635,7 @@ function hookCollide(dt){
       const t=clamp(((cx-ax)*abx+(cyy-ay)*aby)/len2,0,1);
       const px=ax+abx*t,py=ay+aby*t;
       const ddx=cx-px,ddy=cyy-py,dist=Math.hypot(ddx,ddy);
-      const pen=r+PARAMS.hookStrokeRadius-dist;
+      const pen=r+4.5-dist;
       if(pen>0&&(!best||pen>best.pen)){
         const inv=dist>.001?1/dist:0;
         best={pen,px,py,nx:dist>.001?ddx*inv:0,ny:dist>.001?ddy*inv:-1};
@@ -1633,7 +1659,7 @@ function hookCollide(dt){
           const px=ax+abx*t,py=ay+aby*t;
           const qx=clamp(px,_ivA[0],_ivA[1]),qy=clamp(py,_ivA[2],_ivA[3]);
           const dist=Math.hypot(px-qx,py-qy);
-          const pen=PARAMS.hookStrokeRadius-dist;
+          const pen=4.5-dist;
           if(pen>0&&(!shapeBest||pen>shapeBest.pen)){
             const nx=_ivA[4]-px,ny=_ivA[5]-py,nl=Math.hypot(nx,ny)||1;
             shapeBest={pen,px,py,nx:nx/nl,ny:ny/nl};
@@ -1656,10 +1682,10 @@ function hookCollide(dt){
     const vn=rvx*best.nx+rvy*best.ny;
     L.collided=true;L.trembled=true;
     if(vn<0){
-      const impact=-vn,dvn=Math.min(-PARAMS.hookImpulseGain*vn/Math.sqrt(Math.max(.2,L.mass||1)),hb.impulseCap); /* mass-aware */
+      const impact=-vn,dvn=Math.min(-1.18*vn/Math.sqrt(Math.max(.2,L.mass||1)),hb.impulseCap); /* mass-aware */
       L.vx+=dvn*best.nx;L.vy+=dvn*best.ny;
       const tx=-best.ny,ty=best.nx,vt=clamp(rvx*tx+rvy*ty,-320,320); /* friction */
-      L.vx-=vt*tx*PARAMS.friction*PARAMS.hookFrictionGain;L.vy-=vt*ty*PARAMS.friction*PARAMS.hookFrictionGain; /* fraction, never overshoots */
+      L.vx-=vt*tx*PARAMS.friction*0.8;L.vy-=vt*ty*PARAMS.friction*0.8; /* fraction, never overshoots */
       L.vrot+=(vt*R(.25,.55)+(best.px-cx)*2.2+R(-40,40))*PARAMS.spinFactor*1; /* contact-offset torque */
       impactFx(L,Math.min(impact,320));
       L.vx=clamp(L.vx,-PARAMS.maxVelocity,PARAMS.maxVelocity);L.vy=clamp(L.vy,-430,430);
@@ -1688,7 +1714,7 @@ function physics(t){
      cap substeps per frame so CPU stays bounded, and cap the substep
      size so a max-velocity letter moves < ~12px per substep — time
      dilates instead of tunnelling through letters or the hook. */
-  const n=clamp(Math.ceil(dt*PARAMS.substepRate),1,72);
+  const n=clamp(Math.ceil(dt*120),1,72);
   dt=Math.min(dt,n/45);
   simMs+=dt*1000;
   dt/=n;
@@ -1752,7 +1778,7 @@ async function go(dir){
   if(act('title-hold')&&PARAMS.titleHoldTime>0)await sleep(PARAMS.titleHoldTime); /* title hold */
   /* 1 — exit-side end letter steps to the platform edge, steps off */
   if(act('approach-edge')){
-    leader.walking=true;leader.desired=clamp(W*PARAMS.approachSpeedFactor,140,270);leader.accel=PARAMS.approachAccel*s;
+    leader.walking=true;leader.desired=clamp(W*PARAMS.approachSpeedFactor,140,270);leader.accel=720*s;
     if(!await until(()=>uPos(leader,dir)>=uEdge-4,4200)){
       /* recovery: never step off mid-platform — arrive at the edge */
       leader.x=dir*uEdge-leader.baseCx;leader.vx=0;
@@ -1763,31 +1789,31 @@ async function go(dir){
   if(W20&&act('false-start')){ /* whimsy 20: peer down, false start, re-approach, peer again.
        peerChance=0 means nobody peers at any whimsy — false start stays. */
     if(act('peer-down')&&PARAMS.peerChance>0){
-      leader.targetRot=dir*R(13,18)*PARAMS.peerTiltGain;leader.targetYOff=5*PARAMS.peerTiltGain;leader.tremble=Math.max(leader.tremble,R(.8,1.6)*PARAMS.tremble);
-      await sleep(R(140,220)*PARAMS.peerHoldGain);leader.targetRot=0;leader.targetYOff=0;
+      leader.targetRot=dir*R(13,18)*1;leader.targetYOff=5*1;leader.tremble=Math.max(leader.tremble,R(.8,1.6)*PARAMS.tremble);
+      await sleep(R(140,220)*1);leader.targetRot=0;leader.targetYOff=0;
     }
     leader.walking=true;leader.desired=-R(72,92)*s*PARAMS.falseStartGain;leader.accel=520*s*PARAMS.falseStartGain; /* backwards, still facing the drop */
     if(!await until(()=>uPos(leader,dir)<=uEdge-18*s,700)){leader.x=dir*(uEdge-18*s)-leader.baseCx;leader.vx=0;}
     leader.walking=false;leader.desired=0;
     leader.tremble=Math.max(leader.tremble,R(1.6,2.6)*PARAMS.tremble);
-    leader.targetRot=-dir*R(7,11)*PARAMS.peerTiltGain;if(act('head-shake'))await sleep(90*PARAMS.whimsyBeatGain); /* head-shake: nope */
-    leader.targetRot=dir*R(5,8)*PARAMS.peerTiltGain;if(act('head-shake'))await sleep(80*PARAMS.whimsyBeatGain);leader.targetRot=0; /* ...fine */
+    leader.targetRot=-dir*R(7,11)*1;if(act('head-shake'))await sleep(90*PARAMS.whimsyBeatGain); /* head-shake: nope */
+    leader.targetRot=dir*R(5,8)*1;if(act('head-shake'))await sleep(80*PARAMS.whimsyBeatGain);leader.targetRot=0; /* ...fine */
     leader.walking=true;leader.desired=R(135,165)*s*PARAMS.falseStartGain;leader.accel=560*s*PARAMS.falseStartGain;
     if(!await until(()=>uPos(leader,dir)>=uEdge-4,1600)){leader.x=dir*uEdge-leader.baseCx;leader.vx=0;}
     leader.walking=false;leader.desired=0;
     if(!await until(()=>!leader.air,700)){leader.y=leader.floorY;leader.vy=0;leader.air=false;}
     if(act('peer-down')&&PARAMS.peerChance>0){
-      leader.targetRot=dir*R(13,18)*PARAMS.peerTiltGain;leader.targetYOff=5*PARAMS.peerTiltGain;leader.tremble=Math.max(leader.tremble,R(.8,1.6)*PARAMS.tremble);
-      await sleep(R(120,200)*PARAMS.peerHoldGain);leader.targetRot=0;leader.targetYOff=0;
+      leader.targetRot=dir*R(13,18)*1;leader.targetYOff=5*1;leader.tremble=Math.max(leader.tremble,R(.8,1.6)*PARAMS.tremble);
+      await sleep(R(120,200)*1);leader.targetRot=0;leader.targetYOff=0;
     }
   }
   if((!W20||!act('false-start'))&&act('peer-down')&&Math.random()<PARAMS.peerChance){ /* peer down before stepping off */
-    leader.targetRot=dir*R(13,18)*PARAMS.peerTiltGain;leader.targetYOff=5*PARAMS.peerTiltGain;
+    leader.targetRot=dir*R(13,18)*1;leader.targetYOff=5*1;
     leader.tremble=Math.max(leader.tremble,R(.8,1.6)*PARAMS.tremble);
-    await sleep(R(130,220)*PARAMS.peerHoldGain);leader.targetRot=0;leader.targetYOff=0;
+    await sleep(R(130,220)*1);leader.targetRot=0;leader.targetYOff=0;
   }
-  if(act('crouch')){leader.targetSy=PARAMS.crouchSquash;await sleep(PARAMS.crouchTime);leader.targetSy=1;}
-  if(act('step-off-drop'))stepOff(leader,dir,R(38,52)*s*PARAMS.stepOffGain); /* barely any height, no hop up */
+  if(act('crouch')){leader.targetSy=0.78;await sleep(PARAMS.crouchTime);leader.targetSy=1;}
+  if(act('step-off-drop'))stepOff(leader,dir,R(38,52)*s*1); /* barely any height, no hop up */
   else{leader.floorY=GROUND;leader.y=GROUND;leader.vx=dir*R(38,52)*s;}
   if(!await until(()=>!leader.air,1100)){leader.y=leader.floorY;leader.vy=0;leader.air=false;}
   await sleep(R(30,70));
@@ -1798,7 +1824,7 @@ async function go(dir){
   let lookBackAt=performance.now()+R(500,900)/speedFactor;
   await until(()=>{ /* timeout handled by the arrival recovery below */
     const dist=bumbleUntil-uPos(leader,dir);
-    leader.desired=clamp(dist*PARAMS.bumbleApproach,bumble,PARAMS.bumbleTopSpeed*s);
+    leader.desired=clamp(dist*0.82,bumble,PARAMS.bumbleTopSpeed*s);
     if(act('look-back')&&PARAMS.leaderLookBack>0&&performance.now()>lookBackAt){ /* look back */
       lookBackAt=performance.now()+R(650,1150)/speedFactor;
       if(Math.random()<PARAMS.leaderLookBack/100){
@@ -1818,7 +1844,7 @@ async function go(dir){
          with a proper delay between yells. Others jump in time and
          tremble; each yell sends a random ~33% of them walking. */
   leader.mirrorTarget=act('mirror-turn')?-1:1;
-  await sleep(PARAMS.mirrorDelay);
+  await sleep(90);
   if(act('leader-ego')&&PARAMS.leaderEgo>0){ /* pose and preen before yelling */
     leader.targetSy=1+.16*(PARAMS.leaderEgo/100);leader.targetRot=dir*R(4,8)*(PARAMS.leaderEgo/100);
     leader.tremble=Math.max(leader.tremble,R(.5,1.1)*PARAMS.tremble*(PARAMS.leaderEgo/100));
@@ -1853,15 +1879,15 @@ async function go(dir){
       const stick=p+Math.sin(p*Math.PI*5)*PARAMS.incomingBounce*(1-p); /* stick-slip skid */
       const e=stick*stick*(3-2*stick);
       incoming.forEach((L,k)=>{
-        const pk=clamp(e*PARAMS.incomingLead-k*(.008+PARAMS.staggeredEntrance*.055),0,1);
+        const pk=clamp(e*1.07-k*(.008+PARAMS.staggeredEntrance*.055),0,1);
         const from=startX-dir*L.baseCx*PARAMS.incomingBunch; /* bunched together */
         const to=-L.baseCx*0.18;              /* still squished */
         L.x=from+(to-from)*pk;
         L.sx=L.targetSx=PARAMS.incomingSquish+(1-PARAMS.incomingSquish)*pk;
         L.targetRot=-dir*L.lean*(1-pk*pk*pk)+(L.misRot||0)*pk; /* heels dug in; stop leaning as it is pushed up */
         L.targetYOff=(L.misY||0)*pk;
-        L.targetSy=PARAMS.incomingSquashY;
-        if(p<1&&Math.random()<Math.min(1,PARAMS.incomingTrembleChance))L.tremble=Math.max(L.tremble,R(.5,1.2)*PARAMS.tremble);
+        L.targetSy=0.97;
+        if(p<1&&Math.random()<Math.min(1,0.02))L.tremble=Math.max(L.tremble,R(.5,1.2)*PARAMS.tremble);
       });
       const trail=incoming.reduce((m,L)=>dir>0?Math.min(m,L.baseCx+L.x-L.w/2):Math.max(m,L.baseCx+L.x+L.w/2),dir>0?1e9:-1e9);
       const teeX=W/2+trail-dir*16-8,teeY=platformY()-30;
@@ -1927,9 +1953,9 @@ async function go(dir){
       if(dragStarted)return;
     }
     L.el.style.zIndex=4;
-    L.baseSpeed=Math.max(bumble*R(1.5,1.85)*PARAMS.followerGain*PARAMS.followerSpeedGain,58*s*PARAMS.followerFloorGain);
-    L.cap=Math.max(R(PARAMS.followerCapSpeed-20,PARAMS.followerCapSpeed+20)*s*PARAMS.followerGain,150*s*PARAMS.followerFloorGain);
-    L.desired=L.baseSpeed;L.accel=Math.max(PARAMS.followerAccel*s*PARAMS.followerGain,140*s*PARAMS.followerFloorGain);L.walking=true;
+    L.baseSpeed=Math.max(bumble*R(1.5,1.85)*PARAMS.followerGain*PARAMS.followerSpeedGain,58*s*1);
+    L.cap=Math.max(R(PARAMS.followerCapSpeed-20,PARAMS.followerCapSpeed+20)*s*PARAMS.followerGain,150*s*1);
+    L.desired=L.baseSpeed;L.accel=Math.max(300*s*PARAMS.followerGain,140*s*1);L.walking=true;
     if(!await until(()=>uPos(L,dir)>=uEdge-R(Math.max(0,11-9),11+9)*s||dragStarted,5200)
         &&!dragStarted&&L.floorY===0){
       /* recovery: arrive at the platform edge rather than stepping
@@ -1943,15 +1969,15 @@ async function go(dir){
     }
     if(dragStarted)return;
     if(L.floorY===0&&act('peer-down')&&Math.random()<PARAMS.peerChance){ /* peer down (any whimsy) */
-      L.targetRot=dir*R(13,19)*PARAMS.peerTiltGain;L.targetYOff=5*PARAMS.peerTiltGain;L.tremble=Math.max(L.tremble,R(.8,1.8)*PARAMS.tremble);
-      await sleep(R(140,240)*PARAMS.peerHoldGain);L.targetRot=0;L.targetYOff=0;
+      L.targetRot=dir*R(13,19)*1;L.targetYOff=5*1;L.tremble=Math.max(L.tremble,R(.8,1.8)*PARAMS.tremble);
+      await sleep(R(140,240)*1);L.targetRot=0;L.targetYOff=0;
     }
     if(dragStarted)return;
     if(L.floorY===0){
-      if(act('step-off-drop'))stepOff(L,dir,R(46,76)*s*PARAMS.stepOffGain);
+      if(act('step-off-drop'))stepOff(L,dir,R(46,76)*s*1);
       else{L.floorY=GROUND;L.y=GROUND;L.vx=dir*R(46,76)*s;}
     }
-    L.desired=Math.max(R(PARAMS.followerRunSpeed-30,PARAMS.followerRunSpeed+30)*s*PARAMS.followerGain,120*s*PARAMS.followerFloorGain);L.walking=true; /* run to the pileup */
+    L.desired=Math.max(R(PARAMS.followerRunSpeed-30,PARAMS.followerRunSpeed+30)*s*PARAMS.followerGain,120*s*1);L.walking=true; /* run to the pileup */
   };
   leaderBraced=true; /* early waves may pile into him mid-yell; he holds */
   for(let y=0;y<yellN;y++){
@@ -1970,7 +1996,7 @@ async function go(dir){
     yell.textContent='!';
     yell.style.fontSize=PARAMS.yellSize+'px';
     yell.style.color='hsl(0 '+PARAMS.yellSaturation+'% 52%)';
-    yell.style.left=(wx(leader)-dir*(leader.w/2+PARAMS.yellOffset)-3)+'px';
+    yell.style.left=(wx(leader)-dir*(leader.w/2+12)-3)+'px';
     yell.style.top=(platformY()+GROUND-leader.h-PARAMS.yellSize-6)+'px';
     leader.tremble=Math.max(leader.tremble,R(1.4,2.2)*PARAMS.tremble*(0.7+0.6*(PARAMS.whimsy/100)));
     yell.style.opacity=act('yell')?'1':'0';
@@ -1984,7 +2010,7 @@ async function go(dir){
       const echo=document.createElement('div');echo.className='yell';echo.textContent='!';
       echo.style.fontSize=(PARAMS.yellSize*(.72-ec*.13))+'px';
       echo.style.color='hsl(0 '+PARAMS.yellSaturation+'% 52%)';
-      echo.style.left=(wx(leader)-dir*(leader.w/2+PARAMS.yellOffset+13+ec*11)-3)+'px';
+      echo.style.left=(wx(leader)-dir*(leader.w/2+12+13+ec*11)-3)+'px';
       echo.style.top=(platformY()+GROUND-leader.h-PARAMS.yellSize-6+ec*4)+'px';
       stage.appendChild(echo);
       echo.animate([{opacity:.75},{opacity:.75,offset:.4},{opacity:0}],
@@ -2011,20 +2037,20 @@ async function go(dir){
          gain speed as they close, until the traffic pileup jams
          on-screen behind the leader. */
   if(W40&&act('double-take')){ /* whimsy 40: double-take before turning */
-    leader.targetRot=dir*R(8,12)*PARAMS.peerTiltGain;await sleep(200*PARAMS.whimsyBeatGain);
-    leader.targetRot=-dir*R(6,10)*PARAMS.peerTiltGain;leader.tremble=Math.max(leader.tremble,1.6*PARAMS.tremble);
+    leader.targetRot=dir*R(8,12)*1;await sleep(200*PARAMS.whimsyBeatGain);
+    leader.targetRot=-dir*R(6,10)*1;leader.tremble=Math.max(leader.tremble,1.6*PARAMS.tremble);
     await sleep(220*PARAMS.whimsyBeatGain);leader.targetRot=0;
   }
   leaderBraced=false;
   leader.mirrorTarget=1;
-  if(!leaderHit){leader.walking=true;leader.desired=bumble*R(.76,.86)*PARAMS.resumeSpeedGain;leader.accel=PARAMS.resumeAccel*s;}
-  rest.forEach(L=>{if(L.walking)L.baseSpeed=Math.max(bumble*R(1.42,1.62)*PARAMS.followerGain*PARAMS.followerSpeedGain,54*s*PARAMS.followerFloorGain);});
+  if(!leaderHit){leader.walking=true;leader.desired=bumble*R(.76,.86)*PARAMS.resumeSpeedGain;leader.accel=120*s;}
+  rest.forEach(L=>{if(L.walking)L.baseSpeed=Math.max(bumble*R(1.42,1.62)*PARAMS.followerGain*PARAMS.followerSpeedGain,54*s*1);});
   await until(()=>{
     if(uPos(leader,dir)>=uMax&&leader.walking){leader.walking=false;leader.desired=0;}
     for(const L of rest){
       if(!L.walking)continue;
       const dist=uPos(leader,dir)-uPos(L,dir);
-      L.desired=Math.min(L.cap,L.baseSpeed+Math.max(0,PARAMS.pileupRange*s-dist)*PARAMS.pileupGain*PARAMS.followerGain);
+      L.desired=Math.min(L.cap,L.baseSpeed+Math.max(0,320*s-dist)*PARAMS.pileupGain*PARAMS.followerGain);
     }
     /* every follower body-hit the pileup — or jammed solid against it
        (gentle arrivals / high threshold must not stall the sequence);
@@ -2033,8 +2059,8 @@ async function go(dir){
       leader.desired*=1-.5*(PARAMS.alphabetSolidarity/100); /* wait for stragglers */
     return (leaderHit||rest.length===0||uPos(leader,dir)>=uMax-2)
       &&rest.every(L=>L.pileHit||(L.floorY===GROUND
-        &&uPos(leader,dir)-uPos(L,dir)<(leader.w+L.w)*PARAMS.jamDistanceGain*1.8
-        &&Math.abs(L.vx)<Math.max(PARAMS.jamSpeed,65)));
+        &&uPos(leader,dir)-uPos(L,dir)<(leader.w+L.w)*1.7*1.8
+        &&Math.abs(L.vx)<Math.max(80,65)));
   },6800);
   /* recovery: pileup never formed (gentle extremes / dilated physics).
      The hook captures by position either way — mark the jam, stop the
@@ -2084,7 +2110,7 @@ async function go(dir){
     },k*75/speedFactor));
     await sleep((300+old.length*45)*PARAMS.whimsyBeatGain);
   }
-  await Promise.race([pushIn,sleep(PARAMS.hookWaitCap)]); /* incoming mostly arrived; hook need not wait */
+  await Promise.race([pushIn,sleep(2600)]); /* incoming mostly arrived; hook need not wait */
   if(W60&&act('backwards-letter')){ /* whimsy 60: one incoming letter arrived backwards */
     const backwards=incoming[Math.floor(Math.random()*incoming.length)];
     if(backwards){
@@ -2119,7 +2145,7 @@ async function go(dir){
     while(true){
       const tp=phase(teleT0,teleW0,PARAMS.hookTelegraph);
       const peek=Math.sin(tp*Math.PI);
-      drawHook(W/2+dir*(W/2+130-95*peek),platformY()-PARAMS.hookOverHeight,-dir*10,dir,.25+.75*peek);
+      drawHook(W/2+dir*(W/2+130-95*peek),platformY()-74,-dir*10,dir,.25+.75*peek);
       old.forEach(L=>{L.tremble=Math.max(L.tremble,peek*R(.6,1.4)*PARAMS.tremble);});
       if(tp>=1)break;
       await sleep(16);
@@ -2129,12 +2155,12 @@ async function go(dir){
   let yank=0;
   while(remaining.length){
     /* defensive: anything already offstage counts as taken */
-    for(const L of remaining)if(dir>0?wx(L)>W+PARAMS.clearMargin:wx(L)<-PARAMS.clearMargin){L.cleared=true;L.el.remove();}
+    for(const L of remaining)if(dir>0?wx(L)>W+26:wx(L)<-26){L.cleared=true;L.el.remove();}
     remaining=remaining.filter(L=>!L.cleared);
     if(!remaining.length)break;
     yank++;
     const slip=yank>=Math.max(1,PARAMS.maxYanks)?0
-      :PARAMS.slipChance*(yank===1?1:PARAMS.slipDecay);
+      :PARAMS.slipChance*(yank===1?1:0.35);
     const hookMiss=yank===1&&PARAMS.hookMissChance>0&&Math.random()<PARAMS.hookMissChance;
     let gripped=hookMiss?[]:remaining.filter(()=>Math.random()>=slip);
     if(!hookMiss&&!gripped.length)gripped=[remaining[Math.floor(Math.random()*remaining.length)]];
@@ -2146,10 +2172,10 @@ async function go(dir){
     }
     const leftU=Math.min(...remaining.map(L=>uPos(L,dir)));
     const rightU=Math.max(...remaining.map(L=>uPos(L,dir)));
-    const targetU=leftU-PARAMS.hookReach+PARAMS.hookTargetBias*(rightU-leftU)*.5;
-    const overY=platformY()-PARAMS.hookOverHeight; /* curve clears the heads */
-    const gripY=platformY()+GROUND-PARAMS.hookGripHeight; /* curve wraps the group */
-    let hookU=W/2+PARAMS.hookEntryDistance;  /* starts offscreen */
+    const targetU=leftU-16+0*(rightU-leftU)*.5;
+    const overY=platformY()-74; /* curve clears the heads */
+    const gripY=platformY()+GROUND-16; /* curve wraps the group */
+    let hookU=W/2+130;  /* starts offscreen */
     let snagged=false;
     /* entry: overhead, steady, slight ease as it reaches the far side */
     let last=simMs;
@@ -2301,9 +2327,9 @@ async function go(dir){
     /* keep travelling until every gripped letter is actually offstage:
        a weak hook spring / fast pull must not leave letters behind for
        phantom extra yanks when slip chance is 0 */
-    while((hookU<W/2+PARAMS.pullClearDistance||gripped.some(L=>!L.cleared))
-        &&hookU<W/2+W+280&&simMs-pullT0<12000*PARAMS.timeoutGain
-        &&performance.now()-pullW0<12000*PARAMS.timeoutGain/Math.max(.05,speedFactor)*3+4000){
+    while((hookU<W/2+120||gripped.some(L=>!L.cleared))
+        &&hookU<W/2+W+280&&simMs-pullT0<12000*1
+        &&performance.now()-pullW0<12000*1/Math.max(.05,speedFactor)*3+4000){
       const now=simMs,dt=(now-last)/1000;last=now;
       const rampP=PARAMS.pullRampTime>0?clamp((now-pullT0)/PARAMS.pullRampTime,0,1):1;
       const ramp=0.55+(1-0.55)*Math.pow(rampP,Math.max(.2,1+PARAMS.titleExitEase));
@@ -2318,7 +2344,7 @@ async function go(dir){
           if(!L.playingDead)L.targetRot+=dir*R(1,3.5);
           if(PARAMS.hookResistance>0)L.tremble=Math.max(L.tremble,PARAMS.hookResistance*R(1.2,2.6)*PARAMS.tremble);
           if(Math.random()<Math.min(1,PARAMS.dragTrembleChance))L.tremble=Math.max(L.tremble,R(.8,2)*PARAMS.tremble);
-          if(dir>0?wx(L)>W+PARAMS.clearMargin:wx(L)<-PARAMS.clearMargin){L.cleared=true;L.el.remove();}
+          if(dir>0?wx(L)>W+26:wx(L)<-26){L.cleared=true;L.el.remove();}
         }else{ /* slipped: knocked about, but never carried offstage */
           if(act('run-away')&&L.runAwayAt&&simMs>=L.runAwayAt&&!L.air){
             L.walking=true;L.desired=-PARAMS.runAwaySpeed; /* flee entry-ward */
@@ -2377,7 +2403,7 @@ async function go(dir){
   old[0].layer.remove();letters=incoming;oldGroup=incoming;collideGroups=[incoming];
   await pushIn; /* slow T pusher finishes here — it must never outlive the
                    sequence and fight the settle tween */
-  await sleep(PARAMS.postClearHold);
+  await sleep(130);
 
   /* 6 — hook yanks back overhead across the new title, tip grazing;
          letters react only on actual stroke contact, and the gentle
@@ -2482,9 +2508,9 @@ async function go(dir){
           if(!L.air&&Math.random()<.5)jump(L,R(80,170));dust(L,2);});
       }
     }
-    const flick=0.68+Math.random()*.5*PARAMS.furnaceFlicker; /* furnace flicker */
-    dark.style.opacity=String(clamp(env*PARAMS.darkAmount*PARAMS.furnaceBrightness,0,.45));
-    glow.style.opacity=String(clamp(env*flick*PARAMS.furnaceBrightness,0,PARAMS.glowCap));
+    const flick=0.68+Math.random()*.5*1; /* furnace flicker */
+    dark.style.opacity=String(clamp(env*0.38*PARAMS.furnaceBrightness,0,.45));
+    glow.style.opacity=String(clamp(env*flick*PARAMS.furnaceBrightness,0,0.8));
     glow.style.transform='scaleX('+(1+Math.random()*0.05)+')';
     glowTop.style.opacity=String(clamp(env*flick*0.4*PARAMS.furnaceBrightness,0,.34));
     if(!glowReacted&&p>=0.36){
@@ -2509,7 +2535,7 @@ async function go(dir){
       glowReacted2=true;
       incoming.forEach((L,k)=>{
         if(!wasTrembled[k]&&!L.air&&Math.random()<PARAMS.flareChance){
-          jump(L,R(150,240)*Math.max(s,.82)*PARAMS.flareJumpGain);
+          jump(L,R(150,240)*Math.max(s,.82)*1);
           L.tremble=Math.max(L.tremble,R(1.8,3.6)*PARAMS.tremble);
           L.vrot+=R(-80,80)*PARAMS.spinFactor;
         }else if(wasTrembled[k]){
@@ -2643,7 +2669,7 @@ function buildParams(){
   host.appendChild(presetRow);
   /* 0 — ultra module: one parameter, nothing -> maxed everything */
   const ultMod=mkModule('Ultra — everything, nothing to insanely broken',true);
-  mkNote(ultMod.det,'One parameter does everything, on a 0–400 scale where Barely Alive is basically 100. 0 = nothing: every expressive sub-parameter at its minimum, every action off. 100 = barely alive. 400 = insanely broken: every expressive sub-parameter at its maximum, every action on. In between it drives all ten super parameters and the action checklist along a physically-coupled curve (faster, harder hits land on heavier, softer bodies; chaos lags), blending to the literal minima below ~56 and maxima above ~363. Clock, solver, timing, speed and font parameters never blend to their extremes, so every ultra value stays playable — sequences complete and titles fit at 0 and 400 alike. Default 260 — reasonable, slightly excessive, physically consistent. Editing anything below ultra (super, action, override, sub-parameter, non-⚡ preset) releases it to custom; editing ultra resets manual tweaks and the override first. Editing ultra or a preset mid-sequence queues it for when the sequence ends (and fast-forwards). ⚡ presets above are ultra values.');
+  mkNote(ultMod.det,'One parameter does everything, on a 0–400 scale where Barely Alive is basically 100. 0 = nothing: every expressive sub-parameter at its minimum, every action off. 100 = barely alive. 400 = insanely broken: every expressive sub-parameter at its maximum, every action on. In between it drives all ten super parameters and the action checklist along a physically-coupled curve (violence and weight rise together so harder hits land on heavier, softer bodies; chaos lags whimsy; tempo never craters or maxes), blending to the literal minima below ~56 and maxima above ~363. Clock, timing, speed and font parameters never blend to their extremes, so every ultra value stays playable — sequences complete and titles fit at 0 and 400 alike. Default 260 — reasonable, slightly excessive, physically consistent (whimsy 38, tempo 52, violence 53, weight 53, squish 54, chaos 44, scale 52, hook menace 55, dread 46, production 54). Editing anything below ultra (super, action, override, sub-parameter, non-⚡ preset) releases it to custom; editing ultra resets manual tweaks and the override first. Editing ultra or a preset mid-sequence queues it for when the sequence ends (and fast-forwards). ⚡ presets above are ultra values.');
   const ultWrap=document.createElement('div');ultWrap.className='param wide ultra';
   const ultHead=document.createElement('div');ultHead.className='phead';
   const ultName=document.createElement('span');ultName.className='ov-name';
