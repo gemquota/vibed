@@ -34,6 +34,22 @@ body{font-family:system-ui;margin:0;background:#f4f4f4}
 .pname{border:none;background:none;padding:.15rem 0;font:inherit;color:#333;cursor:pointer;text-align:left;text-decoration:underline dotted #bbb;text-underline-offset:2px;min-height:1.6rem}
 .pname:active{color:#000}
 .param output{font-variant-numeric:tabular-nums;color:#888;white-space:nowrap}
+.param.deferred output{color:#9a5b00;font-weight:700}
+.ptools{margin-bottom:.45rem}
+.ptools input[type=search]{width:100%;box-sizing:border-box;padding:.5rem .6rem;border:1px solid #ccc;border-radius:10px;font:inherit;background:#fff;color:#222}
+.presets{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin-top:.45rem}
+.presets span{font-weight:700;color:#333}
+.presets button,.pgroup-tools button{border:1px solid #ccc;background:#fff;border-radius:999px;padding:.3rem .65rem;font:inherit;color:#222;cursor:pointer;min-height:2rem}
+.presets button:active,.pgroup-tools button:active{background:#eee}
+.pgroup-tools{display:flex;justify-content:flex-end;padding:.1rem .6rem 0}
+.pgroup-tools button{font-size:.95em;padding:.15rem .55rem;min-height:1.7rem}
+.param.modified .pname::before{content:'● ';color:#2563eb;font-size:.62em;vertical-align:.18em}
+.preset-reset{border:none;background:none;color:#2563eb;cursor:pointer;font-size:.95rem;line-height:1;padding:.1rem .15rem;min-height:1.6rem}
+.param[hidden],.pgroup[hidden]{display:none}
+.psearch-count{color:#888;margin-left:.35rem}
+.param.deferred .pname::after{content:' · queued';color:#9a5b00;font-weight:700}
+.cyc .arrow:focus-visible,.pname:focus-visible,.pgroup summary:focus-visible,.param input:focus-visible,.param select:focus-visible,.tipx:focus-visible,.ptools input:focus-visible,.presets button:focus-visible,.pgroup-tools button:focus-visible,.preset-reset:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+.pname[aria-expanded="true"]{color:#000;text-decoration-color:#000}
 .param input[type=range]{width:100%;margin:0;min-height:1.6rem}
 .param input[type=text]{width:100%;box-sizing:border-box;padding:.35rem .45rem;border:1px solid #ccc;border-radius:8px;font:inherit}
 .param input[type=color]{width:100%;height:1.9rem;border:1px solid #ccc;border-radius:8px;padding:0;background:#fff}
@@ -43,4 +59,4 @@ body{font-family:system-ui;margin:0;background:#f4f4f4}
 .tip b{display:block;margin-bottom:.2rem}
 .tip p{margin:0;color:#d8d8d8}
 .tipx{float:right;border:none;background:#333;color:#fff;border-radius:999px;width:1.7rem;height:1.7rem;cursor:pointer;font-size:.8rem}
-@media (prefers-reduced-motion:reduce){.cyc .ch{transition:none}}
+@media (prefers-reduced-motion:reduce){.cyc .ch,.cyc .plank,.cyc .arrow{transition:none}}

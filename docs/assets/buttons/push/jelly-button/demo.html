@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Jelly Button — vibed</title>
+<style>body{font-family:system-ui;display:grid;place-items:center;min-height:90vh;margin:0;background:#f4f4f4}
+.jelly{border:2px solid #111;background:#111;color:#fff;border-radius:16px;padding:.6em 1.2em;font:700 22px/1 system-ui;cursor:pointer}</style>
+<button class="jelly">Press me</button>
+<script>
+const el=document.currentScript.previousElementSibling;
+el.onclick=()=>el.animate([{transform:'scale(1,1)'},{transform:'scale(1.15,.8)',offset:.2},{transform:'scale(.92,1.12)',offset:.45},{transform:'scale(1.05,.95)',offset:.65},{transform:'scale(.98,1.02)',offset:.82},{transform:'scale(1,1)'}],{duration:650,easing:'ease-out'});
+</script>

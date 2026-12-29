@@ -44,7 +44,13 @@
    on the root; the demo builds grouped
    collapsible controls with tap-tooltips from the same definitions.
    Clicking an arrow mid-sequence speeds it up by data-speedup.
-   Reduced motion: instant swap. */
+   Reduced motion: instant swap (preference changes apply live).
+   ArrowLeft/ArrowRight cycle too. Layout parameters changed
+   mid-sequence are queued (marked in the controls) and applied when
+   the sequence ends. Choreography waits run on the physics sim clock,
+   so combined extremes (substep rate / frame cap / velocity / speed)
+   dilate time instead of tunnelling or desyncing; every wait has a
+   recovery if its condition never lands. */
 const DEFS=[
  /* group, key, label, min, max, step, default, unit, tooltip */
  ['Content','titles','page titles',null,null,null,'OVERVIEW, COMPONENTS, PLAYGROUND, SETTINGS','','Comma-separated page titles the header cycles through. Edit and tap away to apply.'],
@@ -65,7 +71,7 @@ const DEFS=[
  ['Choreography','yellGap','yell gap',200,2000,50,800,'ms','Delay between the three yells.'],
  ['Choreography','yellSize','! size',10,36,1,20,'px','Size of the plain ! above the leader. No circle, ever.'],
  ['Choreography','yellSaturation','! saturation',0,100,5,45,'%','Colour saturation of the !; it pulses saturation + brightness once per yell.'],
- ['Choreography','peerChance','peer chance',0,1,.05,.45,'','Chance a letter peers down before stepping off. Works at any whimsy; whimsy 20 adds the leader false start.'],
+ ['Choreography','peerChance','peer chance',0,1,.05,.45,'','Chance a letter peers down before stepping off. 0 = nobody peers, at any whimsy (whimsy 20 keeps the false start).'],
  ['Choreography','bumbleSpeed','bumble speed',40,130,1,61,'px/s','Leader walking speed. Followers start faster and gain.'],
  ['Choreography','followerGain','follower gain',.55,2.2,.05,1,'x','How hard followers accelerate into the pileup.'],
  ['Choreography','stopMargin','pileup stop',40,100,5,84,'px','How far from the exit edge the leader stops, so the pileup stays on-screen and the hook is needed. Capped on narrow stages so the leader can still step off the platform.'],
@@ -113,7 +119,7 @@ const DEFS=[
  ['Choreography','arrivalBunch','arrival bunching',0,0.65,0.01,0.18,'','How squished together the title still is on arrival, before settling.'],
  ['Choreography','incomingLead','push lead',0.9,1.35,0.01,1.07,'x','How far ahead of the push curve the first letters travel.'],
  ['Choreography','incomingSquashY','incoming squash Y',0.65,1,0.01,0.97,'x','Vertical squash of incoming letters while pushed.'],
- ['Choreography','incomingTrembleChance','incoming tremble chance',0,0.4,0.01,0.06,'/frame','Chance per frame an incoming letter trembles while pushed.'],
+ ['Choreography','incomingTrembleChance','incoming tremble chance',0,0.4,0.01,0.06,'/frame','Chance per 16ms frame an incoming letter trembles while pushed (scaled by frame interval, so the rate is frame-rate independent). 0 = never.'],
  ['Choreography','staggeredEntrance','staggered entrance',0,1,0.02,0,'','Extra per-letter stagger as the next title is pushed in: letters arrive one by one. 0 = as before.'],
  ['Choreography','pusherImpact','pusher impact',0,1,0.02,0,'','Thump when the pushed-in title arrives: squash, dust and a hop. 0 = off.'],
  ['Choreography','pusherRecoil','pusher recoil',0,1,0.02,0,'','Title bounces back against the T pusher on arrival, then settles. 0 = off.'],
@@ -211,7 +217,7 @@ const DEFS=[
  ['Physics','hitNoteFactor','hit note factor',0,1.6,0.02,0.85,'x','Impact fraction of pileup threshold that marks letters collided.'],
  ['Hook','hookSpeed','hook speed',110,560,10,290,'px/s','How fast the hook slides in past the pileup.'],
  ['Hook','hookPullBoost','pull boost',1,2.2,.05,1.3,'x','Pull-back speed relative to entry: slightly faster by default.'],
- ['Hook','slipChance','slip chance',0,.65,.01,.14,'','Chance each letter slips the hook grip per yank, forcing another pass.'],
+ ['Hook','slipChance','slip chance',0,.65,.01,.14,'','Chance each letter slips the hook grip per yank, forcing another pass. At least one letter is always gripped per yank, and the last yank grips everyone.'],
  ['Hook','maxYanks','max yanks',1,4,1,3,'','Hook passes before the grip is guaranteed (2nd/3rd yank for stragglers). Slip chance only applies when this is 2 or more.'],
  ['Hook','hookSpring','hook spring',40,420,5,165,'','Capture-spring strength holding gripped letters in the scoop.'],
  ['Hook','captureRadius','capture radius',.7,1.4,.05,1,'x','Size of the hook stroke collision body.'],
@@ -259,7 +265,7 @@ const DEFS=[
  ['Hook','clearMargin','clear margin',0,110,2,26,'px','How far offstage a letter must be to count as cleared.'],
  ['Hook','hookEntryDistance','hook entry distance',0,450,10,130,'px','How far offstage the hook starts its entry.'],
  ['Hook','pullClearDistance','pull clear distance',0,350,10,120,'px','How far past the edge the hook pulls before finishing.'],
- ['Hook','dragTrembleChance','drag tremble chance',0,0.4,0.01,0.08,'/frame','Chance per frame a dragged letter trembles.'],
+ ['Hook','dragTrembleChance','drag tremble chance',0,0.4,0.01,0.08,'/frame','Chance per 16ms frame a dragged letter trembles (scaled by frame interval, so the rate is frame-rate independent). 0 = never.'],
  ['Hook','scoopSpeedGain','scoop speed gain',1,2.2,0.02,1.15,'x','Speed ceiling for gripped letters relative to hook pull speed.'],
  ['Hook','stragglerJumpGain','straggler jump',0,2.6,0.05,1,'x','Straggler cowering jump height.'],
  ['Furnace','furnaceBrightness','brightness',0,1.2,.05,.45,'','Incinerator glow brightness. Faint by default; 0 = no glow (letters still react to the heat).'],
@@ -342,7 +348,23 @@ let speedFactor=PARAMS.speed;
 const root=document.querySelector('.cyc');
 const stage=root.querySelector('.stage'),dots=root.nextElementSibling;
 const prevBtn=root.querySelector('.prev'),nextBtn=root.querySelector('.next');
-const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reducedMq=matchMedia('(prefers-reduced-motion: reduce)');
+let reduced=reducedMq.matches;
+if(reducedMq.addEventListener)reducedMq.addEventListener('change',e=>{reduced=e.matches;});
+/* Layout parameters cannot apply mid-sequence (they would stale-date
+   every measured letter base): changes while busy are queued, marked
+   'queued' in the controls, and applied when the sequence ends. */
+const DEFERRED_KEYS=new Set(['titles','fontSize','letterSpacing','dotStyle',
+  'stageHeight','platformHeight','platformWidth','rowOffset','rowSlope','massVariance']);
+const deferred=new Set();
+function clearDeferred(){
+  deferred.clear();
+  document.querySelectorAll('.param.deferred').forEach(w=>{
+    w.classList.remove('deferred');
+    const o=w.querySelector('output');
+    if(o)o.textContent=o.textContent.replace(/ · queued$/,'').replace(/^queued$/,'');
+  });
+}
 const R=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const esc=c=>c.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -381,9 +403,33 @@ function readParams(){
   speedFactor=PARAMS.speed/(1+PARAMS.whimsySlowdown*(PARAMS.whimsy/100))*(ff?PARAMS.speedup:1);
   stage.style.setProperty('--rim-blur',PARAMS.rimBlur+'px');
 }
-const sleep=ms=>new Promise(r=>setTimeout(r,ms/speedFactor));
-async function until(cond,timeout){const t0=performance.now();
-  while(!cond()&&performance.now()-t0<timeout*PARAMS.timeoutGain/speedFactor)await sleep(PARAMS.frameInterval);}
+/* Choreography runs on the physics sim clock (simMs, advanced by the
+   physics loop), not the wall clock: under combined extremes the
+   physics dilates time, and waits/beats must dilate with it or the
+   choreography outruns the letters. Every wait also has a generous
+   wall-clock cap so a hidden tab (rAF paused) can never hang it. */
+let simMs=0;
+const sleep=ms=>new Promise(res=>{
+  const t0=simMs,w0=performance.now();
+  const wallCap=ms/Math.max(.05,speedFactor)*3+2500;
+  const tick=()=>{if(simMs-t0>=ms||performance.now()-w0>=wallCap)res();
+    else setTimeout(tick,8);};
+  tick();
+});
+/* Resolves true when cond lands, false on timeout — callers recover
+   (snap/land/mark) instead of assuming the condition happened. */
+async function until(cond,timeout){
+  const t0=simMs,w0=performance.now();
+  const wallCap=timeout*PARAMS.timeoutGain/Math.max(.05,speedFactor)*3+3000;
+  while(!cond()){
+    if(simMs-t0>=timeout*PARAMS.timeoutGain||performance.now()-w0>=wallCap)return cond();
+    await sleep(PARAMS.frameInterval);
+  }
+  return true;
+}
+/* Phase progress 0..1 on the sim clock, wall-stall forced to 1. */
+const phase=(t0,w0,dur)=>performance.now()-w0>dur/Math.max(.05,speedFactor)*3+2500
+  ?1:clamp((simMs-t0)/Math.max(1,dur),0,1);
 let letters=[],oldGroup=[],collideGroups=[],leaderHit=false,lastT=0,leaderRef=null,leaderBraced=false,leaderUMax=1e9,busySince=0,dragStarted=false,heatHazeOn=false;
 let hookBody=null,currentPlankHalf=0; /* hookBody: swept stroke-capsule collider */
 let GROUND=7; /* platform height param: barely any height by default */
@@ -392,6 +438,7 @@ function stageW(){return stage.clientWidth;}
 function platformY(){return stage.clientHeight-ROW;}
 function makeLayer(word,z){
   const layer=document.createElement('div');layer.className='layer';layer.style.zIndex=z;layer.style.paddingBottom=ROW+'px';
+  layer.setAttribute('aria-hidden','true'); /* stage aria-label announces the title */
   layer.innerHTML=[...word].map(c=>'<span class="ch">'+(c===' '?'&nbsp;':esc(c))+'</span>').join('');
   stage.appendChild(layer);
   const els=[...layer.querySelectorAll('.ch')];
@@ -419,7 +466,7 @@ function renderStatic(refit){
     +'<div class="tee-shaft"></div><div class="hook-shaft"></div>'
     +'<div class="hook"><svg viewBox="0 0 240 140" width="240" height="140" aria-hidden="true">'
     +'<path d="M238 34 H96 a38 38 0 1 0 38 38" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/></svg></div>'
-    +'<div class="glow glowtop"></div><div class="tee"></div><div class="yell"></div>';
+    +'<div class="glow glowtop"></div><div class="tee" aria-hidden="true"></div><div class="yell" aria-hidden="true"></div>';
   letters=makeLayer(PAGES[i],3);oldGroup=letters;collideGroups=[];hookBody=null;fitPlank(letters);
   if(!refit&&stageW()>0&&letters.length){
     /* auto-fit: shrink the font so the LONGEST title fits the stage —
@@ -573,7 +620,7 @@ function invMass(L,dir){
   return m/Math.max(.15,L.mass||1);
 }
 function impactFx(L,impact){
-  const now=performance.now();
+  const now=simMs;
   L.tremble=Math.max(L.tremble,clamp(impact/55,1.2,4.2)*PARAMS.tremble*PARAMS.impactFxGain);
   if(PARAMS.impactChainGain>0&&impact>80)for(const o of letters){
     if(o===L||o.cleared||o.layer!==L.layer)continue;
@@ -687,9 +734,9 @@ function hookPoint(pt,pose){
   return [pose.ox+lx*c-ly*sn,pose.oy+lx*sn+ly*c];
 }
 function setHook(group,ox,oy,rot,dir,capture,opts){
-  const now=performance.now();
+  const now=simMs; /* sim clock: hook velocity is sim-true under dilation */
   const prev=(hookBody&&hookBody.group===group)?hookBody:{ox,oy,rot,t:now};
-  const dt=(now-prev.t)/1000*speedFactor;
+  const dt=(now-prev.t)/1000;
   hookBody={group,ox,oy,rot,dir,capture,t:now,
     prevOx:prev.ox,prevOy:prev.oy,prevRot:prev.rot,
     pushCap:((opts&&opts.pushCap)||1.6)*PARAMS.hookPushGain,
@@ -800,7 +847,14 @@ let physDir=1;
 function physics(t){
   const raw=Math.min(PARAMS.maxFrameTime/1000,(t-lastT)/1000||.016);lastT=t;
   let dt=raw*speedFactor;
-  const n=Math.max(1,Math.ceil(dt*PARAMS.substepRate));dt/=n; /* substeps: no tunnelling */
+  /* Combined extremes (substep rate x frame cap x speed x velocity):
+     cap substeps per frame so CPU stays bounded, and cap the substep
+     size so a max-velocity letter moves < ~12px per substep — time
+     dilates instead of tunnelling through letters or the hook. */
+  const n=clamp(Math.ceil(dt*PARAMS.substepRate),1,72);
+  dt=Math.min(dt,n/45);
+  simMs+=dt*1000;
+  dt/=n;
   for(let s=0;s<n;s++){
     for(const L of letters)if(!L.cleared)step(L,dt,physDir);
     hookCollide(dt);
@@ -813,6 +867,7 @@ async function go(dir){
     ff=true;readParams();return; /* click again: speed up by data-speedup */
   }
   ff=false;dragStarted=false;readParams(); /* apply deferred layout/titles first */
+  if(deferred.size)clearDeferred();
   i=(i+dir+PAGES.length)%PAGES.length;
   if(reduced){renderStatic();return;}
   busy=true;busySince=performance.now();physDir=dir;leaderHit=false;leaderBraced=false;hookBody=null;
@@ -858,24 +913,32 @@ async function go(dir){
   if(PARAMS.titleHoldTime>0)await sleep(PARAMS.titleHoldTime); /* title hold */
   /* 1 — exit-side end letter steps to the platform edge, steps off */
   leader.walking=true;leader.desired=clamp(W*PARAMS.approachSpeedFactor,PARAMS.approachMinSpeed,PARAMS.approachMaxSpeed);leader.accel=PARAMS.approachAccel*s;
-  await until(()=>uPos(leader,dir)>=uEdge-4,4200);
+  if(!await until(()=>uPos(leader,dir)>=uEdge-4,4200)){
+    /* recovery: never step off mid-platform — arrive at the edge */
+    leader.x=dir*uEdge-leader.baseCx;leader.vx=0;
+  }
   leader.walking=false;leader.desired=0;
-  await until(()=>!leader.air,700);
-  if(W20){ /* whimsy 20: peer down, false start, re-approach, peer again */
-    leader.targetRot=dir*R(13,18)*PARAMS.peerTiltGain;leader.targetYOff=5*PARAMS.peerTiltGain;leader.tremble=Math.max(leader.tremble,R(.8,1.6)*PARAMS.tremble);
-    await sleep(R(300,430)*PARAMS.peerHoldGain);leader.targetRot=0;leader.targetYOff=0;
+  if(!await until(()=>!leader.air,700)){leader.y=leader.floorY;leader.vy=0;leader.air=false;}
+  if(W20){ /* whimsy 20: peer down, false start, re-approach, peer again.
+       peerChance=0 means nobody peers at any whimsy — false start stays. */
+    if(PARAMS.peerChance>0){
+      leader.targetRot=dir*R(13,18)*PARAMS.peerTiltGain;leader.targetYOff=5*PARAMS.peerTiltGain;leader.tremble=Math.max(leader.tremble,R(.8,1.6)*PARAMS.tremble);
+      await sleep(R(300,430)*PARAMS.peerHoldGain);leader.targetRot=0;leader.targetYOff=0;
+    }
     leader.walking=true;leader.desired=-R(38,50)*s*PARAMS.falseStartGain;leader.accel=300*s*PARAMS.falseStartGain; /* backwards, still facing the drop */
-    await until(()=>uPos(leader,dir)<=uEdge-24*s,900);
+    if(!await until(()=>uPos(leader,dir)<=uEdge-24*s,900)){leader.x=dir*(uEdge-24*s)-leader.baseCx;leader.vx=0;}
     leader.walking=false;leader.desired=0;
     leader.tremble=Math.max(leader.tremble,R(1.6,2.6)*PARAMS.tremble);
     leader.targetRot=-dir*R(7,11)*PARAMS.peerTiltGain;await sleep(170*PARAMS.whimsyBeatGain); /* head-shake: nope */
     leader.targetRot=dir*R(5,8)*PARAMS.peerTiltGain;await sleep(150*PARAMS.whimsyBeatGain);leader.targetRot=0; /* ...fine */
     leader.walking=true;leader.desired=R(80,105)*s*PARAMS.falseStartGain;leader.accel=320*s*PARAMS.falseStartGain;
-    await until(()=>uPos(leader,dir)>=uEdge-4,1600);
+    if(!await until(()=>uPos(leader,dir)>=uEdge-4,1600)){leader.x=dir*uEdge-leader.baseCx;leader.vx=0;}
     leader.walking=false;leader.desired=0;
-    await until(()=>!leader.air,700);
-    leader.targetRot=dir*R(13,18)*PARAMS.peerTiltGain;leader.targetYOff=5*PARAMS.peerTiltGain;leader.tremble=Math.max(leader.tremble,R(.8,1.6)*PARAMS.tremble);
-    await sleep(R(260,380)*PARAMS.peerHoldGain);leader.targetRot=0;leader.targetYOff=0;
+    if(!await until(()=>!leader.air,700)){leader.y=leader.floorY;leader.vy=0;leader.air=false;}
+    if(PARAMS.peerChance>0){
+      leader.targetRot=dir*R(13,18)*PARAMS.peerTiltGain;leader.targetYOff=5*PARAMS.peerTiltGain;leader.tremble=Math.max(leader.tremble,R(.8,1.6)*PARAMS.tremble);
+      await sleep(R(260,380)*PARAMS.peerHoldGain);leader.targetRot=0;leader.targetYOff=0;
+    }
   }
   if(!W20&&Math.random()<PARAMS.peerChance){ /* peer down before stepping off */
     leader.targetRot=dir*R(13,18)*PARAMS.peerTiltGain;leader.targetYOff=5*PARAMS.peerTiltGain;
@@ -884,14 +947,14 @@ async function go(dir){
   }
   leader.targetSy=PARAMS.crouchSquash;await sleep(PARAMS.crouchTime);leader.targetSy=1;
   stepOff(leader,dir,R(38,52)*s*PARAMS.stepOffGain); /* barely any height, no hop up */
-  await until(()=>!leader.air,1100);
+  if(!await until(()=>!leader.air,1100)){leader.y=leader.floorY;leader.vy=0;leader.air=false;}
   await sleep(R(90,160)*PARAMS.beatHoldGain);
 
   /* 2 — bumble to the stop point, bouncing gait, alternating tilt */
   leader.walking=true;leader.accel=PARAMS.bumbleAccel*s;
   const bumbleUntil=uMax-R(0,PARAMS.bumbleStopJitter)*s;
   let lookBackAt=performance.now()+R(500,900)/speedFactor;
-  await until(()=>{
+  await until(()=>{ /* timeout handled by the arrival recovery below */
     const dist=bumbleUntil-uPos(leader,dir);
     leader.desired=clamp(dist*PARAMS.bumbleApproach,bumble,PARAMS.bumbleTopSpeed*s);
     if(PARAMS.leaderLookBack>0&&performance.now()>lookBackAt){ /* look back */
@@ -903,6 +966,9 @@ async function go(dir){
     }
     return dist<=3;
   },4200);
+  /* recovery: badly short of the stop (physics dilated hard) — arrive,
+     or the pileup/hook geometry downstream is built on a fiction */
+  if(bumbleUntil-uPos(leader,dir)>60){leader.x=dir*(bumbleUntil-3)-leader.baseCx;leader.vx=0;}
   leader.walking=false;leader.desired=0;leader.mirrorTarget=1;
   await sleep(140*PARAMS.beatHoldGain);
 
@@ -925,7 +991,7 @@ async function go(dir){
   const pushIn=(async()=>{
     await sleep(PARAMS.incomingDelay); /* sim-ms like every other sleep */
     incoming[0].layer.style.opacity='';
-    const dur=R(PARAMS.incomingDuration-200,PARAMS.incomingDuration+200)*(0.85+PARAMS.whimsySlowdown*(PARAMS.whimsy/100))/PARAMS.tPusherSpeed,t0=performance.now();
+    const dur=R(PARAMS.incomingDuration-200,PARAMS.incomingDuration+200)*(0.85+PARAMS.whimsySlowdown*(PARAMS.whimsy/100))/PARAMS.tPusherSpeed,t0=simMs,w0=performance.now();
     if(tee.getAnimations)tee.getAnimations().forEach(a=>a.cancel());
     if(teeShaft&&teeShaft.getAnimations)teeShaft.getAnimations().forEach(a=>a.cancel());
     tee.textContent=dir>0?'⊣':'⊢';tee.style.opacity='1';tee.style.transform='';
@@ -937,7 +1003,7 @@ async function go(dir){
       L.misRot=R(-1,1)*PARAMS.pusherMisalignment*.22;
     }
     while(true){
-      const p=clamp((performance.now()-t0)*speedFactor/dur,0,1);
+      const p=phase(t0,w0,dur);
       const stick=p+Math.sin(p*Math.PI*5)*PARAMS.incomingBounce*(1-p); /* stick-slip skid */
       const e=stick*stick*(3-2*stick);
       incoming.forEach((L,k)=>{
@@ -949,7 +1015,7 @@ async function go(dir){
         L.targetRot=-dir*L.lean*(1-pk*pk*pk)+(L.misRot||0)*pk; /* heels dug in; stop leaning as it is pushed up */
         L.targetYOff=(L.misY||0)*pk;
         L.targetSy=PARAMS.incomingSquashY;
-        if(p<1&&Math.random()<PARAMS.incomingTrembleChance)L.tremble=Math.max(L.tremble,R(.5,1.2)*PARAMS.tremble);
+        if(p<1&&Math.random()<Math.min(1,PARAMS.incomingTrembleChance*PARAMS.frameInterval/16))L.tremble=Math.max(L.tremble,R(.5,1.2)*PARAMS.tremble);
       });
       const trail=incoming.reduce((m,L)=>dir>0?Math.min(m,L.baseCx+L.x-L.w/2):Math.max(m,L.baseCx+L.x+L.w/2),dir>0?1e9:-1e9);
       const teeX=W/2+trail-dir*16-8,teeY=platformY()-30;
@@ -976,9 +1042,9 @@ async function go(dir){
       await sleep(300);
     }
     if(PARAMS.pusherRecoil>0){ /* bounce back against the T, then settle */
-      const recT0=performance.now(),fromX=incoming.map(L=>L.x);
+      const recT0=simMs,recW0=performance.now(),fromX=incoming.map(L=>L.x);
       while(true){
-        const rp=clamp((performance.now()-recT0)*speedFactor/340,0,1);
+        const rp=phase(recT0,recW0,340);
         const off=-dir*Math.sin(rp*Math.PI)*26*PARAMS.pusherRecoil;
         incoming.forEach((L,k)=>{L.x=fromX[k]+off;});
         if(rp>=1)break;
@@ -987,9 +1053,9 @@ async function go(dir){
       incoming.forEach((L,k)=>{L.x=fromX[k];});
     }
     if(PARAMS.pusherDoubleTap>0&&Math.random()<PARAMS.pusherDoubleTap/100){
-      const fromX=incoming.map(L=>L.x),tapT0=performance.now();
+      const fromX=incoming.map(L=>L.x),tapT0=simMs,tapW0=performance.now();
       while(true){ /* back off, tap again */
-        const tp=clamp((performance.now()-tapT0)*speedFactor/420,0,1);
+        const tp=phase(tapT0,tapW0,420);
         const off=-dir*Math.sin(tp*Math.PI)*15;
         incoming.forEach((L,k)=>{L.x=fromX[k]+off;
           if(tp>.92)L.vsy-=1.6;});
@@ -1019,10 +1085,17 @@ async function go(dir){
     L.baseSpeed=Math.max(bumble*R(1.5,1.85)*PARAMS.followerGain*PARAMS.followerSpeedGain,58*s*PARAMS.followerFloorGain);
     L.cap=Math.max(R(PARAMS.followerCapSpeed-20,PARAMS.followerCapSpeed+20)*s*PARAMS.followerGain,150*s*PARAMS.followerFloorGain);
     L.desired=L.baseSpeed;L.accel=Math.max(PARAMS.followerAccel*s*PARAMS.followerGain,140*s*PARAMS.followerFloorGain);L.walking=true;
-    await until(()=>uPos(L,dir)>=uEdge-R(Math.max(0,PARAMS.followerEdgeSpread-9),PARAMS.followerEdgeSpread+9)*s||dragStarted,5200);
+    if(!await until(()=>uPos(L,dir)>=uEdge-R(Math.max(0,PARAMS.followerEdgeSpread-9),PARAMS.followerEdgeSpread+9)*s||dragStarted,5200)
+        &&!dragStarted&&L.floorY===0){
+      /* recovery: arrive at the platform edge rather than stepping
+         off from wherever the timeout caught it */
+      L.x=dir*uEdge-L.baseCx;L.vx=0;
+    }
     if(dragStarted)return;
     L.walking=false;L.desired=0;
-    await until(()=>!L.air||dragStarted,900); /* land the last hop-over first */
+    if(!await until(()=>!L.air||dragStarted,900)&&!dragStarted){
+      L.y=L.floorY;L.vy=0;L.air=false; /* land the last hop-over */
+    }
     if(dragStarted)return;
     if(L.floorY===0&&Math.random()<PARAMS.peerChance){ /* peer down (any whimsy) */
       L.targetRot=dir*R(13,19)*PARAMS.peerTiltGain;L.targetYOff=5*PARAMS.peerTiltGain;L.tremble=Math.max(L.tremble,R(.8,1.8)*PARAMS.tremble);
@@ -1114,6 +1187,13 @@ async function go(dir){
       &&rest.every(L=>L.pileHit||(L.floorY===GROUND
         &&uPos(leader,dir)-uPos(L,dir)<(leader.w+L.w)*PARAMS.jamDistanceGain&&Math.abs(L.vx)<PARAMS.jamSpeed));
   },6800);
+  /* recovery: pileup never formed (gentle extremes / dilated physics).
+     The hook captures by position either way — mark the jam, stop the
+     letters, and let the hook do its job instead of dragging runners. */
+  if(rest.some(L=>!L.pileHit)){
+    for(const L of old){L.pileHit=true;L.vx*=.25;}
+    leaderHit=true;
+  }
   for(const L of old){L.walking=false;L.desired=0;}
   await sleep(PARAMS.pileSettleTime); /* let the jumble settle, trembling — hook is coming */
   if(PARAMS.dominoGossip>0){ /* ripple through the settled pile */
@@ -1186,9 +1266,9 @@ async function go(dir){
     if(Math.random()<PARAMS.playingDead/100*.7){
       L.playingDead=true;L.targetRot=R(-1,1)*PARAMS.maxRotation;L.targetSy=.68;L.tremble=0;}});
   if(PARAMS.hookTelegraph>0){ /* loom overhead before entering */
-    const teleT0=performance.now();
+    const teleT0=simMs,teleW0=performance.now();
     while(true){
-      const tp=clamp((performance.now()-teleT0)*speedFactor/PARAMS.hookTelegraph,0,1);
+      const tp=phase(teleT0,teleW0,PARAMS.hookTelegraph);
       const peek=Math.sin(tp*Math.PI);
       drawHook(W/2+dir*(W/2+130-95*peek),platformY()-PARAMS.hookOverHeight,-dir*PARAMS.hookEntryTilt,dir,.25+.75*peek);
       old.forEach(L=>{L.tremble=Math.max(L.tremble,peek*R(.6,1.4)*PARAMS.tremble);});
@@ -1223,10 +1303,12 @@ async function go(dir){
     let hookU=W/2+PARAMS.hookEntryDistance;  /* starts offscreen */
     let snagged=false;
     /* entry: overhead, steady, slight ease as it reaches the far side */
-    let last=performance.now();
+    let last=simMs;
     const entryTarget=targetU-PARAMS.hookOvershoot;
+    const entryW0=performance.now();
     while(hookU>entryTarget){
-      const now=performance.now(),dt=(now-last)/1000*speedFactor;last=now;
+      if(performance.now()-entryW0>9000/Math.max(.05,speedFactor)+4000){hookU=entryTarget;break;} /* rAF stall */
+      const now=simMs,dt=(now-last)/1000;last=now;
       const dist=hookU-entryTarget;
       hookU-=PARAMS.hookSpeed*clamp(dist/PARAMS.hookEntryEase,PARAMS.hookEntryFloor,1)*dt;
       if(hookU<entryTarget)hookU=entryTarget;
@@ -1238,24 +1320,26 @@ async function go(dir){
           const snagL=remaining[Math.floor(Math.random()*remaining.length)];
           snagL.tremble=Math.max(snagL.tremble,R(2.4,4.4)*PARAMS.tremble);
           if(!snagL.air)jump(snagL,R(70,140));
-          const snagT0=performance.now(),snagDur=R(320,620)*(PARAMS.hookSnagging/100+.4);
+          const snagT0=simMs,snagW0=performance.now(),snagDur=R(320,620)*(PARAMS.hookSnagging/100+.4);
           while(true){
-            const sp=clamp((performance.now()-snagT0)*speedFactor/snagDur,0,1);
+            const sp=phase(snagT0,snagW0,snagDur);
             moveHook(remaining,W/2+dir*(hookU+Math.sin(sp*22)*3.5),overY+Math.sin(sp*17)*3,
               -dir*(PARAMS.hookEntryTilt+Math.sin(sp*20)*7),dir,0,
               {pushCap:1.1,impulseCap:PARAMS.hookImpulse*PARAMS.entryImpulseGain});
             if(sp>=1)break;
             await sleep(PARAMS.frameInterval);
           }
-          last=performance.now();
+          last=simMs;
         }
       }
       await sleep(PARAMS.frameInterval);
     }
     if(PARAMS.hookOvershoot>0){ /* back up to the real target */
-      last=performance.now();
+      last=simMs;
+      const overW0=performance.now();
       while(hookU<targetU){
-        const now=performance.now(),dt=(now-last)/1000*speedFactor;last=now;
+        if(performance.now()-overW0>6000/Math.max(.05,speedFactor)+3000){hookU=targetU;break;}
+        const now=simMs,dt=(now-last)/1000;last=now;
         hookU+=PARAMS.hookSpeed*.55*dt;
         if(hookU>targetU)hookU=targetU;
         moveHook(remaining,W/2+dir*hookU,overY,-dir*PARAMS.hookEntryTilt,dir,0,
@@ -1264,9 +1348,9 @@ async function go(dir){
       }
     }
     /* lower behind the group */
-    const lowT0=performance.now();
+    const lowT0=simMs,lowW0=performance.now();
     while(true){
-      const p=clamp((performance.now()-lowT0)*speedFactor/PARAMS.hookLowerTime,0,1);
+      const p=phase(lowT0,lowW0,PARAMS.hookLowerTime);
       const e=p*p*(3-2*p);
       moveHook(remaining,W/2+dir*targetU,overY+(gripY-overY)*e,
         -dir*(PARAMS.hookEntryTilt-(PARAMS.hookEntryTilt-PARAMS.hookGripTilt)*e),dir,0,
@@ -1275,9 +1359,9 @@ async function go(dir){
       await sleep(PARAMS.frameInterval);
     }
     if(PARAMS.hookFishing>0){ /* dangle and bob before gripping */
-      const fishT0=performance.now(),fishDur=PARAMS.hookFishing*5.2;
+      const fishT0=simMs,fishW0=performance.now(),fishDur=PARAMS.hookFishing*5.2;
       while(true){
-        const fp=clamp((performance.now()-fishT0)*speedFactor/fishDur,0,1);
+        const fp=phase(fishT0,fishW0,fishDur);
         const bob=Math.sin(fp*Math.PI*2*(1+PARAMS.hookFishing/45))*(4+PARAMS.hookFishing*.14)*(1-fp*.5);
         moveHook(remaining,W/2+dir*targetU,gripY+bob,-dir*PARAMS.hookGripTilt,dir,0,
           {pushCap:1.3,impulseCap:PARAMS.hookImpulse*PARAMS.lowerImpulseGain});
@@ -1289,9 +1373,9 @@ async function go(dir){
     captureHook(remaining,gripped,dir,(rightU-leftU)/2+PARAMS.scoopCenterOffset);
     gripped.forEach(L=>{L.targetSx*=PARAMS.gripSquish;if(!L.playingDead)L.targetRot+=R(-PARAMS.gripTiltSpread,PARAMS.gripTiltSpread);
       L.tremble=Math.max(L.tremble,R(1,2.4)*PARAMS.tremble);});
-    const sqT0=performance.now();
+    const sqT0=simMs,sqW0=performance.now();
     while(true){
-      const p=clamp((performance.now()-sqT0)*speedFactor/PARAMS.hookGripTime,0,1);
+      const p=phase(sqT0,sqW0,PARAMS.hookGripTime);
       moveHook(remaining,W/2+dir*targetU,gripY,-dir*PARAMS.hookGripTilt,dir,
         PARAMS.hookSpring*(PARAMS.springRampStart+(1-PARAMS.springRampStart)*p)*(1+PARAMS.hookTension),{pushCap:1.4});
       if(p>=1)break;
@@ -1307,10 +1391,10 @@ async function go(dir){
        slipped letters get shoved by the curve but stay on-stage */
     if(yank===1&&gripped.length&&PARAMS.hookSecondThoughts>0
         &&Math.random()<PARAMS.hookSecondThoughts/100){ /* hesitate, back up */
-      const hesT0=performance.now(),hesDur=R(340,560);
+      const hesT0=simMs,hesW0=performance.now(),hesDur=R(340,560);
       gripped.forEach(L=>{L.tremble=Math.max(L.tremble,R(1.4,2.8)*PARAMS.tremble);});
       while(true){
-        const hp=clamp((performance.now()-hesT0)*speedFactor/hesDur,0,1);
+        const hp=phase(hesT0,hesW0,hesDur);
         const back=Math.sin(hp*Math.PI)*PARAMS.hookSecondThoughts*.38;
         moveHook(remaining,W/2+dir*(targetU-back),gripY,-dir*PARAMS.hookGripTilt,dir,
           PARAMS.hookSpring*(1+PARAMS.hookTension),{pushCap:1.4});
@@ -1321,15 +1405,16 @@ async function go(dir){
     }
     if(PARAMS.hookTension>0)gripped.forEach(L=>{L.targetSy=1+.16*PARAMS.hookTension;});
     let escaped=false;
-    last=performance.now();
-    const pullT0=performance.now();
+    last=simMs;
+    const pullT0=simMs,pullW0=performance.now();
     /* keep travelling until every gripped letter is actually offstage:
        a weak hook spring / fast pull must not leave letters behind for
        phantom extra yanks when slip chance is 0 */
     while((hookU<W/2+PARAMS.pullClearDistance||gripped.some(L=>!L.cleared))
-        &&hookU<W/2+W+280&&performance.now()-pullT0<12000*PARAMS.timeoutGain/speedFactor){
-      const now=performance.now(),dt=(now-last)/1000*speedFactor;last=now;
-      const rampP=PARAMS.pullRampTime>0?clamp((now-pullT0)*speedFactor/PARAMS.pullRampTime,0,1):1;
+        &&hookU<W/2+W+280&&simMs-pullT0<12000*PARAMS.timeoutGain
+        &&performance.now()-pullW0<12000*PARAMS.timeoutGain/Math.max(.05,speedFactor)*3+4000){
+      const now=simMs,dt=(now-last)/1000;last=now;
+      const rampP=PARAMS.pullRampTime>0?clamp((now-pullT0)/PARAMS.pullRampTime,0,1):1;
       const ramp=PARAMS.pullRampStart+(1-PARAMS.pullRampStart)*Math.pow(rampP,Math.max(.2,1+PARAMS.titleExitEase));
       hookU+=PARAMS.hookSpeed*PARAMS.hookPullBoost*ramp*(1-.42*PARAMS.hookResistance)*dt;
       const rot=-dir*(PARAMS.hookGripTilt+PARAMS.pullTiltGain*clamp((hookU-targetU)/Math.max(1,W),0,1));
@@ -1341,7 +1426,7 @@ async function go(dir){
         if(gripped.includes(L)){
           if(!L.playingDead)L.targetRot+=dir*R(1,3.5);
           if(PARAMS.hookResistance>0)L.tremble=Math.max(L.tremble,PARAMS.hookResistance*R(1.2,2.6)*PARAMS.tremble);
-          if(Math.random()<PARAMS.dragTrembleChance)L.tremble=Math.max(L.tremble,R(.8,2)*PARAMS.tremble);
+          if(Math.random()<Math.min(1,PARAMS.dragTrembleChance*PARAMS.frameInterval/16))L.tremble=Math.max(L.tremble,R(.8,2)*PARAMS.tremble);
           if(dir>0?wx(L)>W+PARAMS.clearMargin:wx(L)<-PARAMS.clearMargin){L.cleared=true;L.el.remove();}
         }else{ /* slipped: knocked about, but never carried offstage */
           if(PARAMS.letterCling>0&&gripped.length){ /* cling toward the scoop */
@@ -1410,9 +1495,9 @@ async function go(dir){
     witness.el.style.opacity='.18';witness.targetYOff=7;
   }
   incoming.forEach(L=>{L.collided=false;L.hookLocal=null;});
-  const yankT0=performance.now(),yankDur=PARAMS.yankBackTime;
+  const yankT0=simMs,yankW0=performance.now(),yankDur=PARAMS.yankBackTime;
   while(true){
-    const p=clamp((performance.now()-yankT0)*speedFactor/yankDur,0,1);
+    const p=phase(yankT0,yankW0,yankDur);
     const e=p*p*(3-2*p);
     const hookU=(W/2+110)-(W+240)*e; /* exit side to far side */
     const rot=-dir*(PARAMS.yankBackTiltStart+PARAMS.yankBackTiltGain*e);
@@ -1428,7 +1513,8 @@ async function go(dir){
     await sleep(PARAMS.frameInterval);
   }
   drawHook(-dir*200,yankY,0,dir,0);hookBody=null;
-  await until(()=>incoming.every(L=>!L.air),900);
+  if(!await until(()=>incoming.every(L=>!L.air),900))
+    incoming.forEach(L=>{L.y=L.floorY;L.vy=0;L.air=false;});
   await sleep(R(200,300)*PARAMS.glowLeadGain+PARAMS.furnaceDelay); /* trembling, then the glow */
 
   /* 7 — incinerator glow offstage; non-tremblers may jump from the light
@@ -1439,7 +1525,7 @@ async function go(dir){
     ?'linear-gradient(90deg,rgba(5,2,0,.88) 0%,rgba(5,2,0,.72) 55%,rgba(20,6,0,.25) 82%,transparent 100%)'
     :'linear-gradient(270deg,rgba(5,2,0,.88) 0%,rgba(5,2,0,.72) 55%,rgba(20,6,0,.25) 82%,transparent 100%)';
   stage.classList.add('furnace');
-  const glowT0=performance.now(),glowDur=PARAMS.furnaceDuration;
+  const glowT0=simMs,glowW0=performance.now(),glowDur=PARAMS.furnaceDuration;
   let glowReacted=false,glowReacted2=false,burped=false;
   heatHazeOn=PARAMS.furnaceHeatHaze>0;
   if(PARAMS.furnaceAppetite>0){ /* glow reaches in hungrily */
@@ -1449,7 +1535,7 @@ async function go(dir){
     incoming.forEach(L=>{L.targetRot=dir*R(2,6)*(PARAMS.furnaceAppetite/100);});
   }
   while(true){
-    const p=clamp((performance.now()-glowT0)*speedFactor/glowDur,0,1);
+    const p=phase(glowT0,glowW0,glowDur);
     /* whimsy 100: glow dips then flares; otherwise one smooth burn */
     const rise=Math.max(.02,PARAMS.glowRise),fall=Math.max(rise+.02,PARAMS.glowFall);
     let env=(p<rise?p/rise:p<fall?1:1-(p-fall)/Math.max(.02,1-fall))*((W100&&p>.54&&p<.62)?.3:1);
@@ -1503,17 +1589,18 @@ async function go(dir){
   heatHazeOn=false;
   if(witness){witness.el.style.opacity='';witness.targetYOff=0;}
   glow.style.opacity=0;glowTop.style.opacity=0;dark.style.opacity=0;stage.classList.remove('furnace');
-  await until(()=>incoming.every(L=>!L.air),900);
+  if(!await until(()=>incoming.every(L=>!L.air),900))
+    incoming.forEach(L=>{L.y=L.floorY;L.vy=0;L.air=false;});
   await sleep(PARAMS.slumpHold); /* slump / tremble holds a beat */
   fitPlank(incoming,true);
   collideGroups=[]; /* scripted settle back to the word */
-  const settleFrom=incoming.map(L=>L.x),settleT0=performance.now();
+  const settleFrom=incoming.map(L=>L.x),settleT0=simMs,settleW0=performance.now();
   incoming.forEach(L=>{
     L.targetRot=0;L.targetSx=1;L.targetSy=1;L.targetYOff=0;
     L.floorY=0;L.mirrorTarget=1;L.el.style.zIndex='';
   });
   while(true){
-    const p=clamp((performance.now()-settleT0)*speedFactor/PARAMS.settleTime,0,1);
+    const p=phase(settleT0,settleW0,PARAMS.settleTime);
     const e=p*p*(3-2*p);
     incoming.forEach((L,k)=>{L.x=settleFrom[k]*(1-e);L.y*=1-e;});
     if(p>=1)break;
@@ -1522,22 +1609,142 @@ async function go(dir){
   incoming.forEach(L=>{L.x=0;L.y=0;L.vx=0;L.vy=0;L.air=false;L.rot=0;L.targetRot=0;L.sx=1;L.sy=1;L.hookLocal=null;draw(L);});
   incoming[0].layer.style.zIndex=3;
   stage.dataset.state=PAGES[i];stage.setAttribute('aria-label',PAGES[i]);
-  renderDots();
   busy=false;ff=false;readParams();
+  if(deferred.size){ /* queued layout changes land now, marks clear */
+    clearDeferred();renderStatic();
+  }else renderDots();
 }
 /* --- grouped parameter controls with tap-tooltips -----------------------
    Built from DEFS so controls, data-* attributes and tooltips can never
    drift apart. Tap a parameter name for its tooltip (what it does,
    range, default); tap elsewhere or the x to dismiss. */
+/* Named presets: partial parameter maps applied through the same
+   input path as manual edits (modified dots, queued layout changes
+   and live application all behave identically). 'Defaults' resets
+   every parameter. Unspecified parameters keep their current value. */
+const PRESETS={
+  'Defaults':null,
+  'Sensible':{whimsy:0,speed:.85,slipChance:.08,furnaceBrightness:.35,
+    yellEchoCount:0,leaderEgo:0,yellBackfire:0,leaderLookBack:0,
+    dominoGossip:0,letterUnderstudy:0,badStackingDecisions:0,
+    playingDead:0,alphabetEntanglement:0,pilePeekaboo:0,hookFishing:0,
+    hookSnagging:0,hookSecondThoughts:0,hookLeaveBehind:0,pusherStamp:0,
+    pusherDoubleTap:0,pusherMisalignment:0,furnaceAppetite:0,
+    furnaceBurp:0,letterWitnessProtection:0,alphabetSolidarity:0,
+    furnaceRejectsOne:0},
+  'Unhinged':{whimsy:100,speed:1.15,slipChance:.3,yellEchoCount:5,
+    tremble:1.8,leaderEgo:90,yellBackfire:70,leaderLookBack:80,
+    dominoGossip:90,letterUnderstudy:80,badStackingDecisions:85,
+    playingDead:70,alphabetEntanglement:80,pilePeekaboo:85,
+    hookFishing:90,hookSnagging:90,hookSecondThoughts:80,
+    hookLeaveBehind:75,pusherStamp:90,pusherDoubleTap:80,
+    pusherMisalignment:60,furnaceAppetite:95,furnaceBurp:85,
+    letterWitnessProtection:60,alphabetSolidarity:70,
+    furnaceRejectsOne:40},
+  'Physics Apocalypse':{gravity:2600,restitution:.6,friction:0,
+    collisionStiffness:.25,spinFactor:1.6,maxVelocity:520,
+    solverIterations:1,substepRate:25,maxFrameTime:80,hookSpeed:560,
+    tremble:2.5,whimsy:60},
+  'Miserable Title':{titles:'DISAPPOINTMENT, INCONVENIENCE, BUREAUCRACY, REGRET',
+    speed:.5,letterSpacing:.3,stageHeight:150,platformHeight:24,
+    incomingDelay:3000,yellGap:1800,furnaceBrightness:1.2,whimsy:0,
+    dotStyle:'none'},
+};
 function buildParams(){
   const host=document.querySelector('.params');
   if(!host)return;
+  const controls={}; /* key -> {d,inp,wrap,out,resetBtn} */
+  const groupMeta={}; /* group -> {det,sum} */
+  /* numeric tolerance is half a step: range inputs snap off-grid
+     defaults to the step grid, which must not read as 'modified' */
+  const isModified=(d,inp)=>inp.type==='checkbox'?inp.checked!==!!d[6]
+    :d[3]===null?String(inp.value)!==String(d[6])
+    :Math.abs(parseFloat(inp.value)-d[6])>(d[5]||0)/2+1e-9;
+  const refreshModified=k=>{
+    const c=controls[k];if(!c)return;
+    const m=isModified(c.d,c.inp);
+    c.wrap.classList.toggle('modified',m);
+    c.resetBtn.hidden=!m;
+    const g=c.d[0],meta=groupMeta[g];
+    if(meta){
+      const n=DEFS.filter(x=>x[0]===g&&controls[x[1]]
+        &&isModified(x,controls[x[1]].inp)).length;
+      meta.sum.textContent=g+(n?' · '+n+' modified':'');
+    }
+  };
+  const setParam=(k,v)=>{
+    const c=controls[k];if(!c)return;
+    if(c.inp.type==='checkbox')c.inp.checked=(v===true||+v===1);
+    else c.inp.value=v;
+    c.inp.dispatchEvent(new Event('input',{bubbles:true}));
+    if(k==='titles')c.inp.dispatchEvent(new Event('change',{bubbles:true}));
+  };
   const tip=document.createElement('div');
-  tip.className='tip';tip.setAttribute('role','tooltip');tip.hidden=true;
+  tip.className='tip';tip.id='param-tip';tip.setAttribute('role','tooltip');tip.hidden=true;
   document.body.appendChild(tip);
-  const hideTip=()=>{tip.hidden=true;};
+  let tipFor=null; /* the name button the tooltip is open for */
+  const hideTip=()=>{tip.hidden=true;
+    if(tipFor)tipFor.setAttribute('aria-expanded','false');tipFor=null;};
   document.addEventListener('click',e=>{
     if(!tip.hidden&&!tip.contains(e.target))hideTip();
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!tip.hidden){const back=tipFor;hideTip();
+      if(back)back.focus();} /* keyboard: dismiss, focus returns */
+  });
+  const tools=document.createElement('div');tools.className='ptools';
+  const search=document.createElement('input');
+  search.type='search';search.placeholder='Search parameters by name…';
+  search.setAttribute('aria-label','Search parameters by name');
+  tools.appendChild(search);
+  const presetRow=document.createElement('div');presetRow.className='presets';
+  const presetLabel=document.createElement('span');presetLabel.textContent='Presets';
+  presetRow.appendChild(presetLabel);
+  for(const name of Object.keys(PRESETS)){
+    const b=document.createElement('button');
+    b.type='button';b.textContent=name;
+    b.setAttribute('aria-label','Apply preset '+name);
+    b.addEventListener('click',()=>{
+      const preset=PRESETS[name];
+      if(preset===null){ /* Defaults: reset everything modified */
+        for(const d of DEFS)if(controls[d[1]]&&isModified(d,controls[d[1]].inp))
+          setParam(d[1],d[6]);
+      }else for(const [k,v] of Object.entries(preset))setParam(k,v);
+    });
+    presetRow.appendChild(b);
+  }
+  const searchCount=document.createElement('span');
+  searchCount.className='psearch-count';searchCount.setAttribute('aria-live','polite');
+  presetRow.appendChild(searchCount);
+  tools.appendChild(presetRow);
+  host.appendChild(tools);
+  let savedOpen=null;
+  search.addEventListener('input',()=>{
+    const q=search.value.trim().toLowerCase();
+    if(q&&!savedOpen){
+      savedOpen={};
+      for(const g of Object.keys(groupMeta))savedOpen[g]=groupMeta[g].det.open;
+    }
+    let shown=0;
+    for(const g of Object.keys(groupMeta)){
+      let any=false;
+      for(const d of DEFS.filter(x=>x[0]===g)){
+        const c=controls[d[1]];if(!c)continue;
+        const match=!q||d[2].toLowerCase().includes(q)
+          ||d[1].toLowerCase().includes(q)||g.toLowerCase().includes(q);
+        c.wrap.hidden=!match;
+        if(match){any=true;shown++;}
+      }
+      groupMeta[g].det.hidden=!any;
+      if(q&&any)groupMeta[g].det.open=true;
+      if(!q&&savedOpen)groupMeta[g].det.open=!!savedOpen[g];
+    }
+    if(!q)savedOpen=null;
+    searchCount.textContent=q?shown+' match'+(shown===1?'':'es'):'';
+  });
+  search.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&search.value){search.value='';
+      search.dispatchEvent(new Event('input',{bubbles:true}));}
   });
   const groups=[];
   for(const d of DEFS)if(!groups.includes(d[0]))groups.push(d[0]);
@@ -1548,6 +1755,17 @@ function buildParams(){
     const sum=document.createElement('summary');
     sum.textContent=g;
     det.appendChild(sum);
+    groupMeta[g]={det,sum};
+    const gtools=document.createElement('div');gtools.className='pgroup-tools';
+    const resetGroup=document.createElement('button');
+    resetGroup.type='button';resetGroup.textContent='Reset '+g;
+    resetGroup.setAttribute('aria-label','Reset all '+g+' parameters to defaults');
+    resetGroup.addEventListener('click',()=>{
+      for(const d of DEFS.filter(x=>x[0]===g))
+        if(controls[d[1]]&&isModified(d,controls[d[1]].inp))setParam(d[1],d[6]);
+    });
+    gtools.appendChild(resetGroup);
+    det.appendChild(gtools);
     const grid=document.createElement('div');
     grid.className='pgrid';
     det.appendChild(grid);
@@ -1555,12 +1773,18 @@ function buildParams(){
       const k=d[1];
       const wrap=document.createElement('div');
       wrap.className='param'+((k==='titles'||k==='dotStyle')?' wide':'');
+      wrap.dataset.param=k;
       const head=document.createElement('div');head.className='phead';
       const name=document.createElement('button');
       name.type='button';name.className='pname';name.textContent=d[2];
       name.setAttribute('aria-label',d[2]+' — what does this do?');
+      name.setAttribute('aria-expanded','false');
+      name.setAttribute('aria-controls','param-tip');
       name.addEventListener('click',e=>{
         e.stopPropagation();
+        if(tipFor===name&&!tip.hidden){hideTip();return;} /* tap again: close */
+        if(tipFor&&tipFor!==name)tipFor.setAttribute('aria-expanded','false');
+        tipFor=name;name.setAttribute('aria-expanded','true');
         const range=d[3]===null?'':' Range '+d[3]+'–'+d[4]+(d[7]?' '+d[7]:'')+'.';
         tip.innerHTML='';
         const b=document.createElement('b');b.textContent=d[2];
@@ -1576,6 +1800,13 @@ function buildParams(){
       head.appendChild(name);
       const out=document.createElement('output');
       head.appendChild(out);
+      const resetBtn=document.createElement('button');
+      resetBtn.type='button';resetBtn.className='preset-reset';
+      resetBtn.textContent='↺';resetBtn.hidden=true;
+      resetBtn.setAttribute('aria-label','Reset '+d[2]+' to default ('+d[6]+(d[7]?' '+d[7]:'')+')');
+      resetBtn.title='Reset to default';
+      resetBtn.addEventListener('click',()=>setParam(k,d[6]));
+      head.appendChild(resetBtn);
       wrap.appendChild(head);
       let inp;
       if(k==='titles'){
@@ -1612,15 +1843,22 @@ function buildParams(){
         out.textContent=PARAMS[k]+(d[7]?' '+d[7]:'');
       }
       inp.dataset.param=k;
-      const fmtOut=()=>{out.textContent=(k==='fontSize'&&+inp.value===0)?'auto':inp.value+(d[7]?' '+d[7]:'');};
+      controls[k]={d,inp,wrap,out,resetBtn};
+      const fmtOut=()=>{out.textContent=((k==='fontSize'&&+inp.value===0)?'auto':inp.value+(d[7]?' '+d[7]:''))
+        +(wrap.classList.contains('deferred')?' · queued':'');};
       if(k==='fontSize')fmtOut();
       inp.addEventListener('input',()=>{
         if(k==='fontSize'){const v=+inp.value; /* 1-13px is useless: snap to auto or 14 */
           if(v>0&&v<14)inp.value=v<7?0:14;}
         root.dataset[k]=inp.type==='checkbox'?(inp.checked?'1':'0'):inp.value;
+        /* layout change mid-sequence: queued until it ends, and the
+           control says so instead of silently doing nothing */
+        if(busy&&DEFERRED_KEYS.has(k)){deferred.add(k);wrap.classList.add('deferred');}
         readParams();
         if(inp.type==='checkbox')out.textContent=inp.checked?'on':'off';
-        else if(k!=='titles')fmtOut();
+        else if(k==='titles'){if(wrap.classList.contains('deferred'))out.textContent='queued';}
+        else fmtOut();
+        refreshModified(k);
         if(!busy&&(k==='titles'||k==='fontSize'||k==='letterSpacing'
             ||k==='stageHeight'||k==='dotStyle'||k.indexOf('show')===0
             ||k==='platformHeight'||k==='platformWidth'||k==='massVariance')){
@@ -1640,6 +1878,7 @@ function buildParams(){
     }
     host.appendChild(det);
   }
+  for(const d of DEFS)refreshModified(d[1]);
   /* report height so an embedding page can size the frame to fit */
   const report=()=>{
     try{parent.postMessage({type:'vibed-demo-height',
@@ -1656,3 +1895,13 @@ addEventListener('resize',()=>{clearTimeout(resizeT);
   resizeT=setTimeout(()=>{if(!busy)renderStatic();},180);});
 prevBtn.onclick=()=>go(-1);
 nextBtn.onclick=()=>go(1);
+/* ArrowLeft/ArrowRight cycle from anywhere except text entry, where
+   they must keep moving the caret. Sliders keep their own arrows. */
+document.addEventListener('keydown',e=>{
+  if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+  const t=e.target;
+  if(t&&(t.tagName==='INPUT'||t.tagName==='SELECT'||t.tagName==='TEXTAREA'
+      ||t.isContentEditable))return;
+  e.preventDefault();
+  go(e.key==='ArrowLeft'?-1:1);
+});

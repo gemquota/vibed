@@ -7,9 +7,9 @@
   "taxonomy": {
     "Buttons": [
       "Push",
-      "Switches \u2014 2-State",
-      "Switches \u2014 3-State",
-      "Switches \u2014 4+ State"
+      "Switches — 2-State",
+      "Switches — 3-State",
+      "Switches — 4+ State"
     ],
     "Navigation": [
       "Cycling Headers"
@@ -23,7 +23,7 @@
       "id": "odometer-pill",
       "name": "Odometer Pill",
       "section": "Buttons",
-      "subsection": "Switches \u2014 3-State",
+      "subsection": "Switches — 3-State",
       "kind": "3-state switch",
       "desc": "Ultra-minimalist pill, exactly 3 characters. Each letter is an independent drum rolling through the alphabet to its target, staggered, with anticipation squash, speed blur and a clicky overshoot settle. NOW white-on-black, TBD black-on-grey, TBA grey-on-white.",
       "tags": [
@@ -54,7 +54,7 @@
       "id": "flip-tile",
       "name": "Flip Tile",
       "section": "Buttons",
-      "subsection": "Switches \u2014 2-State",
+      "subsection": "Switches — 2-State",
       "kind": "2-state switch",
       "desc": "A tile has two faces, so this is a 2-state switch: the whole pill flips front-to-back like a split-flap tile, letters swap at the edge-on moment, landing with a spring settle and shadow squash. ON white-on-black, OFF grey-on-white.",
       "tags": [
@@ -84,9 +84,9 @@
       "id": "barrel-roll",
       "name": "Barrel Roll",
       "section": "Buttons",
-      "subsection": "Switches \u2014 4+ State",
+      "subsection": "Switches — 4+ State",
       "kind": "4+ state switch",
-      "desc": "A barrel has as many faces as you cut into it, so this is a 4+ state switch: each change rolls the barrel a full turn to the next stage (demo: IDEA \u2192 PLAN \u2192 BUILD \u2192 TEST \u2192 SHIP), letter faces passing over the top.",
+      "desc": "A barrel has as many faces as you cut into it, so this is a 4+ state switch: each change rolls the barrel a full turn to the next stage (demo: IDEA → PLAN → BUILD → TEST → SHIP), letter faces passing over the top.",
       "tags": [
         "4+ state",
         "roll",
@@ -119,7 +119,7 @@
       "section": "Navigation",
       "subsection": "Cycling Headers",
       "kind": "cycling header / page switcher",
-      "desc": "Full-width cycling header with Three-Stooges physics: leader steps off a barely-longer platform, bumbles to an on-screen stop, mirrors and yells three times (plain low-saturation ! pulsing once per yell, real gap between yells), random ~33% waves run/hop/step off and pile up behind it in actual AABB collisions \u2014 the pileup stays on-screen, so the hook (shaft extending offscreen) slides in overhead just past the leftmost letter, lowers behind the group and pulls back slightly faster; slipped letters force a second or third yank. T pusher (shaft offscreen) shoves the next title in heels-dug after incoming-delay (default 1200ms); hook yanks back overhead grazing, never wiping the new letters; faint row-height furnace glow. Whimsy 0/20/40/60/80/100 adds one mechanic per notch. 286 grouped parameters \u2014 titles, font, colours, physics (gravity, bounciness, friction, mass, stiffness, spin, squash, gait, tremble, drag, thresholds), hook, furnace \u2014 with tap-tooltips on every parameter name.",
+      "desc": "Full-width cycling header with Three-Stooges physics: leader steps off a barely-longer platform, bumbles to an on-screen stop, mirrors and yells three times (plain low-saturation ! pulsing once per yell, real gap between yells), random ~33% waves run/hop/step off and pile up behind it in actual AABB collisions — the pileup stays on-screen, so the hook (shaft extending offscreen) slides in overhead just past the leftmost letter, lowers behind the group and pulls back slightly faster; slipped letters force a second or third yank. T pusher (shaft offscreen) shoves the next title in heels-dug after incoming-delay (default 1200ms); hook yanks back overhead grazing, never wiping the new letters; faint row-height furnace glow. Whimsy 0/20/40/60/80/100 adds one mechanic per notch. 286 grouped parameters — titles, font, colours, physics (gravity, bounciness, friction, mass, stiffness, spin, squash, gait, tremble, drag, thresholds), hook, furnace — with tap-tooltips on every parameter name. Layout parameters changed mid-sequence are marked queued in the controls and applied when the sequence ends; choreography waits run on the physics sim clock (combined substep/frame/velocity extremes dilate time instead of tunnelling) with recovery if a wait times out; probability mechanics are true-zero at 0; ArrowLeft/ArrowRight cycle, tooltips are keyboard-operable (Enter/Escape), reduced-motion swaps instantly and applies live. Parameter controls add search by name, per-parameter and per-category reset, modified-value indicators (dot + group count), and named presets (Defaults, Sensible, Unhinged, Physics Apocalypse, Miserable Title).",
       "tags": [
         "cycling header",
         "page switcher",
@@ -152,7 +152,7 @@
       "id": "liquid-pill",
       "name": "Liquid Pill",
       "section": "Buttons",
-      "subsection": "Switches \u2014 3-State",
+      "subsection": "Switches — 3-State",
       "kind": "3-state switch",
       "desc": "Pill melts and re-forms: gooey scale morph, letters blur-melt into the next state, surface tension snap on landing.",
       "tags": [
@@ -182,7 +182,7 @@
       "id": "radar-sweep",
       "name": "Radar Sweep",
       "section": "Buttons",
-      "subsection": "Switches \u2014 3-State",
+      "subsection": "Switches — 3-State",
       "kind": "3-state switch",
       "desc": "A radar sweep passes over the pill on change; letters are revealed by the sweep line, blip ring pulses on lock.",
       "tags": [
