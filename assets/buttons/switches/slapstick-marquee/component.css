@@ -1,5 +1,0 @@
-.slap{position:relative;overflow:hidden;border:2px solid #111;background:#fff;color:#111;border-radius:999px;padding:.55em 1.1em;font:700 28px/1 ui-monospace,monospace;letter-spacing:.18em;cursor:pointer;min-width:5.2em}
-.slap .ch{display:inline-block;will-change:transform}
-.slap .hook,.slap .tee{position:absolute;top:50%;font-size:.8em;opacity:0;pointer-events:none}
-.slap .hook{right:.2em}.slap .tee{left:.1em}
-.slap[data-state=TBD]{background:#9a9a9a}.slap[data-state=TBA]{color:#777;border-color:#bbb}
