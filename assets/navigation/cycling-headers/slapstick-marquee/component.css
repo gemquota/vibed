@@ -60,3 +60,21 @@ body{font-family:system-ui;margin:0;background:#f4f4f4}
 .tip p{margin:0;color:#d8d8d8}
 .tipx{float:right;border:none;background:#333;color:#fff;border-radius:999px;width:1.7rem;height:1.7rem;cursor:pointer;font-size:.8rem}
 @media (prefers-reduced-motion:reduce){.cyc .ch,.cyc .plank,.cyc .arrow{transition:none}}
+/* action checklist / super parameters / override modules */
+.module-note{margin:.2rem .6rem .5rem;line-height:1.45;color:#666}
+.phase-name{margin:.55rem .6rem .25rem;font-weight:700;color:#333}
+.actgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.3rem .7rem;padding:0 .6rem .4rem}
+@media(min-width:640px){.actgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1024px){.actgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.act{display:flex;align-items:center;gap:.45rem;min-height:2rem;cursor:pointer;color:#333}
+.act input[type=checkbox]{width:20px;height:20px;flex:0 0 auto;accent-color:#111;margin:0}
+.act:has(input:not(:checked)) span{color:#999;text-decoration:line-through}
+.param.super .pname{font-weight:700}
+.override{padding:.2rem .6rem .6rem}
+.ov-name{font-weight:700;color:#333}
+.override.override-on{background:#fff7e6;border-radius:10px}
+.override input[type=range]{width:100%;margin:0;min-height:1.6rem}
+.auto-delay{margin:.45rem 0 0}
+.cyc .mock{position:absolute;z-index:6;pointer-events:none;transform-origin:50% 92%}
+.cyc .hitbox-canvas{position:absolute;inset:0;z-index:30;pointer-events:none;display:none}
+.act input:focus-visible,.override button:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
