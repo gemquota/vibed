@@ -1,3 +1,0 @@
-.flip{border:2px solid #111;background:#111;color:#fff;border-radius:14px;padding:.5em 1em;font:700 28px/1 ui-monospace,monospace;letter-spacing:.18em;cursor:pointer;transform-style:preserve-3d;box-shadow:0 6px 0 #0003}
-.flip[data-state=TBD]{background:#9a9a9a;color:#111;border-color:#9a9a9a}
-.flip[data-state=TBA]{background:#fff;color:#777;border-color:#bbb}
