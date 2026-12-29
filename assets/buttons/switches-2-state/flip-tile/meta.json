@@ -1,0 +1,30 @@
+{
+  "id": "flip-tile",
+  "name": "Flip Tile",
+  "section": "Buttons",
+  "subsection": "Switches \u2014 2-State",
+  "kind": "2-state switch",
+  "desc": "A tile has two faces, so this is a 2-state switch: the whole pill flips front-to-back like a split-flap tile, letters swap at the edge-on moment, landing with a spring settle and shadow squash. ON white-on-black, OFF grey-on-white.",
+  "tags": [
+    "2-state",
+    "3d",
+    "flip",
+    "front/back"
+  ],
+  "states": [
+    "ON",
+    "OFF"
+  ],
+  "path": "assets/buttons/switches-2-state/flip-tile",
+  "files": [
+    "demo.html",
+    "component.css",
+    "component.js",
+    "meta.json",
+    "prompt.md",
+    "README.md"
+  ],
+  "repo": "gemquota/vibed",
+  "url": "https://github.com/gemquota/vibed/tree/main/assets/buttons/switches-2-state/flip-tile",
+  "raw": "https://raw.githubusercontent.com/gemquota/vibed/main/assets/buttons/switches-2-state/flip-tile"
+}

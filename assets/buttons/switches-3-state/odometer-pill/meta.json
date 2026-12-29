@@ -1,0 +1,31 @@
+{
+  "id": "odometer-pill",
+  "name": "Odometer Pill",
+  "section": "Buttons",
+  "subsection": "Switches \u2014 3-State",
+  "kind": "3-state switch",
+  "desc": "Ultra-minimalist pill, exactly 3 characters. Each letter is an independent drum rolling through the alphabet to its target, staggered, with anticipation squash, speed blur and a clicky overshoot settle. NOW white-on-black, TBD black-on-grey, TBA grey-on-white.",
+  "tags": [
+    "3-state",
+    "minimal",
+    "odometer",
+    "NOW/TBD/TBA"
+  ],
+  "states": [
+    "NOW",
+    "TBD",
+    "TBA"
+  ],
+  "path": "assets/buttons/switches-3-state/odometer-pill",
+  "files": [
+    "demo.html",
+    "component.css",
+    "component.js",
+    "meta.json",
+    "prompt.md",
+    "README.md"
+  ],
+  "repo": "gemquota/vibed",
+  "url": "https://github.com/gemquota/vibed/tree/main/assets/buttons/switches-3-state/odometer-pill",
+  "raw": "https://raw.githubusercontent.com/gemquota/vibed/main/assets/buttons/switches-3-state/odometer-pill"
+}

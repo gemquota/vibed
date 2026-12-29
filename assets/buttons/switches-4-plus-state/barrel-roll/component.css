@@ -1,0 +1,5 @@
+.barrel{border:2px solid #111;background:linear-gradient(#444,#111 45%,#000 55%,#333);color:#fff;border-radius:999px;padding:.55em 1.1em;font:700 28px/1 ui-monospace,monospace;letter-spacing:.18em;cursor:pointer;min-width:6.4em}
+.barrel[data-i="1"]{background:linear-gradient(#666,#333 45%,#222 55%,#555)}
+.barrel[data-i="2"]{background:linear-gradient(#999,#666 45%,#555 55%,#888)}
+.barrel[data-i="3"]{background:linear-gradient(#ccc,#9a9a9a 45%,#888 55%,#bbb);color:#111;border-color:#9a9a9a}
+.barrel[data-i="4"]{background:linear-gradient(#fff,#eee 45%,#ddd 55%,#fff);color:#777;border-color:#bbb}

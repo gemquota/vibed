@@ -1,0 +1,8 @@
+.cyc{display:flex;align-items:stretch;gap:.5rem;width:min(640px,94vw)}
+.cyc .arrow{flex:0 0 3rem;border:2px solid #111;background:#111;color:#fff;border-radius:14px;font-size:1.4rem;cursor:pointer}
+.cyc .arrow:active{transform:scale(.94)}
+.cyc .stage{position:relative;flex:1;overflow:hidden;border:2px solid #111;background:#fff;color:#111;border-radius:14px;padding:.9em .5em;text-align:center;font:700 clamp(20px,5vw,34px)/1.1 ui-monospace,monospace;letter-spacing:.14em;white-space:nowrap}
+.cyc .ch{display:inline-block;will-change:transform}
+.cyc .hook,.cyc .tee{position:absolute;top:50%;font-size:.85em;opacity:0;pointer-events:none}
+.cyc .hook{right:.3em}.cyc .tee{left:.2em}
+.cyc .dots{text-align:center;letter-spacing:.5em;margin-top:.45rem;font-size:.8rem;color:#888}

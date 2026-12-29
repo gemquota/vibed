@@ -1,0 +1,33 @@
+{
+  "id": "slapstick-marquee",
+  "name": "Slapstick Marquee",
+  "section": "Navigation",
+  "subsection": "Cycling Headers",
+  "kind": "cycling header / page switcher",
+  "desc": "Not a switch \u2014 a cycling header (page switcher): a wide title stage with \u25c0 \u25b6 arrows. Tap an arrow and the title letters bolt offstage Three-Stooges style, bump into each other, a hook drags the stragglers off, and a sideways T pushes the next page title in before retracting. Needs horizontal real estate; the long animation is the point.",
+  "tags": [
+    "cycling header",
+    "page switcher",
+    "slapstick",
+    "marquee",
+    "three stooges"
+  ],
+  "states": [
+    "OVERVIEW",
+    "COMPONENTS",
+    "PLAYGROUND",
+    "SETTINGS"
+  ],
+  "path": "assets/navigation/cycling-headers/slapstick-marquee",
+  "files": [
+    "demo.html",
+    "component.css",
+    "component.js",
+    "meta.json",
+    "prompt.md",
+    "README.md"
+  ],
+  "repo": "gemquota/vibed",
+  "url": "https://github.com/gemquota/vibed/tree/main/assets/navigation/cycling-headers/slapstick-marquee",
+  "raw": "https://raw.githubusercontent.com/gemquota/vibed/main/assets/navigation/cycling-headers/slapstick-marquee"
+}
