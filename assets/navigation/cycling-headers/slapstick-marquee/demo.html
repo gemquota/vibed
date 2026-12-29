@@ -7,7 +7,7 @@
 .cyc .arrow[aria-disabled="true"]{opacity:.45}
 .cyc .stage{position:relative;flex:1;overflow:hidden;border:2px solid #111;background:linear-gradient(#fff 64%,#ececec 64%);color:#111;border-radius:14px;height:172px;font:700 clamp(19px,5.2vw,34px)/1.1 ui-monospace,monospace;letter-spacing:.14em;white-space:nowrap}
 .cyc .plank{position:absolute;left:50%;transform:translateX(-50%);width:120px;top:calc(100% - 62px);height:5px;background:#111;border-radius:3px;opacity:.85;z-index:1;transition:width .35s ease}
-.cyc .ground{position:absolute;left:0;right:0;top:calc(100% - 44px);height:2px;background:#111;border-radius:2px;opacity:.16;z-index:1}
+.cyc .ground{position:absolute;left:0;right:0;top:calc(100% - 55px);height:2px;background:#111;border-radius:2px;opacity:.16;z-index:1}
 .cyc .layer{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:62px}
 .cyc .ch{display:inline-block;will-change:transform;transform-origin:50% 92%;position:relative}
 .cyc .hook{position:absolute;width:240px;height:140px;opacity:0;pointer-events:none;z-index:5;transform-origin:96px 72px;filter:drop-shadow(0 3px 3px #0003)}
@@ -20,39 +20,58 @@
 .params output{min-width:2.2em;text-align:right;font-variant-numeric:tabular-nums}
 .cyc .stage.furnace .ch{text-shadow:var(--rim,2px) 0 4px rgba(255,122,0,.45)}
 .cyc .glowtop{z-index:6;background:radial-gradient(ellipse at center,#ffd27a 0%,#ff7a00 55%,transparent 78%)}
-.cyc .yell{position:absolute;z-index:20;font-size:19px;line-height:1;color:#c81e1e;background:#fff;border:2px solid #c81e1e;border-radius:999px;padding:1px 6px;font-weight:900;letter-spacing:0;opacity:0;pointer-events:none}
+.cyc .yell{position:absolute;z-index:20;font-size:16px;line-height:1.15;color:#c81e1e;background:#fff;border:2px solid #c81e1e;border-radius:999px;padding:0 5px;font-weight:900;letter-spacing:0;opacity:0;pointer-events:none;box-shadow:0 2px 5px #0003}
 .cyc .dust{position:absolute;width:7px;height:7px;border-radius:50%;background:#b9b9b9;z-index:4;pointer-events:none}
 .dots{text-align:center;letter-spacing:.5em;margin-top:.45rem;font-size:.8rem;color:#888}
 @media (prefers-reduced-motion:reduce){.cyc .ch{transition:none}}
+
+.cyc .tee{position:absolute;z-index:5;font-size:34px;font-weight:900;line-height:1;opacity:0;pointer-events:none;color:#111}
+.cyc .stage.no-platform .plank{display:none}
+.cyc .stage.no-tpusher .tee{display:none}
+.cyc .stage.no-hook .hook{opacity:0!important}
+.params .toggles{display:flex;gap:.9rem;align-items:center}
+.params .toggles label{display:flex;gap:.3rem;align-items:center}
 </style>
-<div><div class="cyc" data-speed="0.85" data-tremble="1" data-furnace-brightness="0.45" data-furnace-distance="0.45" data-speedup="7" data-lockout="1800"><button class="arrow prev" aria-label="Previous page">◀</button><div class="stage" role="heading" aria-live="polite"></div><button class="arrow next" aria-label="Next page">▶</button></div><div class="dots"></div><div class="params"><label>speed <input type="range" data-param="speed" min="0.15" max="2" step="0.05" value="0.85"><output>0.85</output></label><label>tremble <input type="range" data-param="tremble" min="0" max="2.5" step="0.1" value="1"><output>1</output></label><label>furnace bright <input type="range" data-param="furnaceBrightness" min="0" max="1.5" step="0.05" value="0.45"><output>0.45</output></label><label>furnace dist <input type="range" data-param="furnaceDistance" min="0.05" max="1.2" step="0.05" value="0.45"><output>0.45</output></label><label>speedup × <input type="range" data-param="speedup" min="1" max="20" step="1" value="7"><output>7</output></label><label>lockout ms <input type="range" data-param="lockout" min="0" max="6000" step="200" value="1800"><output>1800</output></label></div></div>
+<div><div class="cyc" data-speed="0.85" data-tremble="1" data-furnace-brightness="0.45" data-furnace-distance="0.45" data-speedup="2.5" data-platform-height="7" data-platform-width="0.5" data-whimsy="1"><button class="arrow prev" aria-label="Previous page">◀</button><div class="stage" role="heading" aria-live="polite"></div><button class="arrow next" aria-label="Next page">▶</button></div><div class="dots"></div><div class="params"><label>speed <input type="range" data-param="speed" min="0.15" max="2" step="0.05" value="0.85"><output>0.85</output></label><label>tremble <input type="range" data-param="tremble" min="0" max="2.5" step="0.1" value="1"><output>1</output></label><label>whimsy <input type="range" data-param="whimsy" min="0" max="2" step="0.1" value="1"><output>1</output></label><label>platform height <input type="range" data-param="platformHeight" min="0" max="36" step="1" value="7"><output>7</output></label><label>platform width (chars) <input type="range" data-param="platformWidth" min="0" max="1" step="0.05" value="0.5"><output>0.5</output></label><label>click speedup × <input type="range" data-param="speedup" min="1" max="6" step="0.25" value="2.5"><output>2.5</output></label><label>furnace brightness <input type="range" data-param="furnaceBrightness" min="0" max="1.5" step="0.05" value="0.45"><output>0.45</output></label><label>furnace distance <input type="range" data-param="furnaceDistance" min="0.05" max="1.2" step="0.05" value="0.45"><output>0.45</output></label><span class="toggles"><label><input type="checkbox" data-param="showPlatform" checked> platform</label><label><input type="checkbox" data-param="showTpusher" checked> T pusher</label><label><input type="checkbox" data-param="showHook" checked> hook</label></span></div></div>
 <script>
 /* Slapstick Marquee — cycling header / page switcher.
    Procedural physics choreography (Three Stooges), all randomised:
    1. The exit-side end letter (rightmost going next) steps to the end of
-      a platform barely longer than the word, peers down, and drops only
-      to the bottom of the line area. Pacing is deliberately slow;
+      a platform barely longer than the word, peers down, and steps off:
+      a barely-any-height 7px drop to the bottom of the line area (the
+      ground line sits 7px under the plank), no hop up. Pacing is slow;
       customise via data-speed / data-tremble / data-furnace-brightness /
-      data-furnace-distance / data-speedup / data-lockout on the root
-      (demo sliders wire these). Clicking again mid-sequence speeds it up
-      by data-speedup, but only after the initial data-lockout ms during
-      which the arrows are greyed out and clicks do nothing.
+      data-furnace-distance / data-speedup / data-platform-height /
+      data-platform-width / data-whimsy on the root (demo sliders wire
+      these), plus data-show-platform / data-show-tpusher / data-show-hook
+      visibility toggles. Clicking again mid-sequence speeds it up by
+      data-speedup (modest by default). Whimsy stretches everything
+      longer and more theatrical/complex.
    2. Slow bumble forward: bouncing gait, alternating tilt.
    3. Runs to the exit end of the line, mirrors around, leans back then
-      forward yelling three times (one small ! flicking on, shaking, and
-      flicking off; the letter shakes in time); the others jump in time
-      and tremble, and at each yell a random ~33% of them run along the
-      platform to its end — some peering down first — drop to the bottom
-      of the line area and run for the exit end.
+      forward yelling three times (one small ! badge above its head
+      flicking on, shaking, and flicking off; the letter shakes in
+      time); the others jump in time and tremble, and at each yell a
+      random ~33% of them run along the platform to its end — hopping
+      over letters still standing in the way, some peering down first —
+      step off the same 7px and run for the exit end.
    4. Followers walk slightly faster immediately, gaining speed as they
       near the leader, who turns back around after the third yell and
-      continues slightly slower. Traffic-pileup collisions.
-   5. A vaudeville hook wraps the jumble near the exit side, squishes it
-      together and drags it offscreen. Simultaneously the next title is
+      continues slightly slower. Actual collisions throughout: every
+      letter is an AABB body (positional de-penetration + impulse,
+      restitution, friction, spin, squash), so the traffic pileup is
+      bodies hitting bodies, not a scripted stop.
+   5. A vaudeville hook lowers around the jumble near the exit side,
+      squishes it together and drags it offscreen. The hook collides
+      as its drawn stroke: capsule segments along the arm and curve,
+      swept between poses so fast moves cannot tunnel through letters;
+      captured letters are held in the scoop by a spring while the
+      curve's back shoves them off. Simultaneously the next title is
       slowly pushed in, squished together, upright but leaning back with
       heels dug in, arriving just before the hook comes out.
-   6. The hook yanks back across the new title; letters react with
-      variable jumps and trembles as it collides with them.
+   6. The hook yanks back across the new title; letters react only
+      when the hook stroke actually contacts them (impulse, spin,
+      squash, tremble from the contact normal and hook velocity).
    7. A faint furnace glow shines in from offscreen where the old letters
       went, from a vertical region only as tall as the character row,
       reaching data-furnace-distance of the stage width:
@@ -61,7 +80,7 @@
    Clicking an arrow mid-sequence fast-forwards it. Reduced motion: swap. */
 const PAGES=['OVERVIEW','COMPONENTS','PLAYGROUND','SETTINGS'];
 let i=0,busy=false,ff=false;
-const PARAMS={speed:.85,tremble:1,glow:.45,furnaceDistance:.45,speedup:7,lockout:1800}; /* customisation parameters */
+const PARAMS={speed:.85,tremble:1,glow:.45,furnaceDistance:.45,speedup:2.5,platformHeight:7,platformWidth:.5,whimsy:1,showPlatform:1,showTpusher:1,showHook:1};
 let speedFactor=PARAMS.speed;
 const root=document.querySelector('.cyc');
 const stage=root.querySelector('.stage'),dots=root.nextElementSibling;
@@ -75,15 +94,26 @@ function readParams(){
   PARAMS.tremble=clamp(num(root.dataset.tremble,1),0,2.5);
   PARAMS.glow=clamp(num(root.dataset.furnaceBrightness,num(root.dataset.glow,.45)),0,1.5);
   PARAMS.furnaceDistance=clamp(num(root.dataset.furnaceDistance,.45),.05,1.2);
-  PARAMS.speedup=clamp(num(root.dataset.speedup,7),1,20);
-  PARAMS.lockout=clamp(num(root.dataset.lockout,1800),0,10000);
-  speedFactor=ff?PARAMS.speed*PARAMS.speedup:PARAMS.speed; /* sliders live, even mid-sequence */
+  PARAMS.speedup=clamp(num(root.dataset.speedup,2.5),1,6);
+  PARAMS.platformHeight=clamp(num(root.dataset.platformHeight,7),0,36);
+  PARAMS.platformWidth=clamp(num(root.dataset.platformWidth,.5),0,1); /* extra per side, in chars: 0=same as letters, 1=one char */
+  PARAMS.whimsy=clamp(num(root.dataset.whimsy,1),0,2);
+  PARAMS.showPlatform=root.dataset.showPlatform==='0'?0:1;
+  PARAMS.showTpusher=root.dataset.showTpusher==='0'?0:1;
+  PARAMS.showHook=root.dataset.showHook==='0'?0:1;
+  GROUND=PARAMS.platformHeight;
+  stage.classList.toggle('no-platform',!PARAMS.showPlatform);
+  stage.classList.toggle('no-tpusher',!PARAMS.showTpusher);
+  stage.classList.toggle('no-hook',!PARAMS.showHook);
+  /* whimsy: longer + more theatrical */
+  speedFactor=PARAMS.speed/(0.55+0.45*PARAMS.whimsy)*(ff?PARAMS.speedup:1);
 }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms/speedFactor));
 async function until(cond,timeout){const t0=performance.now();
   while(!cond()&&performance.now()-t0<timeout/speedFactor)await sleep(16);}
-let letters=[],oldGroup=[],collisionsOn=false,leaderHit=false,lastT=0,leaderRef=null,leaderBraced=false,leaderUMax=1e9,busySince=0,dragStarted=false;
-const GROUND=7; /* barely any height: just to the bottom of the line area */
+let letters=[],oldGroup=[],collideGroups=[],leaderHit=false,lastT=0,leaderRef=null,leaderBraced=false,leaderUMax=1e9,busySince=0,dragStarted=false;
+let hookBody=null,currentPlankHalf=0; /* hookBody: swept stroke-capsule collider */
+let GROUND=7; /* platform height param: barely any height by default */
 function stageW(){return stage.clientWidth;}
 function platformY(){return stage.clientHeight-62;}
 function makeLayer(word,z){
@@ -94,26 +124,29 @@ function makeLayer(word,z){
   const sr=stage.getBoundingClientRect();
   return els.map((el,k)=>{
     const r=el.getBoundingClientRect();
-    return {el,layer,idx:k,baseCx:r.left+r.width/2-(sr.left+sr.width/2),w:r.width,
-      x:0,y:0,yOff:0,targetYOff:0,vx:0,vy:0,rot:0,vrot:0,targetRot:0,
+    return {el,layer,idx:k,baseCx:r.left+r.width/2-(sr.left+sr.width/2),w:r.width,h:r.height,
+      x:0,y:0,yOff:0,targetYOff:0,vx:0,vy:0,rot:0,vrot:0,targetRot:0,hopY:0,
       sx:1,sy:1,vsx:0,vsy:0,targetSx:1,targetSy:1,mirror:1,mirrorTarget:1,
       floorY:0,air:false,walking:false,desired:0,cap:0,accel:160,
       gait:R(0,6.28),gaitHz:R(1.9,2.6),hop:R(3,5.5),tilt:R(5,8.5),
-      tremble:0,trembled:false,collided:false,ducked:false};
+      tremble:0,trembled:false,collided:false,pileHit:false,ducked:false,
+      lastHit:0,hookLocal:null};
   });
 }
 function renderStatic(){
   stage.innerHTML='<div class="dark"></div><div class="glow"></div><div class="plank"></div><div class="ground"></div>'
     +'<div class="hook"><svg viewBox="0 0 240 140" width="240" height="140" aria-hidden="true">'
     +'<path d="M238 34 H96 a38 38 0 1 0 38 38" fill="none" stroke="#111" stroke-width="9" stroke-linecap="round"/></svg></div>'
-    +'<div class="glow glowtop"></div><div class="yell"></div>';
-  letters=makeLayer(PAGES[i],3);oldGroup=letters;fitPlank(letters);
+    +'<div class="glow glowtop"></div><div class="tee"></div><div class="yell"></div>';
+  letters=makeLayer(PAGES[i],3);oldGroup=letters;collideGroups=[];hookBody=null;fitPlank(letters);
   stage.dataset.state=PAGES[i];stage.setAttribute('aria-label',PAGES[i]);
   dots.textContent=PAGES.map((_,k)=>k===i?'●':'○').join(' ');
 }
 function fitPlank(group,animate){ /* platform barely longer than the word */
   const W=stageW();if(!W||!group.length)return;
-  const half=Math.max(...group.map(L=>Math.abs(L.baseCx)+L.w/2))+11;
+  const charW=group.reduce((a,L)=>a+L.w,0)/group.length;
+  const half=Math.max(...group.map(L=>Math.abs(L.baseCx)+L.w/2))+PARAMS.platformWidth*charW;
+  currentPlankHalf=half;
   const plank=stage.querySelector('.plank');
   if(!animate)plank.style.transition='none';
   plank.style.left='50%';plank.style.right='auto';plank.style.width=(half*2)+'px';
@@ -121,6 +154,7 @@ function fitPlank(group,animate){ /* platform barely longer than the word */
 }
 function wx(L){return stageW()/2+L.baseCx+L.x;}
 function uPos(L,dir){return dir*(L.baseCx+L.x);} /* coordinate toward exit */
+function cy(L){return platformY()+L.y+L.yOff+L.hopY-L.h/2;} /* body centre y */
 function dust(L,n){
   for(let k=0;k<n;k++){
     const d=document.createElement('div');d.className='dust';
@@ -135,6 +169,7 @@ function dust(L,n){
 function draw(L){
   const speed=Math.abs(L.vx);
   const hop=(L.walking&&!L.air)?-Math.abs(Math.sin(L.gait))*L.hop*clamp(speed/55,.4,1.25):0;
+  L.hopY=hop;
   const tilt=(L.walking&&!L.air)?Math.sin(L.gait)*L.tilt*clamp(speed/55,.3,1.2):0;
   const tr=L.tremble>.02?R(-1,1)*L.tremble:0;
   const trY=L.tremble>.02?R(-.6,.6)*L.tremble:0;
@@ -143,7 +178,28 @@ function draw(L){
     +(L.rot+tilt+trR)+'deg) scale('+(L.mirror*L.sx)+','+L.sy+')';
 }
 function jump(L,v){if(!L.air){L.air=true;L.vy=-v;L.trembled=true;}}
+function stepOff(L,dir,vx){ /* barely any height: step off, fall GROUND px, no hop up */
+  L.floorY=GROUND;L.air=true;L.vy=R(0,16);L.vx=dir*vx;
+}
 function step(L,dt,dir){
+  /* pushed or walked past the plank end while standing on it: fall the 7px */
+  if(busy&&!dragStarted&&!L.air&&L.floorY===0&&oldGroup.includes(L)
+     &&Math.abs(L.baseCx+L.x)>currentPlankHalf+2){
+    L.floorY=GROUND;L.air=true;L.vy=0;
+  }
+  /* follower running along the platform: hop over a letter still standing
+     in the way instead of passing through it (collisions are real) */
+  if(L.walking&&!L.air&&L.floorY===0&&L!==leaderRef&&collideGroups.includes(oldGroup)){
+    for(const o of oldGroup){
+      if(o===L)continue;
+      const du=uPos(o,dir)-uPos(L,dir);
+      if(du>2&&du<(L.w+o.w)/2+18&&Math.abs(cy(o)-cy(L))<(L.h+o.h)/2-2){
+        jump(L,Math.sqrt(2*1600*(L.h*.95+4)));
+        L.vx=dir*Math.max(Math.abs(L.vx),L.desired*1.45);
+        break;
+      }
+    }
+  }
   if(L.walking){
     const target=dir*L.desired;
     L.vx+=clamp(target-L.vx,-L.accel*dt,L.accel*dt);
@@ -157,7 +213,8 @@ function step(L,dt,dir){
     if(L.y>=L.floorY&&L.vy>0){
       L.y=L.floorY;
       if(L.vy>330){L.vy=-L.vy*R(.18,.3);L.vsy-=2.2;dust(L,2);}
-      else{L.air=false;L.vy=0;L.vsy-=3.4;L.vsx+=2.4;dust(L,3);}
+      else{L.air=false;L.vsy-=clamp(L.vy/90,1,3.4);L.vsx+=clamp(L.vy/130,.7,2.4);
+        dust(L,L.vy>190?3:1);L.vy=0;}
     }
   }
   /* springs: rotation, squash, slump offset, mirror flip */
@@ -170,54 +227,180 @@ function step(L,dt,dir){
   L.tremble*=Math.exp(-3.2*dt/Math.max(.05,PARAMS.tremble));
   draw(L);
 }
-function collide(dir){
-  if(!collisionsOn)return;
-  const sorted=[...oldGroup].sort((a,b)=>uPos(b,dir)-uPos(a,dir));
-  for(let k=1;k<sorted.length;k++){
-    const ahead=sorted[k-1],behind=sorted[k];
-    if(Math.abs((ahead.y+ahead.floorY)-(behind.y+behind.floorY))>30)continue; /* actual overlap only */
-    const gap=uPos(ahead,dir)-uPos(behind,dir);
-    const minGap=(ahead.w+behind.w)/2*.92;
-    if(gap>=minGap)continue;
-    const overlap=minGap-gap;
-    const anchored=ahead===leaderRef&&(leaderBraced||uPos(ahead,dir)>=leaderUMax);
-    behind.x-=dir*overlap*(anchored?1:.72);
-    if(!anchored)ahead.x+=dir*overlap*.28;
-    const impact=dir*(behind.vx-ahead.vx);
-    if(impact>6){
-      behind.collided=true;
-      behind.vx=dir*(dir*ahead.vx*.5-impact*R(.08,.2));
-      ahead.vx+=dir*impact*R(.3,.45);
-      behind.vrot+=R(-260,260);ahead.vrot+=R(-170,170);
-      behind.vsy-=R(1.6,3);ahead.vsy-=R(1,2.2);
-      behind.tremble=Math.max(behind.tremble,R(1.4,3));
-      if(impact>95&&Math.random()<.5)jump(behind,impact*R(.9,1.5));
-      dust(behind,2);
-      if(ahead===leaderRef&&!leaderHit){
-        ahead.tremble=Math.max(ahead.tremble,R(2,3.6));
-        if(!leaderBraced){ /* hit while yelling: braced, keeps yelling */
-          leaderHit=true;ahead.walking=false;ahead.desired=0;
-          ahead.mirrorTarget=-1;ahead.targetRot=dir*R(6,10);
+/* --- actual collisions ---------------------------------------------------
+   Letters are AABB bodies: every pair in a group is tested, overlap is
+   de-penetrated positionally (inverse-mass split; a braced / end-stopped
+   leader is heavy) and resolved with an impulse — restitution, friction,
+   spin, squash, tremble and dust scaled by impact speed. Nothing passes
+   through anything else: followers hop over standing letters, the pileup
+   is bodies hitting bodies. */
+function invMass(L,dir){
+  if(L===leaderRef&&(leaderBraced||uPos(L,dir)>=leaderUMax-2))return .16;
+  return (L.walking||L.air)?1:.8;
+}
+function impactFx(L,impact){
+  const now=performance.now();
+  L.tremble=Math.max(L.tremble,clamp(impact/55,1.2,4.2)*PARAMS.tremble);
+  L.vsy-=clamp(impact/95,.7,3);L.vsx+=clamp(impact/150,.4,1.8);
+  if(now-L.lastHit>170){L.lastHit=now;dust(L,impact>150?3:2);}
+}
+function noteHit(a,b,impact,dir){
+  if(impact<=30)return;
+  a.collided=b.collided=true;
+  if(a.floorY===GROUND&&b.floorY===GROUND){a.pileHit=b.pileHit=true;}
+  const leader=a===leaderRef?a:(b===leaderRef?b:null);
+  const other=leader===a?b:a;
+  if(leader&&other&&other.floorY===GROUND&&impact>35&&!leaderBraced&&!leaderHit){
+    leaderHit=true;leader.walking=false;leader.desired=0;
+    leader.mirrorTarget=-1;leader.targetRot=dir*R(6,10);
+  }
+}
+function collideLetters(group,dir){
+  for(let iter=0;iter<2;iter++){
+    for(let a=0;a<group.length;a++)for(let b=a+1;b<group.length;b++){
+      const A=group[a],B=group[b];
+      const dx=wx(B)-wx(A),dy=cy(B)-cy(A);
+      const overlapX=(A.w+B.w)*.44-Math.abs(dx);
+      const overlapY=(A.h+B.h)*.46-Math.abs(dy);
+      if(overlapX<=0||overlapY<=0)continue;
+      const invA=invMass(A,dir),invB=invMass(B,dir),invSum=invA+invB;
+      if(overlapX<overlapY){ /* horizontal contact */
+        const nx=dx>=0?1:-1;
+        A.x-=nx*overlapX*(invA/invSum)*.92;
+        B.x+=nx*overlapX*(invB/invSum)*.92;
+        const vn=(B.vx-A.vx)*nx;
+        if(vn<0){
+          const impact=-vn,e=impact>45?.22:0;
+          const j=-(1+e)*vn/invSum;
+          A.vx-=j*nx*invA;B.vx+=j*nx*invB;
+          const jt=-(B.vy-A.vy)*.18/invSum; /* friction */
+          A.vy-=jt*invA;B.vy+=jt*invB;
+          if(A.vy<-70)A.air=true;
+          if(B.vy<-70)B.air=true;
+          const spin=(dy>=0?1:-1)*impact;
+          A.vrot+=spin*R(.18,.45);B.vrot-=spin*R(.18,.45);
+          impactFx(A,impact);impactFx(B,impact);
+          noteHit(A,B,impact,dir);
+          if(impact>145&&Math.random()<.3){ /* hard hit: one bounces up */
+            const up=A.vx*nx>0?A:B;
+            if(!up.air)jump(up,clamp(impact*R(.65,.95),120,235));
+          }
+        }
+      }else{ /* vertical contact: landing on / shoving a head */
+        const ny=dy>=0?1:-1;
+        A.y-=ny*overlapY*(invA/invSum)*.92;
+        B.y+=ny*overlapY*(invB/invSum)*.92;
+        for(const L of [A,B]){
+          if(L.y>L.floorY)L.y=L.floorY;
+          if(L.y<L.floorY-1&&!L.air){L.air=true;L.vy=Math.min(L.vy,-20);}
+        }
+        const vn=(B.vy-A.vy)*ny;
+        if(vn<0){
+          const impact=-vn,e=impact>60?.25:0;
+          const j=-(1+e)*vn/invSum;
+          A.vy-=j*ny*invA;B.vy+=j*ny*invB;
+          if(A.vy<-70)A.air=true;
+          if(B.vy<-70)B.air=true;
+          const jt=-(B.vx-A.vx)*.25/invSum;
+          A.vx-=jt*invA;B.vx+=jt*invB;
+          A.vrot+=R(-90,90)*clamp(impact/160,.3,1.4);
+          B.vrot+=R(-90,90)*clamp(impact/160,.3,1.4);
+          impactFx(A,impact);impactFx(B,impact);
+          noteHit(A,B,impact,dir);
         }
       }
     }
   }
 }
-/* actual hook<->letter collisions: hook is a moving body with a radius;
-   overlapping letters get pushed out, impulse, spin, squash and tremble */
-function hookCollide(group,hookU,hookVelU,dir){
-  const RADIUS=34;
+/* The hook collides as its drawn stroke: capsule segments along the arm
+   and the curve (local coords relative to the transform origin 96,72;
+   the curve is r=38 around that origin, stroke width 9). Poses are swept
+   between the previous and current choreography frame, so a fast yank
+   cannot tunnel through a letter. Contact pushes the letter out along
+   the stroke normal and impulses it with the hook point's velocity
+   (translation + rotation), plus friction, spin, squash and tremble.
+   While dragging, captured letters are also spring-held in the scoop. */
+const HOOK_PTS=[[142,-38],[70,-38],[0,-38]];
+for(let deg=-105;deg>=-360;deg-=15){
+  const a=deg*Math.PI/180;
+  HOOK_PTS.push([38*Math.cos(a),38*Math.sin(a)]);
+}
+function hookPoint(pt,pose){
+  const lx=pose.dir*pt[0],ly=pt[1],r=pose.rot*Math.PI/180;
+  const c=Math.cos(r),sn=Math.sin(r);
+  return [pose.ox+lx*c-ly*sn,pose.oy+lx*sn+ly*c];
+}
+function setHook(group,ox,oy,rot,dir,capture){
+  const now=performance.now();
+  const prev=(hookBody&&hookBody.group===group)?hookBody:{ox,oy,rot,t:now};
+  const dt=(now-prev.t)/1000*speedFactor;
+  hookBody={group,ox,oy,rot,dir,capture,t:now,
+    prevOx:prev.ox,prevOy:prev.oy,prevRot:prev.rot,
+    vx:dt>.003?clamp((ox-prev.ox)/dt,-3200,3200):0,
+    vy:dt>.003?clamp((oy-prev.oy)/dt,-3200,3200):0,
+    omega:dt>.003?clamp((rot-prev.rot)*Math.PI/180/dt,-14,14):0};
+}
+function captureHook(group,scale){ /* remember where each letter sits in the scoop */
+  if(!hookBody)return;
+  const r=hookBody.rot*Math.PI/180,c=Math.cos(r),sn=Math.sin(r);
   for(const L of group){
-    const du=uPos(L,dir)-hookU, minD=RADIUS+L.w/2;
-    if(Math.abs(du)>=minD)continue;
-    const pen=minD-Math.abs(du), pushDir=du>=0?1:-1;
-    L.x+=dir*pushDir*pen*.65;
-    L.vx+=dir*(hookVelU*.55+pushDir*pen*3.2);
-    L.vrot+=R(-190,190);L.vsy-=R(1.2,2.6);L.vsx+=R(.8,1.8);
-    L.tremble=Math.max(L.tremble,R(1.8,3.8)*PARAMS.tremble);
-    L.collided=true;
-    if(Math.abs(hookVelU)>260&&Math.random()<.45)jump(L,R(120,210));
-    dust(L,2);
+    const dx=wx(L)-hookBody.ox,dy=cy(L)-hookBody.oy;
+    L.hookLocal={x:hookBody.dir*(dx*c+dy*sn)*scale,y:(-dx*sn+dy*c)*scale};
+  }
+}
+function hookCollide(dt){
+  const hb=hookBody;if(!hb)return;
+  if(hb.capture>0){ /* spring-hold captured letters in the scoop */
+    for(const L of hb.group){
+      if(!L.hookLocal)continue;
+      const t=hookPoint([L.hookLocal.x,L.hookLocal.y],hb);
+      const ax=clamp((t[0]-wx(L))*hb.capture-L.vx*11,-2800,2800);
+      const ay=clamp((t[1]-cy(L))*hb.capture-L.vy*11,-2800,2800);
+      L.vx+=ax*dt;
+      if(L.air||ay<-420){L.vy+=ay*dt;if(L.vy<-60)L.air=true;}
+    }
+  }
+  const poses=[];
+  for(const f of [0,.2,.4,.6,.8,1]){
+    const pose={ox:hb.prevOx+(hb.ox-hb.prevOx)*f,
+      oy:hb.prevOy+(hb.oy-hb.prevOy)*f,
+      rot:hb.prevRot+(hb.rot-hb.prevRot)*f,dir:hb.dir};
+    poses.push(HOOK_PTS.map(pt=>hookPoint(pt,pose)));
+  }
+  for(const L of hb.group){
+    const cx=wx(L),cyy=cy(L),r=Math.min(L.w*.62,L.h*.52);
+    let best=null;
+    for(const pts of poses)for(let k=1;k<pts.length;k++){
+      const ax=pts[k-1][0],ay=pts[k-1][1],bx=pts[k][0],by=pts[k][1];
+      const abx=bx-ax,aby=by-ay,len2=abx*abx+aby*aby||1;
+      const t=clamp(((cx-ax)*abx+(cyy-ay)*aby)/len2,0,1);
+      const px=ax+abx*t,py=ay+aby*t;
+      const ddx=cx-px,ddy=cyy-py,dist=Math.hypot(ddx,ddy);
+      const pen=r+4.5-dist;
+      if(pen>0&&(!best||pen>best.pen)){
+        const inv=dist>.001?1/dist:0;
+        best={pen,px,py,nx:dist>.001?ddx*inv:0,ny:dist>.001?ddy*inv:-1};
+      }
+    }
+    if(!best)continue;
+    L.x+=best.nx*best.pen;
+    L.y+=best.ny*best.pen;
+    if(L.y>L.floorY)L.y=L.floorY;
+    if(best.ny<-.25&&best.pen>1)L.air=true;
+    const hvx=hb.vx-hb.omega*(best.py-hb.oy);
+    const hvy=hb.vy+hb.omega*(best.px-hb.ox);
+    const rvx=L.vx-hvx,rvy=L.vy-hvy;
+    const vn=rvx*best.nx+rvy*best.ny;
+    L.collided=true;L.trembled=true;
+    if(vn<0){
+      const impact=-vn,dvn=-1.18*vn;
+      L.vx+=dvn*best.nx;L.vy+=dvn*best.ny;
+      const tx=-best.ny,ty=best.nx,vt=rvx*tx+rvy*ty; /* friction */
+      L.vx-=vt*tx*.3;L.vy-=vt*ty*.3;
+      L.vrot+=vt*R(.25,.55)+R(-40,40);
+      impactFx(L,impact);
+      if(L.vy<-80)L.air=true;
+    }
   }
 }
 let physDir=1;
@@ -227,27 +410,26 @@ function physics(t){
   const n=Math.max(1,Math.ceil(dt/.0167));dt/=n;
   for(let s=0;s<n;s++){
     for(const L of letters)step(L,dt,physDir);
-    collide(physDir);
+    for(const g of collideGroups)collideLetters(g,physDir);
+    hookCollide(dt);
   }
   requestAnimationFrame(physics);
 }
 async function go(dir){
   if(busy){
-    if(performance.now()-busySince<PARAMS.lockout)return; /* greyed-out lockout: cannot speed up yet */
-    ff=true;speedFactor=PARAMS.speed*PARAMS.speedup;return;
+    ff=true;readParams();return; /* click again: speed up by data-speedup */
   }
   i=(i+dir+PAGES.length)%PAGES.length;
   if(reduced){renderStatic();return;}
-  ff=false;dragStarted=false;readParams();busy=true;busySince=performance.now();speedFactor=PARAMS.speed;physDir=dir;leaderHit=false;leaderBraced=false;collisionsOn=false;
-  prevBtn.setAttribute('aria-disabled','true');nextBtn.setAttribute('aria-disabled','true');
-  setTimeout(()=>{if(busy){prevBtn.removeAttribute('aria-disabled');nextBtn.removeAttribute('aria-disabled');}},PARAMS.lockout);
+  ff=false;dragStarted=false;readParams();busy=true;busySince=performance.now();speedFactor=PARAMS.speed;physDir=dir;leaderHit=false;leaderBraced=false;hookBody=null;
+  /* no lockout: arrows stay live, a second click speeds up */
   const W=stageW(),s=clamp(W/520,.75,1.3);
-  const old=letters;oldGroup=old;
+  const old=letters;oldGroup=old;collideGroups=[old]; /* bodies collide from the first step */
   /* re-measure bases at rest so resize cannot stale the choreography */
   const sr=stage.getBoundingClientRect();
   for(const L of old){const r=L.el.getBoundingClientRect();
-    L.baseCx=r.left+r.width/2-(sr.left+sr.width/2)-L.x;L.w=r.width;
-    L.collided=false;L.trembled=false;L.ducked=false;}
+    L.baseCx=r.left+r.width/2-(sr.left+sr.width/2)-L.x;L.w=r.width;L.h=r.height;
+    L.collided=false;L.pileHit=false;L.trembled=false;L.ducked=false;L.hookLocal=null;}
   const glow=stage.querySelector('.glow'),glowTop=stage.querySelector('.glowtop');
   const hook=stage.querySelector('.hook'),yell=stage.querySelector('.yell');
   for(const g of [glow,glowTop]){
@@ -268,8 +450,10 @@ async function go(dir){
   /* platform edge, exit side — always a visible step past the word end,
      even at phone width where the word already reaches the plank edge */
   const wordHalf=Math.max(...old.map(L=>Math.abs(L.baseCx)+L.w/2));
-  const plankHalf=wordHalf+11; /* platform barely longer than the word */
+  const plankHalf=wordHalf+PARAMS.platformWidth*(old.reduce((a,L)=>a+L.w,0)/old.length);
   fitPlank(old);
+  const groundEl=stage.querySelector('.ground');
+  if(groundEl)groundEl.style.top=(platformY()+GROUND)+'px';
   const uEdge=clamp(plankHalf-6*s,0,uMax-30*s); /* right end of the line */
   const bumble=R(56,66)*s;              /* leader's slow walking speed */
   leader.el.style.zIndex=4;
@@ -283,7 +467,7 @@ async function go(dir){
   leader.targetRot=dir*R(13,18);leader.targetYOff=5;leader.tremble=Math.max(leader.tremble,R(.8,1.6));
   await sleep(R(300,430));leader.targetRot=0;leader.targetYOff=0;
   leader.targetSy=.78;await sleep(130);leader.targetSy=1;
-  leader.floorY=GROUND;leader.vx=dir*R(38,52)*s;jump(leader,R(65,95)*Math.max(s,.82)); /* tiny hop, barely any height */
+  stepOff(leader,dir,R(38,52)*s); /* barely any height: 7px step-off, no hop up */
   await until(()=>!leader.air,1100);
   await sleep(R(90,160));
 
@@ -307,8 +491,10 @@ async function go(dir){
   /* next title starts being pushed in during the yelling */
   const incoming=makeLayer(PAGES[i],2);
   letters=[...old,...incoming];
+  const tee=stage.querySelector('.tee');
   const pushIn=(async()=>{
-    const dur=R(4000,4400),t0=performance.now();
+    const dur=R(4000,4400)*(0.7+0.4*PARAMS.whimsy),t0=performance.now();
+    tee.textContent=dir>0?'⊣':'⊢';tee.style.opacity='1';
     const startX=-dir*W*.68;
     for(const L of incoming){
       L.lean=R(6.5,10.5);L.tremble=R(.5,1.1);
@@ -327,9 +513,15 @@ async function go(dir){
         L.targetSy=.97;
         if(p<1&&Math.random()<.06)L.tremble=Math.max(L.tremble,R(.5,1.2));
       });
+      const trail=incoming.reduce((m,L)=>dir>0?Math.min(m,L.baseCx+L.x-L.w/2):Math.max(m,L.baseCx+L.x+L.w/2),dir>0?1e9:-1e9);
+      tee.style.left=(W/2+trail-dir*16-8)+'px';
+      tee.style.top=(platformY()-30)+'px';
       if(p>=1)break;
       await sleep(16);
     }
+    tee.animate([{opacity:1,transform:'translate(0,0)'},
+      {opacity:0,transform:'translate('+(-dir*70)+'px,0)'}],
+      {duration:420/speedFactor,easing:'ease-in',fill:'forwards'}); /* T retracts */
   })();
   /* three yells; at each, a random ~33% of the rest start walking */
   const shuffled=[...rest].sort(()=>Math.random()-.5);
@@ -338,37 +530,39 @@ async function go(dir){
   const startFollower=async L=>{
     L.el.style.zIndex=4;
     L.baseSpeed=bumble*R(1.5,1.85);L.cap=R(270,310)*s;
-    L.desired=L.baseSpeed;L.accel=300*s;L.walking=true;L.targetYOff=-7; /* run along the platform, stepping over the word */
+    L.desired=L.baseSpeed;L.accel=300*s;L.walking=true; /* run along the platform, hopping over letters in the way */
     await until(()=>uPos(L,dir)>=uEdge-R(2,20)*s||dragStarted,5200);
-    L.targetYOff=0;
     if(dragStarted)return;
     L.walking=false;L.desired=0;
-    if(Math.random()<.55){ /* peer down over the edge */
+    await until(()=>!L.air||dragStarted,900); /* land the last hop-over first */
+    if(dragStarted)return;
+    if(L.floorY===0&&Math.random()<clamp(.2+.4*PARAMS.whimsy,0,.95)){ /* peer down, more with whimsy */
       L.targetRot=dir*R(13,19);L.targetYOff=5;L.tremble=Math.max(L.tremble,R(.8,1.8)*PARAMS.tremble);
       await sleep(R(280,460));L.targetRot=0;L.targetYOff=0;
     }
     if(dragStarted)return;
-    L.floorY=GROUND;L.vx=dir*R(46,76)*s;
-    jump(L,R(60,92)*Math.max(s,.82)); /* barely any height: step off, drop 7px */
+    if(L.floorY===0)stepOff(L,dir,R(46,76)*s); /* barely any height: 7px step-off */
     L.desired=R(205,265)*s;L.walking=true; /* run to the exit end of the line */
   };
-  collisionsOn=true;leaderBraced=true; /* early waves may pile into him mid-yell */
+  leaderBraced=true; /* early waves may pile into him mid-yell; he holds his ground */
   for(let y=0;y<3;y++){
     leader.targetRot=dir*R(10,15);leader.targetSy=1.07;   /* lean back */
     await sleep(R(220,300));
     leader.targetRot=-dir*R(14,19);leader.targetSx=1.12;  /* lean in, yell */
     yell.textContent='!';
-    yell.style.left=(wx(leader)-dir*34-4)+'px';
-    yell.style.top=(platformY()+GROUND-54)+'px';
-    leader.tremble=Math.max(leader.tremble,R(1.1,1.9)*PARAMS.tremble); /* slight shake in time with the ! */
+    /* small ! badge just above the leader's head, toward the word */
+    yell.style.left=(wx(leader)-dir*(leader.w/2+17)-9)+'px';
+    yell.style.top=(platformY()+GROUND-leader.h-27)+'px';
+    leader.tremble=Math.max(leader.tremble,R(1.4,2.2)*PARAMS.tremble*(0.6+0.5*PARAMS.whimsy)); /* shake in time with the ! */
     yell.style.opacity='1';
-    yell.animate([{opacity:1,transform:'translate(0,0)'},
-      {opacity:1,transform:'translate(1.5px,-1px)',offset:.22},
-      {opacity:0,transform:'translate(-1px,1px)',offset:.34},
-      {opacity:1,transform:'translate(1px,0)',offset:.46},
-      {opacity:1,transform:'translate(-1.5px,-1px)',offset:.72},
-      {opacity:0,transform:'translate(0,0)'}],
-      {duration:720/speedFactor,easing:'linear',fill:'forwards'}); /* flicks on, shakes, flicks off */
+    yell.animate([{opacity:1,transform:'translate(0,0) scale(1.25)'},
+      {opacity:1,transform:'translate(1.5px,-1px) scale(1)',offset:.2},
+      {opacity:0,transform:'translate(-1px,1px) scale(1)',offset:.32},
+      {opacity:1,transform:'translate(1px,0) scale(1.12)',offset:.44},
+      {opacity:1,transform:'translate(-1.5px,-1px) scale(1)',offset:.7},
+      {opacity:1,transform:'translate(0,0) scale(1)',offset:.86},
+      {opacity:0,transform:'translate(0,0) scale(.9)'}],
+      {duration:760/speedFactor,easing:'linear',fill:'forwards'}); /* flicks on, shakes, flicks off */
     rest.forEach((L,k)=>setTimeout(()=>{
       if(!L.walking&&!L.collided){jump(L,R(150,235)*Math.max(s,.82));}
       L.tremble=Math.max(L.tremble,R(2.4,5)*PARAMS.tremble);
@@ -394,91 +588,96 @@ async function go(dir){
       const dist=uPos(leader,dir)-uPos(L,dir);
       L.desired=Math.min(L.cap,L.baseSpeed+Math.max(0,320*s-dist)*1.35);
     }
-    return leaderHit&&rest.every(L=>L.collided);
+    return leaderHit&&rest.every(L=>L.pileHit); /* every follower has actually body-hit the pileup */
   },6800);
   await sleep(260); /* let the jumble settle, trembling */
   await Promise.race([pushIn,sleep(2600)]); /* incoming arrives before hook */
   for(const L of old){L.walking=false;L.desired=0;}
 
-  collisionsOn=false;dragStarted=true;
-  /* 5 — hook wraps the jumble near the exit side, squishes, drags off */
+  dragStarted=true;collideGroups=[old];
+  /* 5 — hook slides in high from the exit side, lowers around the jumble
+         (stroke capsules collide with perimeter letters as it wraps),
+         squishes the group inside the scoop, then drags it offscreen:
+         captured letters are spring-held while the curve's back shoves
+         them along — contact, not a scripted translation. */
   const centroidU=old.reduce((sum,L)=>sum+uPos(L,dir),0)/old.length;
   const centroidX=dir*centroidU;
   const hookCx=W/2+centroidX,hookCy=platformY()+GROUND-18;
   hook.style.left=(hookCx-96)+'px';hook.style.top=(hookCy-72)+'px';hook.style.opacity=1;
   const hookIn=async()=>{
-    const t0=performance.now(),dur=520;let prevU=null,prevT=performance.now();
+    const t0=performance.now(),dur=680;
     while(true){
       const p=clamp((performance.now()-t0)*speedFactor/dur,0,1);
-      const back=1+2.2*Math.pow(p-1,3)+1.2*Math.pow(p-1,2); /* overshoot */
-      const off=dir*W*.62*(1-back);
-      const rot=dir*(26-34*back);
-      hook.style.transform='translate('+off+'px,'+(-34*(1-p))+'px) rotate('+rot+'deg) scaleX('+dir+')';
-      const hookU=centroidU+W*.62*(1-back),now=performance.now();
-      const vel=prevU===null?0:(hookU-prevU)/Math.max(1,now-prevT)*1000;
-      hookCollide(old,hookU,vel,dir);prevU=hookU;prevT=now;
+      const xEase=1-Math.pow(1-clamp(p/.58,0,1),3);
+      const off=dir*W*.62*(1-xEase);
+      const yPhase=clamp((p-.42)/.58,0,1);
+      const yEase=yPhase*yPhase*(3-2*yPhase);
+      const yOff=-88*(1-yEase); /* in high, then down around the group */
+      const rot=dir*(24-32*(xEase*.45+yEase*.55));
+      hook.style.transform='translate('+off+'px,'+yOff+'px) rotate('+rot+'deg) scaleX('+dir+')';
+      setHook(old,hookCx+off,hookCy+yOff,rot,dir,0);
       if(p>=1)break;
       await sleep(16);
     }
   };
   await hookIn();
-  /* squish the group together inside the hook */
-  const fromX=old.map(L=>L.x);
+  /* squish the group together inside the hook (spring + body collisions) */
+  captureHook(old,.58);
+  old.forEach(L=>{L.targetSx*=.82;L.targetRot+=R(-9,9);L.tremble=Math.max(L.tremble,R(1,2.4));});
   const squishT0=performance.now();
   while(true){
-    const p=clamp((performance.now()-squishT0)*speedFactor/180,0,1);
-    old.forEach((L,k)=>{
-      const targetU=centroidU+(uPos(L,dir)-centroidU)*.6;
-      const targetX=dir*targetU-L.baseCx;
-      L.x=fromX[k]+(targetX-fromX[k])*p;
-    });
+    const p=clamp((performance.now()-squishT0)*speedFactor/300,0,1);
+    setHook(old,hookCx,hookCy,-dir*8,dir,170);
     if(p>=1)break;
     await sleep(16);
   }
-  old.forEach(L=>{L.targetSx*=.82;L.targetRot+=R(-9,9);L.tremble=Math.max(L.tremble,R(1,2.4));});
-  await sleep(150);
+  await sleep(130);
   /* drag offscreen, tumbling, hook travelling with the group */
-  const dragFrom=old.map(L=>L.x);
-  const dragT0=performance.now(),dragDur=560;
+  captureHook(old,1);
+  const dragT0=performance.now(),dragDur=620;
   while(true){
     const p=clamp((performance.now()-dragT0)*speedFactor/dragDur,0,1);
-    const shift=dir*(W*.85)*(p*p*(0.4+0.6*p));
-    old.forEach((L,k)=>{
-      L.x=dragFrom[k]+shift;
+    const shift=dir*(W*.92)*(p*p*(0.4+0.6*p));
+    const rot=-dir*8-dir*22*p;
+    old.forEach(L=>{
       L.targetRot+=dir*R(1.5,4.5);
       L.targetSx=1.1;
       if(Math.random()<.1)L.tremble=Math.max(L.tremble,R(.8,2));
     });
-    hook.style.transform='translate('+shift+'px,0) rotate('+(-dir*8-dir*22*p)+'deg) scaleX('+dir+')';
-    hookCollide(old,centroidU+dir*shift,dir*W*.85*1.4*p,dir);
+    hook.style.transform='translate('+shift+'px,0) rotate('+rot+'deg) scaleX('+dir+')';
+    setHook(old,hookCx+shift,hookCy,rot,dir,120);
     if(p>=1)break;
     await sleep(16);
   }
-  old[0].layer.remove();collisionsOn=false;letters=incoming;oldGroup=incoming;
+  hookBody=null;
+  old[0].layer.remove();letters=incoming;oldGroup=incoming;collideGroups=[incoming];
   await sleep(130);
 
-  /* 6 — hook yanks back across the new title, colliding as it passes */
+  /* 6 — hook yanks back across the new title; letters react only when
+         the swept hook stroke actually contacts them */
   const yankY=platformY()-18;
   hook.style.top=(yankY-72)+'px';
-  const reacted=new Set();incoming.forEach(L=>L.collided=false);
-  const yankT0=performance.now(),yankDur=520;
+  const reacted=new Set();
+  incoming.forEach(L=>{L.collided=false;L.hookLocal=null;});
+  const yankT0=performance.now(),yankDur=780;
   while(true){
     const p=clamp((performance.now()-yankT0)*speedFactor/yankDur,0,1);
-    const e=p*p;
+    const e=p*p*(3-2*p);
     const hookU=(W/2+90)-(W+260)*e; /* u-coordinate, exit side to far side */
     const hookX=dir*hookU;
+    const rot=-dir*(10+64*e);
     hook.style.left=(W/2+hookX-96)+'px';
-    hook.style.transform='rotate('+(-dir*(10+64*e))+'deg) scaleX('+dir+')';
+    hook.style.transform='rotate('+rot+'deg) scaleX('+dir+')';
     hook.style.opacity=p>.92?String(1-(p-.92)/.08):'1';
-    hookCollide(incoming,hookU,-(W+260)*2*p*1000/yankDur,dir); /* real contact */
+    setHook(incoming,W/2+hookX,yankY,rot,dir,0);
     for(const L of incoming){
       if(reacted.has(L)||!L.collided)continue;
-      reacted.add(L);L.trembled=true;L.targetRot=0; /* pushed up: stop leaning */
+      reacted.add(L);L.trembled=true;L.targetRot=0; /* contacted: pushed up, stop leaning */
     }
     if(p>=1)break;
     await sleep(16);
   }
-  hook.style.opacity=0;
+  hook.style.opacity=0;hookBody=null;
   await until(()=>incoming.every(L=>!L.air),900);
   await sleep(R(200,300)); /* some are still trembling */
 
@@ -516,6 +715,7 @@ async function go(dir){
   await until(()=>incoming.every(L=>!L.air),900);
   await sleep(260); /* slump / tremble holds a beat */
   fitPlank(incoming,true);
+  collideGroups=[]; /* scripted settle back to the word: no body solver fighting it */
   const settleFrom=incoming.map(L=>L.x),settleT0=performance.now();
   incoming.forEach(L=>{
     L.targetRot=0;L.targetSx=1;L.targetSy=1;L.targetYOff=0;
@@ -528,16 +728,17 @@ async function go(dir){
     if(p>=1)break;
     await sleep(16);
   }
-  incoming.forEach(L=>{L.x=0;L.y=0;L.vx=0;L.rot=0;L.targetRot=0;L.sx=1;L.sy=1;draw(L);});
+  incoming.forEach(L=>{L.x=0;L.y=0;L.vx=0;L.vy=0;L.air=false;L.rot=0;L.targetRot=0;L.sx=1;L.sy=1;L.hookLocal=null;draw(L);});
   incoming[0].layer.style.zIndex=3;
   stage.dataset.state=PAGES[i];stage.setAttribute('aria-label',PAGES[i]);
   dots.textContent=PAGES.map((_,k)=>k===i?'●':'○').join(' ');
-  prevBtn.removeAttribute('aria-disabled');nextBtn.removeAttribute('aria-disabled');
-  busy=false;ff=false;speedFactor=PARAMS.speed;
+  busy=false;ff=false;readParams();
 }
 renderStatic();readParams();
 document.querySelectorAll('[data-param]').forEach(inp=>{
-  inp.addEventListener('input',()=>{root.dataset[inp.dataset.param]=inp.value;readParams();
+  inp.addEventListener('input',()=>{
+    root.dataset[inp.dataset.param]=inp.type==='checkbox'?(inp.checked?'1':'0'):inp.value;
+    readParams();if(!busy)renderStatic();
     const out=inp.parentElement.querySelector('output');if(out)out.textContent=inp.value;});
 });
 requestAnimationFrame(t=>{lastT=t;physics(t);});
