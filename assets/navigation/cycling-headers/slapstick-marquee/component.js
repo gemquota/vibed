@@ -46,14 +46,14 @@
 const DEFS=[
  /* group, key, label, min, max, step, default, unit, tooltip */
  ['Content','titles','page titles',null,null,null,'OVERVIEW, COMPONENTS, PLAYGROUND, SETTINGS','','Comma-separated page titles the header cycles through. Edit and tap away to apply.'],
- ['Content','fontSize','font size',0,48,1,0,'px','Letter size. 0 = auto (scales with stage width).'],
+ ['Content','fontSize','font size',0,40,1,0,'px','Letter size. 0 = auto (scales with stage width).'],
  ['Content','letterSpacing','letter spacing',0,.4,.01,.14,'em','Space between letters, in em.'],
  ['Content','dotStyle','dot style',null,null,null,'dots','','Page indicator under the stage: dots, bars, numbers or none.'],
- ['Stage','stageHeight','stage height',120,280,2,172,'px','Height of the stage box.'],
+ ['Stage','stageHeight','stage height',140,280,2,172,'px','Height of the stage box.'],
  ['Stage','stageColor','stage colour',null,null,null,'#ffffff','','Stage background colour (lower band is a shade of it).'],
  ['Stage','letterColor','letter colour',null,null,null,'#111111','','Colour of the letters, hook and T pusher.'],
  ['Stage','platformColor','platform colour',null,null,null,'#111111','','Colour of the platform plank.'],
- ['Stage','platformHeight','platform height',0,36,1,7,'px','How far letters drop stepping off the platform. Default 7px — barely any height.'],
+ ['Stage','platformHeight','platform height',0,24,1,7,'px','How far letters drop stepping off the platform. Default 7px — barely any height.'],
  ['Stage','platformWidth','platform width',0,1,.05,.5,'chars','Extra platform per side, in characters: 0 = same as the word, 1 = one full char.'],
  ['Choreography','speed','speed',.15,2,.05,.85,'x','Overall sequence speed.'],
  ['Choreography','speedup','click speedup',1,6,.25,2.5,'x','Clicking an arrow mid-sequence multiplies speed by this. No lockout.'],
@@ -64,30 +64,33 @@ const DEFS=[
  ['Choreography','peerChance','peer chance',0,1,.05,.45,'','Chance a letter peers down before stepping off (whimsy 20+).'],
  ['Choreography','bumbleSpeed','bumble speed',25,150,1,61,'px/s','Leader walking speed. Followers start faster and gain.'],
  ['Choreography','followerGain','follower gain',.4,2.5,.05,1,'x','How hard followers accelerate into the pileup.'],
- ['Choreography','stopMargin','pileup stop',30,190,5,84,'px','How far from the exit edge the leader stops, so the pileup stays on-screen and the hook is needed.'],
+ ['Choreography','stopMargin','pileup stop',30,110,5,84,'px','How far from the exit edge the leader stops, so the pileup stays on-screen and the hook is needed.'],
  ['Choreography','tPusherSpeed','T pusher speed',.3,2.5,.05,1,'x','How fast the T pusher shoves the next title in.'],
- ['Physics','gravity','gravity',400,3400,50,1600,'px/s2','Gravity for jumps, drops and pileup hops.'],
- ['Physics','restitution','bounciness',0,.85,.01,.22,'','Restitution of letter-letter collisions.'],
+ ['Physics','gravity','gravity',700,2600,50,1600,'px/s2','Gravity for jumps, drops and pileup hops.'],
+ ['Physics','restitution','bounciness',0,.6,.01,.22,'','Restitution of letter-letter collisions.'],
  ['Physics','friction','friction',0,1,.01,.25,'','Tangential friction in collisions: how much letters grip vs slide past each other.'],
- ['Physics','massVariance','mass variance',0,.9,.05,.35,'','Per-letter mass spread (plus/minus this fraction). Heavy letters shove light ones.'],
+ ['Physics','massVariance','mass variance',0,.6,.05,.35,'','Per-letter mass spread (plus/minus this fraction). Heavy letters shove light ones.'],
  ['Physics','collisionStiffness','collision stiffness',.15,1.2,.05,1,'x','De-penetration strength per solver pass. Low = soft, squishy overlaps.'],
- ['Physics','spinFactor','spin / torque',0,2.5,.05,1,'x','How much collisions spin letters.'],
+ ['Physics','spinFactor','spin / torque',0,1.6,.05,1,'x','How much collisions spin letters.'],
  ['Physics','squashSpring','squash spring',60,520,10,230,'','Spring stiffness pulling squash/stretch back to shape.'],
  ['Physics','squashDamping','squash damping',2,42,1,17,'','Damping on the squash spring. Low = jelly wobble.'],
  ['Physics','gaitBounce','gait bounce',0,2.5,.05,1,'x','Height of the walking bounce.'],
  ['Physics','gaitFreq','gait frequency',.35,2.2,.05,1,'x','Walking bounce/tilt frequency.'],
  ['Physics','tremble','tremble',0,2.5,.1,1,'x','Tremble amplitude after jumps, hits and yells.'],
  ['Physics','trembleDecay','tremble decay',.6,9,.1,3.2,'/s','How fast trembling dies away.'],
- ['Physics','airDrag','air drag',0,3,.05,0,'/s','Horizontal drag while airborne.'],
- ['Physics','groundBounce','ground bounce',0,.75,.01,.24,'','Bounce factor when a falling letter hits the floor hard.'],
+ ['Physics','airDrag','air drag',0,3,.05,.15,'/s','Horizontal drag while airborne.'],
+ ['Physics','groundBounce','ground bounce',0,.5,.01,.24,'','Bounce factor when a falling letter hits the floor hard.'],
  ['Physics','pileupThreshold','pileup threshold',8,140,1,35,'px/s','Impact speed that counts as a pileup hit (stops the leader).'],
+ ['Physics','maxRotation','max rotation',8,70,1,42,'deg','Hard ceiling on letter tilt so glyphs stay readable in the pile.'],
+ ['Physics','maxVelocity','max velocity',160,520,10,400,'px/s','Hard speed ceiling for every letter. Stops launches and tunnelling.'],
+ ['Physics','sleepThreshold','sleep threshold',0,40,1,8,'px/s','Below this speed a settled letter stops jittering and sleeps.'],
  ['Hook','hookSpeed','hook speed',110,560,10,290,'px/s','How fast the hook slides in past the pileup.'],
  ['Hook','hookPullBoost','pull boost',1,2.2,.05,1.3,'x','Pull-back speed relative to entry: slightly faster by default.'],
  ['Hook','slipChance','slip chance',0,.65,.01,.14,'','Chance each letter slips the hook grip per yank, forcing another pass.'],
  ['Hook','maxYanks','max yanks',1,4,1,3,'','Hook passes before the grip is guaranteed (2nd/3rd yank for stragglers).'],
  ['Hook','hookSpring','hook spring',40,420,5,165,'','Capture-spring strength holding gripped letters in the scoop.'],
  ['Hook','captureRadius','capture radius',.55,1.7,.05,1,'x','Size of the hook stroke collision body.'],
- ['Hook','hookImpulse','hook impulse cap',60,520,10,290,'px/s','Max velocity the hook stroke can impart on contact. Low = never wipes letters out.'],
+ ['Hook','hookImpulse','hook impulse cap',60,380,10,290,'px/s','Max velocity the hook stroke can impart on contact. Low = never wipes letters out.'],
  ['Furnace','furnaceBrightness','brightness',0,1.5,.05,.45,'','Incinerator glow brightness. Faint by default.'],
  ['Furnace','furnaceDistance','distance',.05,1.2,.05,.45,'x stage','How far the glow reaches in from offscreen, as a fraction of stage width.'],
  ['Furnace','furnaceHue','hue',0,70,1,28,'deg','Glow hue: 0 red, 28 orange, 55 amber.'],
@@ -263,7 +266,7 @@ function step(L,dt,dir){
     }
   }
   /* springs: rotation, squash, slump offset, mirror flip */
-  L.vrot+=((L.targetRot-L.rot)*150-L.vrot*15)*dt;L.rot+=L.vrot*dt;
+  L.vrot+=((L.targetRot-L.rot)*150-L.vrot*15)*dt;L.rot=clamp(L.rot+L.vrot*dt,-PARAMS.maxRotation,PARAMS.maxRotation);
   L.vsy+=((L.targetSy-L.sy)*PARAMS.squashSpring-L.vsy*PARAMS.squashDamping)*dt;L.sy=clamp(L.sy+L.vsy*dt,.6,1.3);
   L.vsx+=((L.targetSx-L.sx)*PARAMS.squashSpring-L.vsx*PARAMS.squashDamping)*dt;L.sx=clamp(L.sx+L.vsx*dt,.55,1.35);
   L.yOff+=(L.targetYOff-L.yOff)*Math.min(1,dt*7);
@@ -484,7 +487,8 @@ function hookCollide(dt){
       L.vx-=vt*tx*.3*PARAMS.friction*4;L.vy-=vt*ty*.3*PARAMS.friction*4;
       L.vrot+=(vt*R(.25,.55)+R(-40,40))*PARAMS.spinFactor;
       impactFx(L,Math.min(impact,320));
-      L.vx=clamp(L.vx,-400,400);L.vy=clamp(L.vy,-430,430); /* hard bound */
+      L.vx=clamp(L.vx,-PARAMS.maxVelocity,PARAMS.maxVelocity);L.vy=clamp(L.vy,-430,430);
+  if(!L.walking&&!L.air&&Math.abs(L.vx)<PARAMS.sleepThreshold)L.vx=0; /* settle, no jitter */
       if(L.vy<-80)L.air=true;
     }
   }
