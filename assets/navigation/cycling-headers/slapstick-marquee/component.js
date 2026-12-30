@@ -1,8 +1,8 @@
 /* Slapstick Marquee — cycling header / page switcher.
    Procedural physics choreography (Three Stooges), all randomised:
    1. The exit-side end letter (rightmost going next) steps to the end of
-      a platform barely longer than the word and steps off: a barely-any-
-      height drop (platform-height, default 7px) to the bottom of the line
+      a raised platform barely longer than the word and steps off: a
+      proper drop (platform-height, default 16px) to the bottom of the line
       area, no hop up. It bumbles (bouncing gait, alternating tilt) to a
       stop well on-screen (stop-margin) — the pileup never leaves the
       stage on its own; the hook is needed.
@@ -103,7 +103,7 @@ const DEFS=[
  ['Stage','stageColor','stage colour',null,null,null,'#ffffff','','Stage background colour (lower band is a shade of it).'],
  ['Stage','letterColor','letter colour',null,null,null,'#111111','','Colour of the letters, hook and T pusher.'],
  ['Stage','platformColor','platform colour',null,null,null,'#111111','','Colour of the platform plank.'],
- ['Stage','platformHeight','platform height',0,24,1,7,'px','How far letters drop stepping off the platform. Default 7px — barely any height.'],
+ ['Stage','platformHeight','platform height',0,24,1,16,'px','How far letters drop stepping off the raised platform. Default 16px.'],
  ['Stage','platformWidth','platform width',0,1,.05,.5,'chars','Extra platform per side, in characters: 0 = same as the word, 1 = one full char.'],
  ['Choreography','speed','speed',.35,2,.05,.85,'x','Overall sequence speed.'],
  ['Choreography','speedup','click speedup',1,4,.25,2.5,'x','Clicking an arrow mid-sequence multiplies speed by this. No lockout.'],
@@ -311,13 +311,12 @@ for(const d of DEFS)PARAMS[d[1]]=d[6];
       first resets the override — parameters return to the super
       results — and only then applies the edit. Super edits also
       clear manual sub-parameter tweaks for the same reason.
-   Presets (21): every one has an ultra value (0..100) and nested
-   supers + checklist + pacing/hook sub-parameters; either way every
-   sub-parameter is defined. Hook Horror is exaggerated, Hyper Hook
-   Horror goes further, and a lesser dose of hook horror (telegraph,
-   tension, resistance, cling, release kick) is folded into
-   Unhinged, Physics Apocalypse, Precision Machine and
-   Slow-Motion Disaster. */
+   Presets (5): Sensible, Precision Machine, Toddler Physics,
+   Slightly Excessive (the default) and Hook Horror — every one has
+   an ultra value (0..100) and nested supers + checklist +
+   pacing/hook sub-parameters, so every sub-parameter is defined.
+   Hook Horror is exaggerated; Precision Machine carries a lesser
+   dose of it (loom + tension, no misses). */
 const SUPER_DEFS=[
  ['whimsy','whimsy',0,'Theatre: false starts, double-takes, dominoes, pop-outs, backwards letters, struggle, furnace flare, escape attempts — and every slapstick mechanic. Crossing 20/40/60/80/100 enables those actions in the checklist; in between it continuously scales mechanics, yells, peers, gait and tremble.'],
  ['tempo','tempo',50,'Speed of the whole show: sequence speed, walk/run/hook speeds and accelerations up; yell gaps, holds, push-in and settle times down.'],
@@ -341,7 +340,7 @@ const ACTIONS=[
  ['false-start','false start','Leader',0,20,{},{falseStartGain:1},'Whimsy 20: leader backs up, shakes its head, re-approaches.'],
  ['head-shake','head-shake “nope”','Leader',0,20,{},{},'Whimsy 20: the nope / fine head-shake during the false start.'],
  ['crouch','crouch before stepping off','Leader',1,null,{crouchTime:0},{crouchTime:70},'Anticipation crouch at the edge.'],
- ['step-off-drop','step off / drop','Leader',1,null,{platformHeight:0},{platformHeight:7},'The barely-any-height drop off the platform. Off: flat floor.'],
+ ['step-off-drop','step off / drop','Leader',1,null,{platformHeight:0},{platformHeight:16},'The drop off the raised platform. Off: flat floor.'],
  ['bumble-walk','bumble gait','Leader',1,null,{gaitBounce:0},{gaitBounce:1},'Bouncing alternating-tilt walk. Off: smooth glide.'],
  ['look-back','leader look-back','Leader',1,null,{leaderLookBack:0},{leaderLookBack:30},'Leader glances back while bumbling.'],
  ['mirror-turn','mirror turn to yell','Leader',1,null,{},{},'Leader mirrors around to face the others.'],
@@ -667,7 +666,7 @@ function recomputeParams(){
   }
   /* manual tweaks and preset nested sub-parameters sit above the
      ultra end-blend too: a preset's stated values are exact, even
-     in the broken zone (Hyper Hook Horror at ultra 94) */
+     in the broken zone */
   for(const k of Object.keys(MANUAL))PARAMS[k]=MANUAL[k];
   if(OVERRIDE!==null)for(const d of DEFS)PARAMS[d[1]]=overrideValueFor(d);
   for(const d of DEFS)root.dataset[d[1]]=String(PARAMS[d[1]]);
@@ -822,9 +821,9 @@ function setUltra(v){
     ACT[a[0]]=eff>=ultraActionThreshold(a);
     if(ACT[a[0]])writeActionFloors(a);
   }
-  /* the six ultra-derived presets are exactly the curve at their
-     ultra value, so landing on one by slider activates it; any
-     other ultra value is a plain curve state, no preset */
+  /* the one ultra-derived preset (the default) is exactly the
+     curve at its ultra value, so landing on 65 by slider activates
+     it; any other ultra value is a plain curve state, no preset */
   ACTIVE_PRESET=(typeof PRESETS!=='undefined'
     &&Object.keys(PRESETS).find(name=>PRESETS[name].ultraDerived
       &&PRESETS[name].ultra===ULTRA))||null;
@@ -993,116 +992,56 @@ function estimateIncomingDelay(yellN){
     effective:Math.round(clamp(auto+(P.incomingDelay-1200),0,9500))};
 }
 /* --- presets: ultra value + nested supers/checklist/sub-params -----
-   21 presets. Every preset has an ultra value (0..100) AND nested
-   values: all ten supers, a checklist on/off set, and pacing/hook
-   sub-parameters (params). Applying one sets ultra to its value and
+   Five presets, first in the controls: Sensible (calm, readable),
+   Precision Machine (fast but controlled), Toddler Physics (soft,
+   chaotic, gentle), Slightly Excessive (the default) and Hook
+   Horror (the hook is the villain). Every preset has an ultra value
+   (0..100) AND nested values: all ten supers, a checklist on/off
+   set, and pacing/hook sub-parameters (params, including its own
+   raised-platform height). Applying one sets ultra to its value and
    then the nested profile on top — ultra stays at the preset's
-   number until something below it is edited. The six ultraDerived
-   presets are exactly the ultra curve at their value (nested supers
-   are the curve values there, checklist from the ultra thresholds),
-   so moving the slider onto 0/25/44/65/87/100 lands on them.
+   number until something below it is edited. Slightly Excessive is
+   ultraDerived: exactly the ultra curve at 65 (nested supers are
+   the curve values there, checklist from the ultra thresholds), so
+   moving the slider onto 65 lands on it.
    Design rules:
    1. Push one or two supers, keep the rest near neutral or
-      compensating — violence is carried by weight + squish, tempo
-      by low chaos, whimsy by low dread unless dread is the point.
-      A preset is an identity, not a volume knob. Its ultra value
-      is the overall intensity of that identity.
-   2. No actions:'all' except the ultra maximum. Each preset names
-      the checklist actions it switches on or off; the checklist is
-      half the identity.
-   3. Scale stays in 40..62 for profile presets, so stage heights
-      land 161..187px and fonts 19..23px: distinct, never blown up.
+      compensating — a preset is an identity, not a volume knob.
+      Its ultra value is the overall intensity of that identity.
+   2. Each preset names the checklist actions it switches on or
+      off; the checklist is half the identity.
+   3. Scale stays in 44..60, so stage heights and fonts differ
+      visibly between presets without blowing up.
    4. Pacing params keep the pileup snappy: short pile settle, yell
       gaps that do not strand jammed letters, incoming overlap.
-      Hook Horror (and Hyper) spend their time on the hook instead.
-   5. Hook horror, lesser dose: Unhinged, Physics Apocalypse,
-      Precision Machine and Slow-Motion Disaster each borrow part of
-      it (telegraph / tension / resistance / cling / release kick /
-      fishing / snagging) at lower menace than Hook Horror itself. */
+      Hook Horror spends its time on the hook instead.
+   5. Hook Horror is exaggerated (menace 96: loom, fishing,
+      snagging, miss, overshoot, hesitation, leave-behind,
+      resistance, tension, cling, release kick, dodge/run-away/
+      catch/mock); Precision Machine carries a lesser dose of it
+      (loom + tension, no misses). */
 const PRESETS={
- 'Slightly Excessive (default)':{ultra:65,ultraDerived:true,
-   supers:{whimsy:38,tempo:52,violence:53,weight:53,squish:54,chaos:44,scale:52,hook:55,dread:46,production:54},
-   actions:{},params:{pileSettleTime:220,yellGap:520,incomingDelay:1100,dustGain:0.9}},
- 'Absolute Nothing':{ultra:0,ultraDerived:true,
-   supers:{whimsy:0,tempo:44,violence:36,weight:44,squish:40,chaos:26,scale:45,hook:42,dread:28,production:36},
-   actions:{},params:{pileSettleTime:120,yellGap:450,incomingDelay:1000}},
- 'Barely Alive':{ultra:25,ultraDerived:true,
-   supers:{whimsy:10,tempo:46,violence:40,weight:46,squish:44,chaos:32,scale:46,hook:45,dread:34,production:40},
-   actions:{},params:{pileSettleTime:180,yellGap:500,incomingDelay:1050,dustGain:0.6}},
- 'Warming Up':{ultra:44,ultraDerived:true,
-   supers:{whimsy:23,tempo:49,violence:45,weight:49,squish:48,chaos:38,scale:49,hook:49,dread:40,production:45},
-   actions:{},params:{pileSettleTime:200,yellGap:520,incomingDelay:1100,dustGain:0.8}},
- 'Full Send':{ultra:87,ultraDerived:true,
-   supers:{whimsy:76,tempo:63,violence:71,weight:65,squish:71,chaos:64,scale:61,hook:73,dread:66,production:68},
-   actions:{},params:{pileSettleTime:180,yellGap:420,incomingDelay:900,dustGain:1.1}},
- 'Insanely Broken':{ultra:100,ultraDerived:true,
-   supers:{whimsy:100,tempo:72,violence:84,weight:74,squish:82,chaos:78,scale:68,hook:84,dread:80,production:78},
-   actions:{},params:{pileSettleTime:160,yellGap:380,incomingDelay:800}},
- 'Factory Defaults':{ultra:36,
-   supers:{whimsy:0,tempo:50,violence:50,weight:50,squish:50,chaos:50,scale:50,hook:50,dread:50,production:50},
-   actions:null,params:{pileSettleTime:240,yellGap:550,incomingDelay:1200}},
  /* calm, readable, everything earns its place */
  'Sensible':{ultra:32,supers:{whimsy:12,tempo:48,violence:38,weight:56,squish:44,chaos:30,scale:44,hook:46,dread:34,production:46},
    actions:{'leader-ego':0,'yell-echoes':0,'yell-backfire':0,'look-back':0,'domino-gossip':0,'understudy':0,'bad-stacking':0,'playing-dead':0,'entanglement':0,'peekaboo':0,'hook-fishing':0,'hook-snagging':0,'hook-second-thoughts':0,'hook-leave-behind':0,'pusher-stamp':0,'pusher-double-tap':0,'furnace-appetite':0,'furnace-burp':0,'witness-protection':0,'solidarity':0,'furnace-rejects':0,'jump-dodge':0,'mock-return':0},
-   params:{pileSettleTime:180,yellGap:500,incomingDelay:1050,dustGain:0.7,slipChance:0.08,maxYanks:2}},
- /* whimsy + chaos pushed, weight dropped so it floats apart;
-    lesser hook horror: menace up, telegraph/miss/overshoot on */
- 'Unhinged':{ultra:78,supers:{whimsy:78,tempo:58,violence:66,weight:46,squish:68,chaos:72,scale:56,hook:72,dread:58,production:58},
-   actions:{'false-start':1,'head-shake':1,'double-take':1,'domino-ripple':1,'pop-out':1,'backwards-letter':1,'stubborn-dawdle':1,'edge-avoidance':1,'pile-collapse':1,'clumpiness':1,'impact-anticipation':1,'aftershock':1,'recovery-wobble':1,'collision-personality':1,'impact-chain':1,'staggered-entrance':1,'pusher-recoil':1,'pusher-impact':1,'hook-telegraph':1,'hook-miss':1,'hook-overshoot':1,'hook-resistance':1,'letter-cling':1,'hook-tension':1,'release-kick':1,'heat-haze':1,'furnace-pulse':1,'solidarity':0,'witness-protection':0,'title-hold':0},
-   params:{pileSettleTime:160,yellGap:430,incomingDelay:900,hookTelegraph:350,hookMissChance:0.18,hookOvershoot:45,hookResistance:0.3,hookTension:0.35,letterCling:0.35,releaseKick:0.35,slipChance:0.18}},
- /* violence maxed but carried by weight: heavy things hitting hard;
-    lesser hook horror: a heavy hook that snags and clings */
- 'Physics Apocalypse':{ultra:76,supers:{whimsy:30,tempo:62,violence:85,weight:72,squish:58,chaos:55,scale:54,hook:78,dread:45,production:40},
-   actions:{'pile-collapse':1,'collision-personality':1,'impact-chain':1,'aftershock':1,'recovery-wobble':1,'clumpiness':1,'impact-anticipation':1,'hook-telegraph':1,'hook-overshoot':1,'hook-tension':1,'hook-resistance':1,'letter-cling':1,'release-kick':1,'leader-ego':0,'yell-echoes':0,'understudy':0,'domino-gossip':0,'peekaboo':0,'hook-fishing':0,'pusher-stamp':0,'furnace-appetite':0,'furnace-burp':0,'witness-protection':0,'furnace-rejects':0},
-   params:{pileSettleTime:140,yellGap:400,incomingDelay:850,hookTelegraph:300,hookOvershoot:55,hookResistance:0.38,hookTension:0.42,letterCling:0.3,releaseKick:0.45,hookImpulse:340}},
- /* slow, heavy, dread up, long titles, nobody is having fun */
- 'Miserable Title':{ultra:42,supers:{whimsy:8,tempo:38,violence:34,weight:64,squish:38,chaos:36,scale:40,hook:50,dread:72,production:70},
-   actions:{'heat-haze':1,'furnace-pulse':1,'leader-ego':0,'yell-echoes':0,'look-back':0,'understudy':0,'domino-gossip':0,'peekaboo':0,'bad-stacking':0,'jump-dodge':0,'hook-fishing':0,'pusher-stamp':0,'furnace-burp':0,'mock-return':0},
-   params:{pileSettleTime:320,yellGap:650,incomingDelay:1350,dustGain:0.6,slipChance:0.1}},
- /* almost no weight, very soft: letters drift and bounce gently */
- 'Featherweight Farce':{ultra:55,supers:{whimsy:55,tempo:56,violence:48,weight:24,squish:74,chaos:52,scale:48,hook:52,dread:30,production:52},
-   actions:{'pop-out':1,'backwards-letter':1,'clumpiness':1,'recovery-wobble':1,'staggered-entrance':1,'pusher-recoil':1,'hook-resistance':0,'hook-tension':0,'solidarity':0},
-   params:{pileSettleTime:200,yellGap:480,incomingDelay:1000,dustGain:0.8}},
- /* the opposite: dense, stiff, slow, immovable */
- 'Lead Boots':{ultra:52,supers:{whimsy:18,tempo:40,violence:58,weight:82,squish:30,chaos:34,scale:56,hook:60,dread:44,production:48},
-   actions:{'hook-resistance':1,'pop-out':0,'backwards-letter':0,'jump-dodge':0,'mock-return':0,'peekaboo':0,'bad-stacking':0,'playing-dead':0},
-   params:{pileSettleTime:260,yellGap:560,incomingDelay:1200,hookResistance:0.35,dustGain:1.1}},
- /* no yelling, no furnace theatre, production stripped back */
- 'Silent Film':{ultra:40,supers:{whimsy:34,tempo:52,violence:44,weight:50,squish:56,chaos:40,scale:46,hook:50,dread:22,production:28},
-   actions:{'double-take':1,'domino-ripple':1,'yell':0,'yell-echoes':0,'yell-backfire':0,'understudy':0,'domino-gossip':0,'furnace-appetite':0,'furnace-burp':0,'furnace-react':0},
-   params:{pileSettleTime:200,yellGap:500,incomingDelay:1050,dustGain:0.7}},
- /* dread is the whole show; everything else stays near neutral */
- 'Furnace Cult':{ultra:62,supers:{whimsy:48,tempo:46,violence:50,weight:58,squish:47,chaos:50,scale:52,hook:54,dread:88,production:60},
-   actions:{'heat-haze':1,'furnace-pulse':1,'furnace-flare':1,'hook-fishing':0,'pusher-stamp':0,'witness-protection':0},
-   params:{pileSettleTime:240,yellGap:540,incomingDelay:1150}},
- /* menace exaggerated: it looms, fishes, snags, misses, overshoots,
-    hesitates, leaves one behind, and the letters fight back */
- 'Hook Horror':{ultra:82,supers:{whimsy:46,tempo:54,violence:66,weight:54,squish:46,chaos:64,scale:54,hook:96,dread:62,production:54},
-   actions:{'hook-telegraph':1,'hook-fishing':1,'hook-snagging':1,'hook-second-thoughts':1,'hook-leave-behind':1,'hook-miss':1,'hook-overshoot':1,'hook-resistance':1,'hook-tension':1,'release-kick':1,'letter-cling':1,'jump-dodge':1,'run-away':1,'hook-catch':1,'slip-escape':1,'straggler-cower':1,'mock-return':1,'struggle':1,'domino-gossip':0,'peekaboo':0,'pusher-stamp':0,'furnace-burp':0},
-   params:{pileSettleTime:180,yellGap:460,incomingDelay:950,hookTelegraph:650,hookFishing:70,hookSnagging:65,hookSecondThoughts:55,hookLeaveBehind:55,hookMissChance:0.3,hookOvershoot:75,hookResistance:0.5,hookTension:0.62,letterCling:0.55,releaseKick:0.55,slipChance:0.22,maxYanks:3,jumpDodgeAttemptChance:0.45,jumpDodgeSuccessChance:0.5,hookCatchAttemptChance:0.8,hookCatchSuccessChance:0.62,runAwayDelay:260,runAwaySpeed:230,mockReturnChance:0.62,stragglerHold:420}},
- /* hook horror with the dial snapped off: every hook trick at once,
-    faster hook, more yanks, letters dodge/run/mock constantly */
- 'Hyper Hook Horror':{ultra:94,supers:{whimsy:58,tempo:58,violence:72,weight:58,squish:42,chaos:74,scale:58,hook:100,dread:72,production:58},
-   actions:{'hook-telegraph':1,'hook-fishing':1,'hook-snagging':1,'hook-second-thoughts':1,'hook-leave-behind':1,'hook-miss':1,'hook-overshoot':1,'hook-resistance':1,'hook-tension':1,'release-kick':1,'letter-cling':1,'jump-dodge':1,'run-away':1,'hook-catch':1,'slip-escape':1,'escape-attempt':1,'straggler-cower':1,'mock-return':1,'struggle':1,'heat-haze':1,'furnace-pulse':1,'domino-gossip':0,'peekaboo':0,'pusher-stamp':0,'furnace-burp':0,'solidarity':0},
-   params:{stageHeight:188,pileSettleTime:140,yellGap:400,incomingDelay:850,hookTelegraph:800,hookFishing:90,hookSnagging:85,hookSecondThoughts:75,hookLeaveBehind:70,hookMissChance:0.42,hookOvershoot:105,hookResistance:0.68,hookTension:0.82,letterCling:0.75,releaseKick:0.75,slipChance:0.3,maxYanks:4,hookSpeed:500,hookPullBoost:1.75,jumpDodgeAttemptChance:0.58,jumpDodgeSuccessChance:0.58,hookCatchAttemptChance:0.9,hookCatchSuccessChance:0.7,runAwayDelay:180,runAwaySpeed:275,runAwayAccel:760,mockReturnChance:0.8,mockDuration:950,stragglerHold:340,dustGain:1}},
- /* production maxed (long titles, numbered dots), tempo dragged */
- 'Bureaucracy':{ultra:44,supers:{whimsy:10,tempo:42,violence:36,weight:62,squish:40,chaos:26,scale:58,hook:48,dread:58,production:78},
-   actions:{'title-hold':1,'stubborn-dawdle':1,'leader-ego':0,'yell-echoes':0,'look-back':0,'understudy':0,'domino-gossip':0,'peekaboo':0,'bad-stacking':0,'hook-fishing':0,'pusher-stamp':0,'mock-return':0,'jump-dodge':0,'furnace-burp':0},
-   params:{pileSettleTime:300,yellGap:620,incomingDelay:1300,dustGain:0.6}},
- /* soft, chaotic, gentle: squash without violence */
- 'Toddler Physics':{ultra:58,supers:{whimsy:62,tempo:50,violence:40,weight:36,squish:82,chaos:66,scale:60,hook:44,dread:28,production:56},
-   actions:{'pop-out':1,'backwards-letter':1,'clumpiness':1,'recovery-wobble':1,'staggered-entrance':1,'pusher-recoil':1,'pusher-impact':1,'hook-telegraph':0,'hook-miss':0,'hook-resistance':0,'hook-tension':0,'furnace-rejects':0,'witness-protection':0},
-   params:{pileSettleTime:180,yellGap:460,incomingDelay:950,dustGain:0.9,slipChance:0.1}},
+   params:{platformHeight:14,pileSettleTime:180,yellGap:500,incomingDelay:1050,dustGain:0.7,slipChance:0.08,maxYanks:2}},
  /* fast but controlled: tempo + menace, chaos floored;
     lesser hook horror, precision edition: loom + tension, no misses */
  'Precision Machine':{ultra:48,supers:{whimsy:6,tempo:64,violence:46,weight:56,squish:42,chaos:18,scale:46,hook:76,dread:36,production:64},
    actions:{'hook-telegraph':1,'hook-tension':1,'leader-ego':0,'yell-backfire':0,'look-back':0,'understudy':0,'domino-gossip':0,'bad-stacking':0,'entanglement':0,'peekaboo':0,'playing-dead':0,'hook-fishing':0,'hook-snagging':0,'hook-second-thoughts':0,'hook-leave-behind':0,'pusher-double-tap':0,'furnace-burp':0,'witness-protection':0,'mock-return':0,'slip-escape':0,'jump-dodge':0,'hook-miss':0,'hook-overshoot':0},
-   params:{pileSettleTime:120,yellGap:380,incomingDelay:900,hookTelegraph:250,hookTension:0.4,hookSpeed:490,hookPullBoost:1.65,slipChance:0,dustGain:0.6}},
- /* tempo floored, violence + weight up: impacts in slow motion;
-    lesser hook horror at half speed: it looms, drags, clings */
- 'Slow-Motion Disaster':{ultra:64,supers:{whimsy:52,tempo:34,violence:68,weight:70,squish:66,chaos:58,scale:62,hook:62,dread:62,production:58},
-   actions:{'pile-collapse':1,'aftershock':1,'impact-chain':1,'hook-telegraph':1,'hook-tension':1,'hook-resistance':1,'letter-cling':1,'release-kick':1,'heat-haze':1,'recovery-wobble':1,'pusher-stamp':0,'pusher-double-tap':0},
-   params:{pileSettleTime:340,yellGap:680,incomingDelay:1250,hookTelegraph:550,hookResistance:0.42,hookTension:0.45,letterCling:0.4,releaseKick:0.35}},
+   params:{platformHeight:15,pileSettleTime:120,yellGap:380,incomingDelay:900,hookTelegraph:250,hookTension:0.4,hookSpeed:490,hookPullBoost:1.65,slipChance:0,dustGain:0.6}},
+ /* soft, chaotic, gentle: squash without violence */
+ 'Toddler Physics':{ultra:58,supers:{whimsy:62,tempo:50,violence:40,weight:36,squish:82,chaos:66,scale:60,hook:44,dread:28,production:56},
+   actions:{'pop-out':1,'backwards-letter':1,'clumpiness':1,'recovery-wobble':1,'staggered-entrance':1,'pusher-recoil':1,'pusher-impact':1,'hook-telegraph':0,'hook-miss':0,'hook-resistance':0,'hook-tension':0,'furnace-rejects':0,'witness-protection':0},
+   params:{platformHeight:19,pileSettleTime:180,yellGap:460,incomingDelay:950,dustGain:0.9,slipChance:0.1}},
+ 'Slightly Excessive (default)':{ultra:65,ultraDerived:true,
+   supers:{whimsy:38,tempo:52,violence:53,weight:53,squish:54,chaos:44,scale:52,hook:55,dread:46,production:54},
+   actions:{},params:{platformHeight:16,pileSettleTime:220,yellGap:520,incomingDelay:1100,dustGain:0.9}},
+ /* menace exaggerated: it looms, fishes, snags, misses, overshoots,
+    hesitates, leaves one behind, and the letters fight back */
+ 'Hook Horror':{ultra:82,supers:{whimsy:46,tempo:54,violence:66,weight:54,squish:46,chaos:64,scale:54,hook:96,dread:62,production:54},
+   actions:{'hook-telegraph':1,'hook-fishing':1,'hook-snagging':1,'hook-second-thoughts':1,'hook-leave-behind':1,'hook-miss':1,'hook-overshoot':1,'hook-resistance':1,'hook-tension':1,'release-kick':1,'letter-cling':1,'jump-dodge':1,'run-away':1,'hook-catch':1,'slip-escape':1,'straggler-cower':1,'mock-return':1,'struggle':1,'domino-gossip':0,'peekaboo':0,'pusher-stamp':0,'furnace-burp':0},
+   params:{platformHeight:18,pileSettleTime:180,yellGap:460,incomingDelay:950,hookTelegraph:650,hookFishing:70,hookSnagging:65,hookSecondThoughts:55,hookLeaveBehind:55,hookMissChance:0.3,hookOvershoot:75,hookResistance:0.5,hookTension:0.62,letterCling:0.55,releaseKick:0.55,slipChance:0.22,maxYanks:3,jumpDodgeAttemptChance:0.45,jumpDodgeSuccessChance:0.5,hookCatchAttemptChance:0.8,hookCatchSuccessChance:0.62,runAwayDelay:260,runAwaySpeed:230,mockReturnChance:0.62,stragglerHold:420}},
 };
 function applyPreset(name){
   const preset=PRESETS[name];if(!preset)return;
@@ -1190,7 +1129,7 @@ function readParams(){
     if(titles.length)PAGES=titles;
     if(i>=PAGES.length)i=0;
     GROUND=PARAMS.platformHeight;
-    ROW=clamp(62+(PARAMS.stageHeight-172)*0.35,56,104);
+    ROW=clamp(80+(PARAMS.stageHeight-172)*0.35,72,118); /* platform raised on the stage */
     stage.style.height=PARAMS.stageHeight+'px';
     /* the auto-fit shrink renderStatic computed wins over the raw
        fontSize parameter: re-applying the parameter here used to wipe
@@ -1234,8 +1173,8 @@ const phase=(t0,w0,dur)=>performance.now()-w0>dur/Math.max(.05,speedFactor)*3+25
 let letters=[],oldGroup=[],collideGroups=[],leaderHit=false,lastT=0,leaderRef=null,leaderBraced=false,leaderUMax=1e9,busySince=0,dragStarted=false,heatHazeOn=false;
 let fitFontPx=null; /* auto-fit font size renderStatic settled on */
 let hookBody=null,currentPlankHalf=0; /* hookBody: swept stroke-capsule collider */
-let GROUND=7; /* platform height param: barely any height by default */
-let ROW=62; /* letter-row distance from stage bottom; scales with stage height */
+let GROUND=16; /* platform height param: drop off the raised platform */
+let ROW=80; /* letter-row distance from stage bottom (raised platform); scales with stage height */
 let _stageW=0,_platformY=0; /* cached per physics frame: wx()/cy() run
    thousands of times per substep and must not read layout each time */
 function stageW(){return _stageW||stage.clientWidth;}
@@ -1355,7 +1294,7 @@ function draw(L){
 function jump(L,v){ /* v is tuned at gravity 1600; scale so jump HEIGHT
   holds at any gravity — gravity then controls fall snappiness only */
   if(!L.air){L.air=true;L.vy=-v*Math.sqrt(PARAMS.gravity/1600);L.trembled=true;}}
-function stepOff(L,dir,vx){ /* barely any height: step off, fall GROUND px, no hop up */
+function stepOff(L,dir,vx){ /* step off the raised platform, fall GROUND px, no hop up */
   L.floorY=GROUND;L.air=true;L.vy=R(0,8*2);L.vx=dir*vx;
 }
 function step(L,dt,dir){
@@ -2729,7 +2668,7 @@ function buildParams(){
   ultInp.min=0;ultInp.max=ULTRA_MAX;ultInp.step=1;ultInp.value=ULTRA===null?ULTRA_DEFAULT:ULTRA;
   ultInp.setAttribute('aria-label','Ultra parameter: everything from nothing to insanely broken maxed everything');
   const ultDl=document.createElement('datalist');ultDl.id='ultra-notches';
-  for(const v of[0,25,44,65,82,94,100]){
+  for(const v of[0,25,32,48,58,65,82,100]){
     const o=document.createElement('option');o.value=v;ultDl.appendChild(o);
   }
   ultWrap.appendChild(ultDl);ultInp.setAttribute('list','ultra-notches');
@@ -2740,13 +2679,12 @@ function buildParams(){
       ['Barely Alive (25)',25],
       ['Slightly Excessive default (65)',ULTRA_DEFAULT],
       ['Hook Horror (82)',82],
-      ['Hyper Hook Horror (94)',94],
       ['Insanely Broken (100)',ULTRA_MAX]]){
     const b=document.createElement('button');b.type='button';b.textContent=label;
     b.setAttribute('aria-label','Set ultra to '+val+' — '+label);
     b.addEventListener('click',()=>{
       if(val===82)applyPreset('Hook Horror');
-      else if(val===94)applyPreset('Hyper Hook Horror');
+      else if(val===ULTRA_DEFAULT)applyPreset('Slightly Excessive (default)');
       else setUltra(val);
     });
     ultBtns.appendChild(b);
