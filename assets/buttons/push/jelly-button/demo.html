@@ -1,9 +1,50 @@
 <!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
 <title>Jelly Button — vibed</title>
-<style>body{font-family:system-ui;display:grid;place-items:center;min-height:90vh;margin:0;background:#f4f4f4}
-.jelly{border:2px solid #111;background:#111;color:#fff;border-radius:16px;padding:.6em 1.2em;font:700 22px/1 system-ui;cursor:pointer}</style>
-<button class="jelly">Press me</button>
+<style>body{font-family:system-ui;display:grid;place-items:center;min-height:90vh;margin:0;background:#f4f4f4;padding:1rem;box-sizing:border-box}
+main{display:grid;justify-items:center;gap:1rem;max-width:100%}
+nav{justify-self:start}nav a{display:inline-flex;align-items:center;min-height:44px}
+h1{font-size:1.25rem;margin:0}[data-vibed-reset]{min-height:44px;padding:.5em 1em;cursor:pointer}
+[data-vibed-reset]:focus-visible,nav a:focus-visible{outline:3px solid #555;outline-offset:3px}
+.jelly{border:2px solid #111;background:#111;color:#fff;border-radius:16px;padding:.6em 1.2em;font:700 22px/1 system-ui;cursor:pointer;min-height:44px;min-width:44px}
+.jelly:focus-visible{outline:3px solid #555;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.jelly{transition:none;animation:none}}</style>
+<main>
+<nav><a href="../../../../index.html">← All vibed assets</a></nav>
+<h1>Jelly Button</h1>
+<button class="jelly" data-vibed="jelly-button">Press me</button>
+<button type="button" data-vibed-reset>Reset</button>
+<p data-vibed-status role="status" aria-live="polite"></p>
+</main>
 <script>
-const el=document.currentScript.previousElementSibling;
-el.onclick=()=>el.animate([{transform:'scale(1,1)'},{transform:'scale(1.15,.8)',offset:.2},{transform:'scale(.92,1.12)',offset:.45},{transform:'scale(1.05,.95)',offset:.65},{transform:'scale(.98,1.02)',offset:.82},{transform:'scale(1,1)'}],{duration:650,easing:'ease-out'});
+/* Jelly Button — explicit init contract (docs/ASSET-CONTRACT.md). */
+function initJellyButton(el) {
+  if (!el) throw new Error('Jelly Button: init requires an element');
+  if (el.__vibedHandle) return el.__vibedHandle;
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function onClick() {
+    if (reduced()) return; // state-free button: no motion is the reduced behaviour
+    el.animate([{transform:'scale(1,1)'},{transform:'scale(1.15,.8)',offset:.2},{transform:'scale(.92,1.12)',offset:.45},{transform:'scale(1.05,.95)',offset:.65},{transform:'scale(.98,1.02)',offset:.82},{transform:'scale(1,1)'}],{duration:650,easing:'ease-out'});
+  }
+  function reset() { el.getAnimations?.().forEach(a => a.cancel()); el.style.transform = ''; }
+  function destroy() {
+    el.removeEventListener('click', onClick);
+    delete el.__vibedHandle; delete el.dataset.vibedInit;
+  }
+  el.addEventListener('click', onClick);
+  el.dataset.vibedInit = '1';
+  const handle = { reset, destroy };
+  el.__vibedHandle = handle;
+  return handle;
+}
+try {
+  const el = document.querySelector('[data-vibed="jelly-button"]');
+  if (el) {
+    const handle = initJellyButton(el);
+    document.querySelector('[data-vibed-reset]')?.addEventListener('click', () => handle.reset());
+  }
+} catch (err) {
+  document.body.insertAdjacentHTML('beforeend',
+    '<p role="alert">Component failed to initialise: ' + err.message + '</p>');
+  throw err;
+}
 </script>

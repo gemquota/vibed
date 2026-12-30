@@ -3,3 +3,5 @@
 .barrel[data-i="2"]{background:linear-gradient(#999,#666 45%,#555 55%,#888)}
 .barrel[data-i="3"]{background:linear-gradient(#ccc,#9a9a9a 45%,#888 55%,#bbb);color:#111;border-color:#9a9a9a}
 .barrel[data-i="4"]{background:linear-gradient(#fff,#eee 45%,#ddd 55%,#fff);color:#777;border-color:#bbb}
+.barrel:focus-visible{outline:3px solid #555;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.barrel{transition:none;animation:none}}

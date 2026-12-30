@@ -1,7 +1,7 @@
 <!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
 <title>Slapstick Marquee — vibed</title>
 <style>body{font-family:system-ui;margin:0;background:#f4f4f4}
-.cyc{display:flex;align-items:stretch;gap:.35rem;width:100vw;max-width:100vw;--stage-bg:#fff;--ink:#111;--plank:#111}
+.cyc{display:flex;align-items:stretch;gap:.35rem;width:100%;max-width:100%;--stage-bg:#fff;--ink:#111;--plank:#111}
 .cyc .arrow{flex:0 0 2.2rem;border:2px solid var(--ink);background:var(--ink);color:var(--stage-bg);border-radius:14px;font-size:1.4rem;cursor:pointer}
 .cyc .arrow:active{transform:scale(.94)}
 .cyc .stage{position:relative;flex:1;overflow:hidden;border:2px solid var(--ink);background:linear-gradient(var(--stage-bg) 60%,color-mix(in srgb,var(--stage-bg) 88%,#000) 60%);color:var(--ink);border-radius:14px;height:172px;font:700 clamp(19px,5.2vw,34px)/1.1 ui-monospace,monospace;letter-spacing:.14em;white-space:nowrap}
@@ -24,7 +24,7 @@
 .cyc .stage.no-hook .hook,.cyc .stage.no-hook .hook-shaft{opacity:0!important}
 .dots{text-align:center;letter-spacing:.5em;margin-top:.45rem;font-size:.8rem;color:#888;min-height:1em}
 /* grouped parameter controls */
-.params{width:100vw;max-width:100vw;margin-top:.55rem;padding:0 .4rem;box-sizing:border-box;font-size:.72rem;color:#555}
+.params{width:100%;max-width:100%;margin-top:.55rem;padding:0 .4rem;box-sizing:border-box;font-size:.72rem;color:#555}
 .pgroup{border:1px solid #ddd;border-radius:10px;background:#fff;margin-bottom:.4rem}
 .pgroup summary{cursor:pointer;font-weight:700;font-size:.78rem;color:#333;padding:.5rem .6rem;min-height:2rem;display:flex;align-items:center}
 .pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem .7rem;padding:.2rem .6rem .6rem}
@@ -91,6 +91,8 @@
 .ultra output{white-space:normal}
 .ultra button:focus-visible,.ultra input:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
 </style>
+<nav style="padding:.5rem 1rem"><a href="../../../../index.html" style="display:inline-flex;align-items:center;min-height:44px">← All vibed assets</a></nav>
+<h1 style="font-size:1.25rem;margin:0;padding:0 1rem .5rem">Slapstick Marquee</h1>
 <div><div class="cyc" data-ultra="65" data-speed="0.85" data-yell-gap="550" data-hook-speed="430" data-slip-chance="0.14" data-stop-margin="84" data-incoming-delay="1200"><button class="arrow prev" aria-label="Previous page" aria-keyshortcuts="ArrowLeft">◀</button><div class="stage" role="heading" aria-level="2" aria-live="polite"></div><button class="arrow next" aria-label="Next page" aria-keyshortcuts="ArrowRight">▶</button></div><div class="dots" aria-hidden="true"></div><div class="params"></div></div>
 <script>
 /* Slapstick Marquee — cycling header / page switcher.
@@ -1196,7 +1198,15 @@ function clearDeferred(){
     if(o)o.textContent=o.textContent.replace(/ · queued$/,'').replace(/^queued$/,'');
   });
 }
-const R=(a,b)=>a+Math.random()*(b-a);
+/* Seeded randomness (card 48 M4): ?seed=N or data-seed="N" makes replay
+   reproducible; unseeded runs seed from the clock. All choreography
+   randomness goes through rand(), never Math.random directly. */
+let _seed=(()=>{const q=new URLSearchParams(location.search).get('seed');
+  const v=q??root.dataset.seed;const n=v===null||v===undefined?NaN:Number(v);
+  return Number.isFinite(n)?(n>>>0)||1:(Date.now()>>>0)||1;})();
+function rand(){_seed|=0;_seed=_seed+0x6D2B79F5|0;let t=Math.imul(_seed^_seed>>>15,1|_seed);
+  t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}
+const R=(a,b)=>a+rand()*(b-a);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const esc=c=>c.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 function readParams(){
@@ -1528,10 +1538,10 @@ function impactFx(L,impact){
     const d=Math.abs(wx(o)-wx(L));
     if(d<115)o.tremble=Math.max(o.tremble,clamp(impact/100,0,1.8)*PARAMS.tremble*PARAMS.impactChainGain*(1-d/140));
   }
-  if(PARAMS.letterAftershock>0&&impact>120&&busy&&Math.random()<PARAMS.letterAftershock){
+  if(PARAMS.letterAftershock>0&&impact>120&&busy&&rand()<PARAMS.letterAftershock){
     setTimeout(()=>{if(!busy||L.cleared)return;
       L.tremble=Math.max(L.tremble,R(1.6,3.4)*PARAMS.tremble);
-      if(!L.air&&Math.random()<.45)jump(L,R(70,140));},R(240,620)/speedFactor);
+      if(!L.air&&rand()<.45)jump(L,R(70,140));},R(240,620)/speedFactor);
   }
   if(now-L.lastHit<=(held?420:220))return; /* squash/dust rate limit */
   L.lastHit=now;
@@ -1578,7 +1588,7 @@ function collideLetters(group,dir){
           A.vrot+=spin*R(.18,.45);B.vrot-=spin*R(.18,.45);
           impactFx(A,impact);impactFx(B,impact);
           noteHit(A,B,impact,dir);
-          if(impact>PARAMS.hardHitThreshold&&Math.random()<PARAMS.hardHitChance){ /* hard hit: one bounces up */
+          if(impact>PARAMS.hardHitThreshold&&rand()<PARAMS.hardHitChance){ /* hard hit: one bounces up */
             const up=A.vx*nx>0?A:B;
             if(!up.air)jump(up,clamp(impact*R(.65,.95),120,235)*PARAMS.hardHitJumpGain);
           }
@@ -1880,7 +1890,7 @@ async function go(dir){
       await sleep(R(120,200)*1);leader.targetRot=0;leader.targetYOff=0;
     }
   }
-  if((!W20||!act('false-start'))&&act('peer-down')&&Math.random()<PARAMS.peerChance){ /* peer down before stepping off */
+  if((!W20||!act('false-start'))&&act('peer-down')&&rand()<PARAMS.peerChance){ /* peer down before stepping off */
     leader.targetRot=dir*R(13,18)*1;leader.targetYOff=5*1;
     leader.tremble=Math.max(leader.tremble,R(.8,1.6)*PARAMS.tremble);
     await sleep(R(130,220)*1);leader.targetRot=0;leader.targetYOff=0;
@@ -1900,7 +1910,7 @@ async function go(dir){
     leader.desired=clamp(dist*0.82,bumble,PARAMS.bumbleTopSpeed*s);
     if(act('look-back')&&PARAMS.leaderLookBack>0&&performance.now()>lookBackAt){ /* look back */
       lookBackAt=performance.now()+R(650,1150)/speedFactor;
-      if(Math.random()<PARAMS.leaderLookBack/100){
+      if(rand()<PARAMS.leaderLookBack/100){
         leader.mirrorTarget=-1;leader.tremble=Math.max(leader.tremble,R(.7,1.4)*PARAMS.tremble);
         setTimeout(()=>{if(busy&&!leaderBraced)leader.mirrorTarget=1;},R(220,380)/speedFactor);
       }
@@ -1960,7 +1970,7 @@ async function go(dir){
         L.targetRot=-dir*L.lean*(1-pk*pk*pk)+(L.misRot||0)*pk; /* heels dug in; stop leaning as it is pushed up */
         L.targetYOff=(L.misY||0)*pk;
         L.targetSy=0.97;
-        if(p<1&&Math.random()<Math.min(1,0.02))L.tremble=Math.max(L.tremble,R(.5,1.2)*PARAMS.tremble);
+        if(p<1&&rand()<Math.min(1,0.02))L.tremble=Math.max(L.tremble,R(.5,1.2)*PARAMS.tremble);
       });
       const trail=incoming.reduce((m,L)=>dir>0?Math.min(m,L.baseCx+L.x-L.w/2):Math.max(m,L.baseCx+L.x+L.w/2),dir>0?1e9:-1e9);
       const teeX=W/2+trail-dir*16-8,teeY=platformY()-30;
@@ -1977,7 +1987,7 @@ async function go(dir){
     if(PARAMS.pusherImpact>0){ /* arrival thump */
       incoming.forEach(L=>{L.vsy-=3.2*PARAMS.pusherImpact;L.vsx+=1.8*PARAMS.pusherImpact;
         L.tremble=Math.max(L.tremble,R(1.4,2.8)*PARAMS.tremble*PARAMS.pusherImpact);dust(L,2);});
-      if(PARAMS.pusherImpact>.45)incoming.forEach(L=>{if(Math.random()<.6)jump(L,R(60,130)*PARAMS.pusherImpact);});
+      if(PARAMS.pusherImpact>.45)incoming.forEach(L=>{if(rand()<.6)jump(L,R(60,130)*PARAMS.pusherImpact);});
     }
     if(PARAMS.pusherStamp>0){ /* stamp down on the title */
       const baseTop=parseFloat(tee.style.top)||0,stamp=PARAMS.pusherStamp/100;
@@ -1997,7 +2007,7 @@ async function go(dir){
       }
       incoming.forEach((L,k)=>{L.x=fromX[k];});
     }
-    if(PARAMS.pusherDoubleTap>0&&Math.random()<PARAMS.pusherDoubleTap/100){
+    if(PARAMS.pusherDoubleTap>0&&rand()<PARAMS.pusherDoubleTap/100){
       const fromX=incoming.map(L=>L.x),tapT0=simMs,tapW0=performance.now();
       while(true){ /* back off, tap again */
         const tp=phase(tapT0,tapW0,420);
@@ -2014,15 +2024,15 @@ async function go(dir){
     tee.animate(retract,{duration:PARAMS.teeRetractTime/speedFactor,easing:'ease-in',fill:'forwards'});
     if(teeShaft)teeShaft.animate(retract,{duration:PARAMS.teeRetractTime/speedFactor,easing:'ease-in',fill:'forwards'});
   })();
-  const shuffled=[...rest].sort(()=>Math.random()-.5);
+  const shuffled=[...rest].sort(()=>rand()-.5);
   const waves=Array.from({length:yellN},()=>[]);
   shuffled.forEach((L,k)=>waves[Math.min(yellN-1,Math.floor(k*yellN/Math.max(1,shuffled.length)))].push(L));
   const understudy=(act('understudy')&&PARAMS.letterUnderstudy>0&&rest.length)
-    ?rest[Math.floor(Math.random()*rest.length)]:null;
+    ?rest[Math.floor(rand()*rest.length)]:null;
   const startFollower=async L=>{
     if(PARAMS.letterStubbornness>0){ /* dawdle before obeying */
       L.tremble=Math.max(L.tremble,R(.8,1.8)*PARAMS.tremble*PARAMS.letterStubbornness);
-      await sleep(Math.random()*950*PARAMS.letterStubbornness);
+      await sleep(rand()*950*PARAMS.letterStubbornness);
       if(dragStarted)return;
     }
     L.el.style.zIndex=4;
@@ -2041,7 +2051,7 @@ async function go(dir){
       L.y=L.floorY;L.vy=0;L.air=false; /* land the last hop-over */
     }
     if(dragStarted)return;
-    if(L.floorY===0&&act('peer-down')&&Math.random()<PARAMS.peerChance){ /* peer down (any whimsy) */
+    if(L.floorY===0&&act('peer-down')&&rand()<PARAMS.peerChance){ /* peer down (any whimsy) */
       L.targetRot=dir*R(13,19)*1;L.targetYOff=5*1;L.tremble=Math.max(L.tremble,R(.8,1.8)*PARAMS.tremble);
       await sleep(R(140,240)*1);L.targetRot=0;L.targetYOff=0;
     }
@@ -2092,7 +2102,7 @@ async function go(dir){
         {duration:PARAMS.yellFlashTime*.8/speedFactor,delay:(170+ec*190)/speedFactor,
          easing:'linear',fill:'both'}).finished.then(()=>echo.remove());
     }
-    if(act('yell-backfire')&&PARAMS.yellBackfire>0&&Math.random()<PARAMS.yellBackfire/200){ /* blown back */
+    if(act('yell-backfire')&&PARAMS.yellBackfire>0&&rand()<PARAMS.yellBackfire/200){ /* blown back */
       leader.vx-=dir*R(120,210)*s;leader.vrot+=R(-160,160)*PARAMS.spinFactor;
       leader.tremble=Math.max(leader.tremble,R(2,3.6)*PARAMS.tremble);
       if(!leader.air)jump(leader,R(80,150));
@@ -2154,7 +2164,7 @@ async function go(dir){
   await sleep(Math.min(PARAMS.pileSettleTime,460)); /* brief settle — hook is coming, no lingering jam */
   if(act('domino-gossip')&&PARAMS.dominoGossip>0){ /* ripple through the settled pile */
     [...old].sort((a,b)=>uPos(b,dir)-uPos(a,dir)).forEach((L,k)=>setTimeout(()=>{
-      if(Math.random()<PARAMS.dominoGossip/100*.85){
+      if(rand()<PARAMS.dominoGossip/100*.85){
         if(!L.air)jump(L,R(55,115)*(PARAMS.dominoGossip/100+.35));
         L.tremble=Math.max(L.tremble,R(1,2.4)*PARAMS.tremble);
         L.vrot+=R(-70,70)*PARAMS.spinFactor;}
@@ -2162,7 +2172,7 @@ async function go(dir){
     await sleep(150);
   }
   if(act('peekaboo')&&PARAMS.pilePeekaboo>0&&rest.length){ /* pop up for a look */
-    const peekers=rest.filter(()=>Math.random()<PARAMS.pilePeekaboo/100*.7);
+    const peekers=rest.filter(()=>rand()<PARAMS.pilePeekaboo/100*.7);
     peekers.forEach((L,k)=>setTimeout(()=>{
       if(!L.air){jump(L,R(150,225));L.mirrorTarget=-1;L.tremble=Math.max(L.tremble,R(1,2)*PARAMS.tremble);
         setTimeout(()=>{L.mirrorTarget=1;},340/speedFactor);}
@@ -2170,17 +2180,17 @@ async function go(dir){
     if(peekers.length)await sleep(180);
   }
   if(act('bad-stacking')&&PARAMS.badStackingDecisions>0){ /* try to climb the pile */
-    rest.forEach(L=>{if(Math.random()<PARAMS.badStackingDecisions/100*.6&&!L.air){
+    rest.forEach(L=>{if(rand()<PARAMS.badStackingDecisions/100*.6&&!L.air){
       jump(L,R(185,265));L.vx=dir*R(70,140)*s;L.vrot+=R(-120,120)*PARAMS.spinFactor;}});
     await sleep(190);
   }
-  if(act('pile-collapse')&&PARAMS.pileCollapseChance>0&&Math.random()<PARAMS.pileCollapseChance){
-    old.forEach(L=>{L.vx-=dir*R(40,150)*s;if(!L.air&&Math.random()<.6)jump(L,R(80,170));
+  if(act('pile-collapse')&&PARAMS.pileCollapseChance>0&&rand()<PARAMS.pileCollapseChance){
+    old.forEach(L=>{L.vx-=dir*R(40,150)*s;if(!L.air&&rand()<.6)jump(L,R(80,170));
       L.vrot+=R(-180,180)*PARAMS.spinFactor;L.tremble=Math.max(L.tremble,R(1.6,3)*PARAMS.tremble);dust(L,2);});
     await sleep(240);
   }
   if(W60&&act('pop-out')){ /* whimsy 60: one pops out of the pile, lands back in */
-    const pop=rest[Math.floor(Math.random()*rest.length)];
+    const pop=rest[Math.floor(rand()*rest.length)];
     if(pop){jump(pop,R(170,240)*PARAMS.whimsyJumpGain);pop.vrot+=R(-220,220)*PARAMS.spinFactor;}
     await sleep(190*PARAMS.whimsyBeatGain);
   }
@@ -2196,7 +2206,7 @@ async function go(dir){
      of holding the hook hostage while the pile sits jammed */
   const incomingBeats=(async()=>{
     if(W60&&act('backwards-letter')){ /* whimsy 60: one incoming letter arrived backwards */
-      const backwards=incoming[Math.floor(Math.random()*incoming.length)];
+      const backwards=incoming[Math.floor(rand()*incoming.length)];
       if(backwards){
         backwards.mirrorTarget=-1;
         await sleep(320*PARAMS.whimsyBeatGain);
@@ -2223,7 +2233,7 @@ async function go(dir){
          second yank, then a third (guaranteed grip on the last pass). */
   dragStarted=true;collideGroups=[old];
   if(act('playing-dead')&&PARAMS.playingDead>0)old.forEach(L=>{ /* go limp in the scoop */
-    if(Math.random()<PARAMS.playingDead/100*.7){
+    if(rand()<PARAMS.playingDead/100*.7){
       L.playingDead=true;L.targetRot=R(-1,1)*PARAMS.maxRotation;L.targetSy=.68;L.tremble=0;}});
   if(act('hook-telegraph')&&PARAMS.hookTelegraph>0){ /* loom overhead before entering */
     const teleT0=simMs,teleW0=performance.now();
@@ -2246,12 +2256,12 @@ async function go(dir){
     yank++;
     const slip=yank>=Math.max(1,PARAMS.maxYanks)?0
       :PARAMS.slipChance*(yank===1?1:0.35);
-    const hookMiss=yank===1&&PARAMS.hookMissChance>0&&Math.random()<PARAMS.hookMissChance;
-    let gripped=hookMiss?[]:remaining.filter(()=>Math.random()>=slip);
-    if(!hookMiss&&!gripped.length)gripped=[remaining[Math.floor(Math.random()*remaining.length)]];
+    const hookMiss=yank===1&&PARAMS.hookMissChance>0&&rand()<PARAMS.hookMissChance;
+    let gripped=hookMiss?[]:remaining.filter(()=>rand()>=slip);
+    if(!hookMiss&&!gripped.length)gripped=[remaining[Math.floor(rand()*remaining.length)]];
     if(yank===1&&gripped.length>1&&PARAMS.hookLeaveBehind>0
-        &&Math.random()<PARAMS.hookLeaveBehind/100){ /* leave one behind */
-      const left=gripped[Math.floor(Math.random()*gripped.length)];
+        &&rand()<PARAMS.hookLeaveBehind/100){ /* leave one behind */
+      const left=gripped[Math.floor(rand()*gripped.length)];
       gripped=gripped.filter(L=>L!==left);
       left.tremble=Math.max(left.tremble,R(1.6,3)*PARAMS.tremble);
     }
@@ -2276,8 +2286,8 @@ async function go(dir){
         {pushCap:1.1,impulseCap:PARAMS.hookImpulse*0.55});
       if(!snagged&&act('hook-snagging')&&PARAMS.hookSnagging>0&&hookU<rightU+30&&hookU>leftU){
         snagged=true;
-        if(Math.random()<PARAMS.hookSnagging/100){ /* snag and shake free */
-          const snagL=remaining[Math.floor(Math.random()*remaining.length)];
+        if(rand()<PARAMS.hookSnagging/100){ /* snag and shake free */
+          const snagL=remaining[Math.floor(rand()*remaining.length)];
           snagL.tremble=Math.max(snagL.tremble,R(1.2,2.2)*PARAMS.tremble);
           if(!snagL.air)jump(snagL,R(70,140));
           const snagT0=simMs,snagW0=performance.now(),snagDur=R(320,620)*(PARAMS.hookSnagging/100+.4);
@@ -2343,7 +2353,7 @@ async function go(dir){
     }
     if(W80&&act('struggle')&&yank===1){ /* whimsy 80: struggle beat in the scoop */
       gripped.forEach(L=>{L.tremble=Math.max(L.tremble,R(2,4)*PARAMS.tremble);
-        if(Math.random()<PARAMS.struggleChance)jump(L,R(120,200)*PARAMS.whimsyJumpGain);L.vrot+=R(-160,160)*PARAMS.spinFactor;});
+        if(rand()<PARAMS.struggleChance)jump(L,R(120,200)*PARAMS.whimsyJumpGain);L.vrot+=R(-160,160)*PARAMS.spinFactor;});
       await sleep(380*PARAMS.whimsyBeatGain);
       captureHook(remaining,gripped,dir,(rightU-leftU)/2+14);
     }
@@ -2352,17 +2362,17 @@ async function go(dir){
     if(yank<Math.max(1,PARAMS.maxYanks)&&act('jump-dodge')&&gripped.length){
       const dodgers=[];
       for(const L of [...gripped]){
-        if(Math.random()<PARAMS.jumpDodgeAttemptChance){
+        if(rand()<PARAMS.jumpDodgeAttemptChance){
           jump(L,R(195,275));L.vrot+=R(-170,170)*PARAMS.spinFactor;
           L.tremble=Math.max(L.tremble,R(1.8,3.2)*PARAMS.tremble);dust(L,2);
-          if(Math.random()<PARAMS.jumpDodgeSuccessChance)dodgers.push(L);
+          if(rand()<PARAMS.jumpDodgeSuccessChance)dodgers.push(L);
         }
       }
       if(dodgers.length){
         await sleep(270); /* airborne */
         for(const L of dodgers){
           let caught=false;
-          if(act('hook-catch')&&Math.random()<PARAMS.hookCatchAttemptChance){
+          if(act('hook-catch')&&rand()<PARAMS.hookCatchAttemptChance){
             /* hook lunges down toward the dodger */
             const lungeT0=simMs,lungeW0=performance.now();
             while(true){
@@ -2374,7 +2384,7 @@ async function go(dir){
               if(lp>=1)break;
               await sleep(16);
             }
-            caught=Math.random()<PARAMS.hookCatchSuccessChance;
+            caught=rand()<PARAMS.hookCatchSuccessChance;
           }
           if(caught){
             L.tremble=Math.max(L.tremble,R(2.2,3.8)*PARAMS.tremble);
@@ -2392,7 +2402,7 @@ async function go(dir){
     /* pull back, much faster than entry, letters tumbling with it;
        slipped letters get shoved by the curve but stay on-stage */
     if(yank===1&&gripped.length&&act('hook-second-thoughts')&&PARAMS.hookSecondThoughts>0
-        &&Math.random()<PARAMS.hookSecondThoughts/100){ /* hesitate, back up */
+        &&rand()<PARAMS.hookSecondThoughts/100){ /* hesitate, back up */
       const hesT0=simMs,hesW0=performance.now(),hesDur=R(340,560);
       gripped.forEach(L=>{L.tremble=Math.max(L.tremble,R(1.4,2.8)*PARAMS.tremble);});
       while(true){
@@ -2428,7 +2438,7 @@ async function go(dir){
         if(gripped.includes(L)){
           if(!L.playingDead)L.targetRot+=dir*R(1,3.5);
           if(PARAMS.hookResistance>0)L.tremble=Math.max(L.tremble,PARAMS.hookResistance*R(1.2,2.6)*PARAMS.tremble);
-          if(Math.random()<Math.min(1,PARAMS.dragTrembleChance))L.tremble=Math.max(L.tremble,R(.8,2)*PARAMS.tremble);
+          if(rand()<Math.min(1,PARAMS.dragTrembleChance))L.tremble=Math.max(L.tremble,R(.8,2)*PARAMS.tremble);
           if(dir>0?wx(L)>W+26:wx(L)<-26){L.cleared=true;L.el.remove();}
         }else{ /* slipped: knocked about, but never carried offstage */
           if(act('run-away')&&L.runAwayAt&&simMs>=L.runAwayAt&&!L.air&&!L.jammed){
@@ -2446,8 +2456,8 @@ async function go(dir){
       }
       if(W100&&act('escape-attempt')&&!escaped&&gripped.length>2&&hookU>rightU){
         escaped=true; /* whimsy 100: one tries to escape mid-drag */
-        if(Math.random()<PARAMS.escapeChance){
-          const escL=gripped[Math.floor(Math.random()*gripped.length)];
+        if(rand()<PARAMS.escapeChance){
+          const escL=gripped[Math.floor(rand()*gripped.length)];
           if(escL&&!escL.cleared){jump(escL,R(200,280)*PARAMS.whimsyJumpGain);
             escL.vrot+=R(-240,240)*PARAMS.spinFactor;dust(escL,3);}
         }
@@ -2458,7 +2468,7 @@ async function go(dir){
     if(act('release-kick')&&PARAMS.releaseKick>0)remaining.forEach(L=>{ /* kick on release */
       if(L.cleared)return;
       L.vx+=dir*R(90,200)*PARAMS.releaseKick;L.vrot+=R(-150,150)*PARAMS.spinFactor*PARAMS.releaseKick;
-      if(!L.air&&Math.random()<.6)jump(L,R(70,150)*PARAMS.releaseKick);
+      if(!L.air&&rand()<.6)jump(L,R(70,150)*PARAMS.releaseKick);
     });
     remaining=remaining.filter(L=>!L.cleared);
     if(remaining.length&&yank>PARAMS.maxYanks+4){
@@ -2473,7 +2483,7 @@ async function go(dir){
         L.hookLocal=null;L.jammed=false;L.blockedMs=0;L.targetSx=1;L.targetSy=1;L.playingDead=false;L.mirrorTarget=-1;
         if(!L.runAwayAt)L.runAwayAt=simMs+PARAMS.runAwayDelay;
         L.tremble=Math.max(L.tremble,R(2,4)*PARAMS.tremble);
-        if(Math.random()<PARAMS.stragglerJumpChance)jump(L,R(110,180)*PARAMS.stragglerJumpGain);
+        if(rand()<PARAMS.stragglerJumpChance)jump(L,R(110,180)*PARAMS.stragglerJumpGain);
         L.vrot+=R(-90,90)*PARAMS.spinFactor;
         if(PARAMS.alphabetSolidarity>0&&remaining.length>1){ /* huddle together */
           const cx=remaining.reduce((a,o)=>a+wx(o),0)/remaining.length;
@@ -2497,9 +2507,9 @@ async function go(dir){
   const yankY=platformY()-PARAMS.yankBackHeight;
   const reacted=new Set();
   let witness=null;
-  if(PARAMS.letterWitnessProtection>0&&Math.random()<PARAMS.letterWitnessProtection/100
+  if(PARAMS.letterWitnessProtection>0&&rand()<PARAMS.letterWitnessProtection/100
       &&incoming.length>1){ /* one letter hides */
-    witness=incoming[Math.floor(Math.random()*incoming.length)];
+    witness=incoming[Math.floor(rand()*incoming.length)];
     witness.el.style.opacity='.18';witness.targetYOff=7;
   }
   incoming.forEach(L=>{L.collided=false;L.hookLocal=null;});
@@ -2523,10 +2533,10 @@ async function go(dir){
   drawHook(-dir*200,yankY,0,dir,0);hookBody=null;
   if(!await until(()=>incoming.every(L=>!L.air),900))
     incoming.forEach(L=>{L.y=L.floorY;L.vy=0;L.air=false;});
-  if(act('mock-return')&&old.length&&Math.random()<PARAMS.mockReturnChance){
+  if(act('mock-return')&&old.length&&rand()<PARAMS.mockReturnChance){
     /* a cleared letter returns from off the entry side to mock the
        hook, gloats, then leaves again */
-    const src=old[Math.floor(Math.random()*old.length)];
+    const src=old[Math.floor(rand()*old.length)];
     const mock=document.createElement('span');
     mock.className='ch mock';mock.textContent=src.el.textContent;
     mock.setAttribute('aria-hidden','true');
@@ -2587,30 +2597,30 @@ async function go(dir){
     if(PARAMS.furnacePulse>0)env*=1+PARAMS.furnacePulse*.38*Math.sin(p*Math.PI*7);
     if(PARAMS.furnaceBurp>0&&!burped&&p>=.52){ /* burp: flare + flinch */
       burped=true;
-      if(Math.random()<PARAMS.furnaceBurp/100){
+      if(rand()<PARAMS.furnaceBurp/100){
         env*=1.9;
         incoming.forEach(L=>{L.tremble=Math.max(L.tremble,R(1.8,3.6)*PARAMS.tremble);
-          if(!L.air&&Math.random()<.5)jump(L,R(80,170));dust(L,2);});
+          if(!L.air&&rand()<.5)jump(L,R(80,170));dust(L,2);});
       }
     }
-    const flick=0.68+Math.random()*.5*1; /* furnace flicker */
+    const flick=0.68+rand()*.5*1; /* furnace flicker */
     dark.style.opacity=String(clamp(env*0.38*PARAMS.furnaceBrightness,0,.45));
     glow.style.opacity=String(clamp(env*flick*PARAMS.furnaceBrightness,0,0.8));
-    glow.style.transform='scaleX('+(1+Math.random()*0.05)+')';
+    glow.style.transform='scaleX('+(1+rand()*0.05)+')';
     glowTop.style.opacity=String(clamp(env*flick*0.4*PARAMS.furnaceBrightness,0,.34));
     if(!glowReacted&&p>=0.36){
       glowReacted=true;
       incoming.forEach((L,k)=>{
-        if(act('furnace-react')&&!wasTrembled[k]&&Math.random()<PARAMS.reactChance){
+        if(act('furnace-react')&&!wasTrembled[k]&&rand()<PARAMS.reactChance){
           jump(L,R(205,335)*Math.max(s,.82)*PARAMS.reactJumpGain);L.tremble=R(1.2,2.4)*PARAMS.tremble;
           L.vrot+=R(-100,100)*PARAMS.spinFactor;
         }else if(act('furnace-slump')&&wasTrembled[k]){
           L.targetYOff=R(3.5,6)*PARAMS.slumpGain;L.targetSy=1-.13*PARAMS.slumpGain;L.targetRot=R(-5.5,5.5)*PARAMS.slumpGain;
         }
       });
-      if(PARAMS.furnaceRejectsOne>0&&Math.random()<PARAMS.furnaceRejectsOne/100
+      if(PARAMS.furnaceRejectsOne>0&&rand()<PARAMS.furnaceRejectsOne/100
           &&incoming.length>1){ /* spat back out */
-        const rej=incoming[Math.floor(Math.random()*incoming.length)];
+        const rej=incoming[Math.floor(rand()*incoming.length)];
         rej.vx=-dir*R(150,240)*s;rej.vrot+=R(-220,220)*PARAMS.spinFactor;
         rej.tremble=Math.max(rej.tremble,R(1.2,2.2)*PARAMS.tremble);
         if(!rej.air)jump(rej,R(160,260));dust(rej,3);
@@ -2619,7 +2629,7 @@ async function go(dir){
     if(W100&&act('furnace-flare')&&!glowReacted2&&p>=0.66){ /* the flare catches a few more */
       glowReacted2=true;
       incoming.forEach((L,k)=>{
-        if(!wasTrembled[k]&&!L.air&&Math.random()<PARAMS.flareChance){
+        if(!wasTrembled[k]&&!L.air&&rand()<PARAMS.flareChance){
           jump(L,R(150,240)*Math.max(s,.82)*1);
           L.tremble=Math.max(L.tremble,R(1.8,3.6)*PARAMS.tremble);
           L.vrot+=R(-80,80)*PARAMS.spinFactor;
