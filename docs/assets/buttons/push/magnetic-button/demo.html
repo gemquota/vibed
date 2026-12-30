@@ -1,65 +1,12 @@
 <!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
 <title>Magnetic Button — vibed</title>
-<style>body{font-family:system-ui;display:grid;place-items:center;min-height:90vh;margin:0;background:#f4f4f4;padding:1rem;box-sizing:border-box}
-main{display:grid;justify-items:center;gap:1rem;max-width:100%}
-nav{justify-self:start}nav a{display:inline-flex;align-items:center;min-height:44px}
-h1{font-size:1.25rem;margin:0}[data-vibed-reset]{min-height:44px;padding:.5em 1em;cursor:pointer}
-[data-vibed-reset]:focus-visible,nav a:focus-visible{outline:3px solid #555;outline-offset:3px}
-.mag{border:2px solid #111;background:#fff;color:#111;border-radius:999px;padding:.6em 1.2em;font:700 22px/1 system-ui;cursor:pointer;transition:transform .45s cubic-bezier(.2,1.8,.3,1)}
-.mag:focus-visible{outline:3px solid #555;outline-offset:3px}
-@media(prefers-reduced-motion:reduce){.mag{transition:none;animation:none}}</style>
-<main>
-<nav><a href="../../../../index.html">← All vibed assets</a></nav>
-<h1>Magnetic Button</h1>
-<button class="mag" data-vibed="magnetic-button">Hover me</button>
-<button type="button" data-vibed-reset>Reset</button>
-<p data-vibed-status role="status" aria-live="polite"></p>
-</main>
+<style>body{font-family:system-ui;display:grid;place-items:center;min-height:90vh;margin:0;background:#f4f4f4}
+.mag{border:2px solid #111;background:#fff;color:#111;border-radius:999px;padding:.6em 1.2em;font:700 22px/1 system-ui;cursor:pointer;transition:transform .45s cubic-bezier(.2,1.8,.3,1)}</style>
+<button class="mag">Hover me</button>
 <script>
-/* Magnetic Button — explicit init contract (docs/ASSET-CONTRACT.md).
-   initMagneticButton(el) -> {reset, destroy}; repeated init returns the
-   existing handle (no duplicate listeners). No sibling-element assumption:
-   pass the element, or mark it data-vibed="magnetic-button" for auto-init.
-   Lean applies to mouse/pen pointers only; touch and keyboard use the
-   native button behaviour untouched. Reduced motion disables the lean. */
-function initMagneticButton(el) {
-  if (!el) throw new Error('Magnetic Button: init requires an element');
-  if (el.__vibedHandle) return el.__vibedHandle;
-  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function onMove(e) {
-    if (reduced() || (e.pointerType && e.pointerType === 'touch')) return;
-    const r = el.getBoundingClientRect();
-    const x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2;
-    el.style.transition = 'transform .12s';
-    el.style.transform = `translate(${x * .35}px,${y * .45}px)`;
-  }
-  function onLeave() {
-    el.style.transition = reduced() ? 'none' : 'transform .55s cubic-bezier(.2,1.9,.3,1)';
-    el.style.transform = 'translate(0,0)';
-  }
-  function reset() { onLeave(); }
-  function destroy() {
-    el.removeEventListener('pointermove', onMove);
-    el.removeEventListener('pointerleave', onLeave);
-    el.style.transform = ''; el.style.transition = '';
-    delete el.__vibedHandle; delete el.dataset.vibedInit;
-  }
-  el.addEventListener('pointermove', onMove);
-  el.addEventListener('pointerleave', onLeave);
-  el.dataset.vibedInit = '1';
-  const handle = { reset, destroy };
-  el.__vibedHandle = handle;
-  return handle;
-}
-try {
-  const el = document.querySelector('[data-vibed="magnetic-button"]');
-  if (el) {
-    const handle = initMagneticButton(el);
-    document.querySelector('[data-vibed-reset]')?.addEventListener('click', () => handle.reset());
-  }
-} catch (err) {
-  document.body.insertAdjacentHTML('beforeend',
-    '<p role="alert">Component failed to initialise: ' + err.message + '</p>');
-  throw err;
-}
+const el=document.currentScript.previousElementSibling;
+el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();
+ const x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+ el.style.transition='transform .12s';el.style.transform=`translate(${x*.35}px,${y*.45}px)`});
+el.addEventListener('pointerleave',()=>{el.style.transition='transform .55s cubic-bezier(.2,1.9,.3,1)';el.style.transform='translate(0,0)'});
 </script>
