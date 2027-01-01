@@ -1,0 +1,1 @@
+Add an FPS display attached to a little line graph that shows the fps value from 0-60 for the last minute on a small 1.618:1 LxW rectangle on one of the edges, make tapping it expand the chart to 2-4x as high, add axes notches and values and make the chart full screen width. (Dayne, 2027-01-01, in Centi; then: save the fps display as a primitive.)

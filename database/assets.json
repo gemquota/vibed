@@ -3,27 +3,29 @@
   "description": "Library of vibe-coded UI assets for reuse in future projects.",
   "repo": "https://github.com/gemquota/vibed",
   "version": 1,
-  "updated": "2026-12-29",
+  "updated": "2027-01-01",
   "taxonomy": {
     "Buttons": [
       "Push",
-      "Switches — 2-State",
-      "Switches — 3-State",
-      "Switches — 4+ State"
+      "Switches \u2014 2-State",
+      "Switches \u2014 3-State",
+      "Switches \u2014 4+ State"
     ],
     "Navigation": [
       "Cycling Headers"
     ],
     "Cards": [],
     "Inputs": [],
-    "Feedback": []
+    "Feedback": [
+      "Performance"
+    ]
   },
   "assets": [
     {
       "id": "odometer-pill",
       "name": "Odometer Pill",
       "section": "Buttons",
-      "subsection": "Switches — 3-State",
+      "subsection": "Switches \u2014 3-State",
       "kind": "3-state switch",
       "desc": "Ultra-minimalist pill, exactly 3 characters. Each letter is an independent drum rolling through the alphabet to its target, staggered, with anticipation squash, speed blur and a clicky overshoot settle. NOW white-on-black, TBD black-on-grey, TBA grey-on-white.",
       "tags": [
@@ -54,7 +56,7 @@
       "id": "flip-tile",
       "name": "Flip Tile",
       "section": "Buttons",
-      "subsection": "Switches — 2-State",
+      "subsection": "Switches \u2014 2-State",
       "kind": "2-state switch",
       "desc": "A tile has two faces, so this is a 2-state switch: the whole pill flips front-to-back like a split-flap tile, letters swap at the edge-on moment, landing with a spring settle and shadow squash. ON white-on-black, OFF grey-on-white.",
       "tags": [
@@ -84,9 +86,9 @@
       "id": "barrel-roll",
       "name": "Barrel Roll",
       "section": "Buttons",
-      "subsection": "Switches — 4+ State",
+      "subsection": "Switches \u2014 4+ State",
       "kind": "4+ state switch",
-      "desc": "A barrel has as many faces as you cut into it, so this is a 4+ state switch: each change rolls the barrel a full turn to the next stage (demo: IDEA → PLAN → BUILD → TEST → SHIP), letter faces passing over the top.",
+      "desc": "A barrel has as many faces as you cut into it, so this is a 4+ state switch: each change rolls the barrel a full turn to the next stage (demo: IDEA \u2192 PLAN \u2192 BUILD \u2192 TEST \u2192 SHIP), letter faces passing over the top.",
       "tags": [
         "4+ state",
         "roll",
@@ -119,7 +121,7 @@
       "section": "Navigation",
       "subsection": "Cycling Headers",
       "kind": "cycling header / page switcher",
-      "desc": "Full-width cycling header with Three-Stooges physics: leader steps off a barely-longer platform, bumbles to an on-screen stop, mirrors and yells three times (plain low-saturation ! pulsing once per yell, real gap between yells), random ~33% waves run/hop/step off and pile up behind it — letters collide as their actual glyph ink (6 slice hitboxes per letter, overlay toggle), so they nest into each other's notches — the pileup stays on-screen, so the hook (shaft extending offscreen) swoops in overhead just past the leftmost letter much faster than before, lowers behind the group and pulls back faster still, retracting fast too; gripped letters may jump-dodge the pull (attempt + success chances), the hook lunges to catch dodgers (attempt + success chances), slipped/dodged letters run away toward the entry side (delay/speed), stragglers force a second or third yank, and a cleared letter may return from off the entry side to mock the hook before leaving again. The next title is pushed in heels-dug on auto timing derived from how long the old letters stay on screen, arriving with comedic overlap during the drag; hook yanks back overhead grazing, never wiping the new letters; faint row-height furnace glow. Presets first — five complete profiles (whimsy + checklist on/off set + nested sub-parameters including platform height): Sensible (whimsy 12, platform 14px), Precision Machine (whimsy 6, lesser dose of hook horror — loom + tension + resistance, no misses; platform 15px), Toddler Physics (whimsy 62, platform 19px), Slightly Excessive (default, whimsy 38, platform 16px), Hook Horror (whimsy 46, exaggerated hook: loom, fishing, snagging, miss, overshoot, hesitation, leave-behind, resistance, tension, cling, release kick, dodge/run-away/catch/mock; platform 18px). The platform is raised on the stage (letter row 80px from the stage bottom) with a proper 16px default drop. Whimsy is the one super parameter (0-100, continuous): notches 20/40/60/80/100 enable checklist actions (false start, double-take + domino, pop-out + backwards letter, struggle + heel-dig, furnace flare + escape) and in between it scales the theatre parameters (peer, yell, gait, tremble, mechanic chances); whimsy 0 reproduces every default. There is no ultra parameter and no other super parameter — removed 2026-12-31 along with half the parameters (166 -> 83, removed ones hardcoded at their old defaults) and every checklist switch that did not change behaviour measurably (82 -> 60 switches, each remaining one gates a beat and/or forces a governing parameter off). Three modules sit above the 83 sub-parameters: the action checklist (60 switches), the whimsy module, and an everything override slider that sets every parameter to its position between its lowest and highest value; editing whimsy first resets the override (and manual tweaks) back to the whimsy results, then applies. Preset edits mid-sequence queue to sequence end. Layout parameters changed mid-sequence are marked queued in the controls and applied when the sequence ends; choreography waits run on the physics sim clock (combined extremes dilate time instead of tunnelling) with recovery if a wait times out; probability mechanics are true-zero at 0; ArrowLeft/ArrowRight cycle, tooltips are keyboard-operable (Enter/Escape), reduced-motion swaps instantly and applies live. Parameter controls add search by name, per-parameter and per-category reset to whimsy results, and modified-value indicators. Every numeric parameter's min, max and default lie on its slider step lattice, so endpoints and defaults are exactly reachable/restorable. Pileup pacing: jammed followers stop walking (no running on the spot), sustained contact does not re-trigger dust/squash while held, pileup beats overlap, hook not held back by the incoming title.",
+      "desc": "Full-width cycling header with Three-Stooges physics: leader steps off a barely-longer platform, bumbles to an on-screen stop, mirrors and yells three times (plain low-saturation ! pulsing once per yell, real gap between yells), random ~33% waves run/hop/step off and pile up behind it \u2014 letters collide as their actual glyph ink (6 slice hitboxes per letter, overlay toggle), so they nest into each other's notches \u2014 the pileup stays on-screen, so the hook (shaft extending offscreen) swoops in overhead just past the leftmost letter much faster than before, lowers behind the group and pulls back faster still, retracting fast too; gripped letters may jump-dodge the pull (attempt + success chances), the hook lunges to catch dodgers (attempt + success chances), slipped/dodged letters run away toward the entry side (delay/speed), stragglers force a second or third yank, and a cleared letter may return from off the entry side to mock the hook before leaving again. The next title is pushed in heels-dug on auto timing derived from how long the old letters stay on screen, arriving with comedic overlap during the drag; hook yanks back overhead grazing, never wiping the new letters; faint row-height furnace glow. Presets first \u2014 five complete profiles (whimsy + checklist on/off set + nested sub-parameters including platform height): Sensible (whimsy 12, platform 14px), Precision Machine (whimsy 6, lesser dose of hook horror \u2014 loom + tension + resistance, no misses; platform 15px), Toddler Physics (whimsy 62, platform 19px), Slightly Excessive (default, whimsy 38, platform 16px), Hook Horror (whimsy 46, exaggerated hook: loom, fishing, snagging, miss, overshoot, hesitation, leave-behind, resistance, tension, cling, release kick, dodge/run-away/catch/mock; platform 18px). The platform is raised on the stage (letter row 80px from the stage bottom) with a proper 16px default drop. Whimsy is the one super parameter (0-100, continuous): notches 20/40/60/80/100 enable checklist actions (false start, double-take + domino, pop-out + backwards letter, struggle + heel-dig, furnace flare + escape) and in between it scales the theatre parameters (peer, yell, gait, tremble, mechanic chances); whimsy 0 reproduces every default. There is no ultra parameter and no other super parameter \u2014 removed 2026-12-31 along with half the parameters (166 -> 83, removed ones hardcoded at their old defaults) and every checklist switch that did not change behaviour measurably (82 -> 60 switches, each remaining one gates a beat and/or forces a governing parameter off). Three modules sit above the 83 sub-parameters: the action checklist (60 switches), the whimsy module, and an everything override slider that sets every parameter to its position between its lowest and highest value; editing whimsy first resets the override (and manual tweaks) back to the whimsy results, then applies. Preset edits mid-sequence queue to sequence end. Layout parameters changed mid-sequence are marked queued in the controls and applied when the sequence ends; choreography waits run on the physics sim clock (combined extremes dilate time instead of tunnelling) with recovery if a wait times out; probability mechanics are true-zero at 0; ArrowLeft/ArrowRight cycle, tooltips are keyboard-operable (Enter/Escape), reduced-motion swaps instantly and applies live. Parameter controls add search by name, per-parameter and per-category reset to whimsy results, and modified-value indicators. Every numeric parameter's min, max and default lie on its slider step lattice, so endpoints and defaults are exactly reachable/restorable. Pileup pacing: jammed followers stop walking (no running on the spot), sustained contact does not re-trigger dust/squash while held, pileup beats overlap, hook not held back by the incoming title.",
       "tags": [
         "cycling header",
         "page switcher",
@@ -152,7 +154,7 @@
       "id": "liquid-pill",
       "name": "Liquid Pill",
       "section": "Buttons",
-      "subsection": "Switches — 3-State",
+      "subsection": "Switches \u2014 3-State",
       "kind": "3-state switch",
       "desc": "Pill melts and re-forms: gooey scale morph, letters blur-melt into the next state, surface tension snap on landing.",
       "tags": [
@@ -182,7 +184,7 @@
       "id": "radar-sweep",
       "name": "Radar Sweep",
       "section": "Buttons",
-      "subsection": "Switches — 3-State",
+      "subsection": "Switches \u2014 3-State",
       "kind": "3-state switch",
       "desc": "A radar sweep passes over the pill on change; letters are revealed by the sweep line, blip ring pulses on lock.",
       "tags": [
@@ -259,6 +261,39 @@
       "repo": "gemquota/vibed",
       "url": "https://github.com/gemquota/vibed/tree/main/assets/buttons/push/magnetic-button",
       "raw": "https://raw.githubusercontent.com/gemquota/vibed/main/assets/buttons/push/magnetic-button"
+    },
+    {
+      "id": "fps-edge-chart",
+      "name": "FPS Edge Chart",
+      "section": "Feedback",
+      "subsection": "Performance",
+      "kind": "primitive",
+      "desc": "Self-contained FPS display: 1.618:1 edge rectangle (97x60) with current FPS and a 0-60 line graph of the last minute, sampled every 250ms. Tap expands to full screen width, 3x as high, with axes, notches and values; tap again to shrink. Line colour shifts green >=50, amber >=30, red below 30.",
+      "tags": [
+        "fps",
+        "performance",
+        "chart",
+        "primitive",
+        "tap-expand",
+        "golden-ratio"
+      ],
+      "states": [
+        "mini",
+        "expanded"
+      ],
+      "path": "assets/feedback/fps-edge-chart",
+      "files": [
+        "demo.html",
+        "component.css",
+        "component.js",
+        "meta.json",
+        "prompt.md",
+        "README.md"
+      ],
+      "repo": "gemquota/vibed",
+      "url": "https://github.com/gemquota/vibed/tree/main/assets/feedback/fps-edge-chart",
+      "raw": "https://raw.githubusercontent.com/gemquota/vibed/main/assets/feedback/fps-edge-chart",
+      "source": "Harvested from Centi fps-chart.js (gemquota/centi, 2027-01-01) at Dayne's request to save it as a primitive."
     }
   ],
   "taxonomy_note": "Switches are split by state count because the mechanism encodes it: a flip tile has two faces (2-state), an odometer pill has three colour-coded positions (3-state), a barrel has N faces (4+). A cycling header is not a switch: it is a wide title stage with prev/next arrows cycling pages/stages."
